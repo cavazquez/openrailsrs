@@ -1,3 +1,3 @@
-# Pinned dependencies for pixel/structure golden validation.
-numpy==2.3.5
-Pillow==12.3.0
+# Pinned dependencies for pixel/structure golden validation (Python >= 3.12).
+numpy==2.5.5
+Pillow==13.0.0
