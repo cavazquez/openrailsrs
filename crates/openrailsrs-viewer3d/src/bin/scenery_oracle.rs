@@ -22,11 +22,11 @@ struct Capture {
     two_lights: bool,
 }
 
-fn main() {
+fn main() -> AppExit {
     let args: Vec<_> = std::env::args().skip(1).collect();
     if args.first().is_some_and(|s| s == "--verify") && args.len() == 3 {
         verify(&args[1], &args[2]);
-        return;
+        return AppExit::Success;
     }
     assert!(
         !args.is_empty(),
@@ -35,6 +35,12 @@ fn main() {
     App::new()
         .add_plugins(
             DefaultPlugins
+                // A fixed-frame capture must wait for all vertex layouts to
+                // compile, including on a cold software Vulkan adapter.
+                .set(bevy::render::RenderPlugin {
+                    synchronous_pipeline_compilation: true,
+                    ..default()
+                })
                 .set(openrailsrs_bevy_scenery::shared_asset_plugin())
                 .set(WindowPlugin {
                     primary_window: Some(Window {
@@ -58,7 +64,7 @@ fn main() {
         })
         .add_systems(Startup, setup)
         .add_systems(Update, capture)
-        .run();
+        .run()
 }
 
 fn setup(
@@ -153,6 +159,15 @@ fn setup(
     post.insert_attribute(Mesh::ATTRIBUTE_UV_0, vec![[0.0, 0.0]; 6]);
     let mut crossbar = Mesh::from(Cuboid::new(2.5, 0.6, 0.6));
     crossbar.duplicate_vertices();
+    // Native parts may carry a second UV set, tangents and vertex colours.
+    // Exercise Bevy's full vertex layout alongside the instance transform.
+    let vertices = crossbar.count_vertices();
+    crossbar.insert_attribute(Mesh::ATTRIBUTE_UV_1, vec![[0.0, 0.0]; vertices]);
+    crossbar.insert_attribute(
+        Mesh::ATTRIBUTE_TANGENT,
+        vec![[1.0, 0.0, 0.0, 1.0]; vertices],
+    );
+    crossbar.insert_attribute(Mesh::ATTRIBUTE_COLOR, vec![[1.0; 4]; vertices]);
     // Imported MSTS parts use non-indexed triangle lists; test those alongside
     // indexed Bevy geometry, on distinct allocator ranges and mesh handles.
     for (x, mesh) in [

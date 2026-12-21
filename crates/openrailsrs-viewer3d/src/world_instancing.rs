@@ -549,6 +549,8 @@ struct WorldInstancingPipelineKey {
     shadow: bool,
 }
 
+// Bevy reserves locations 0..=7 for the mesh, including UV1, tangents,
+// vertex colours and skinning. Use the same free range for both passes.
 fn instance_vertex_buffer_layout() -> VertexBufferLayout {
     VertexBufferLayout {
         array_stride: size_of::<WorldInstanceData>() as u64,
@@ -557,22 +559,22 @@ fn instance_vertex_buffer_layout() -> VertexBufferLayout {
             VertexAttribute {
                 format: VertexFormat::Float32x4,
                 offset: 0,
-                shader_location: 3,
+                shader_location: 8,
             },
             VertexAttribute {
                 format: VertexFormat::Float32x4,
                 offset: 16,
-                shader_location: 4,
+                shader_location: 9,
             },
             VertexAttribute {
                 format: VertexFormat::Float32x4,
                 offset: 32,
-                shader_location: 5,
+                shader_location: 10,
             },
             VertexAttribute {
                 format: VertexFormat::Float32x4,
                 offset: 48,
-                shader_location: 6,
+                shader_location: 11,
             },
         ],
     }
@@ -648,7 +650,7 @@ impl SpecializedMeshPipeline for WorldInstancingPipeline {
 
         let mut descriptor = self.mesh_pipeline.specialize(key.mesh_key, layout)?;
         descriptor.primitive.cull_mode = key.cull_mode;
-        // Same WGSL as shadow pass — must name entry points (wgpu rejects multi-EP modules).
+        // Same WESL as shadow pass — must name entry points (wgpu rejects multi-EP modules).
         apply_opaque_instancing_shaders(&mut descriptor, &self.shader);
         descriptor
             .vertex
@@ -660,7 +662,7 @@ impl SpecializedMeshPipeline for WorldInstancingPipeline {
     }
 }
 
-/// Bind the shared multi-EP WGSL module and force opaque `vertex`/`fragment` (#143).
+/// Bind the shared multi-EP WESL module and force opaque `vertex`/`fragment` (#143).
 pub(crate) fn apply_opaque_instancing_shaders(
     descriptor: &mut RenderPipelineDescriptor,
     shader: &Handle<Shader>,
@@ -1940,6 +1942,20 @@ mod tests {
             &materials,
             &bare
         ));
+    }
+
+    #[test]
+    fn instance_columns_follow_bevys_mesh_inputs_in_both_passes() {
+        let instances = instance_vertex_buffer_layout();
+        assert_eq!(instances.attributes.len(), 4);
+        for (column, attribute) in instances.attributes.iter().enumerate() {
+            let location = 8 + column as u32;
+            assert_eq!(attribute.shader_location, location);
+            assert_eq!(attribute.offset, 16 * column as u64);
+            assert!(
+                SHADER_WESL.contains(&format!("@location({location}) i_col{column}: vec4<f32>"))
+            );
+        }
     }
 
     #[test]

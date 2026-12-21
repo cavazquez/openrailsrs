@@ -17,10 +17,10 @@ struct Vertex {
     @location(1) normal: vec3<f32>,
     @location(2) uv: vec2<f32>,
     // Instance affine columns (Mat4 column-major via 4×vec4).
-    @location(3) i_col0: vec4<f32>,
-    @location(4) i_col1: vec4<f32>,
-    @location(5) i_col2: vec4<f32>,
-    @location(6) i_col3: vec4<f32>,
+    @location(8) i_col0: vec4<f32>,
+    @location(9) i_col1: vec4<f32>,
+    @location(10) i_col2: vec4<f32>,
+    @location(11) i_col3: vec4<f32>,
 };
 
 struct VertexOutput {
