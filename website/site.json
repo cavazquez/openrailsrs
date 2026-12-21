@@ -2,8 +2,8 @@
   "name": "openrailsrs",
   "url": "https://cavazquez.github.io/openrailsrs/",
   "updated": "21 de diciembre de 2026",
-  "release_receipt": "docs/fixtures/compatibility/snap-alpha11-playable-20261023/release.json",
-  "check_receipt": "docs/fixtures/simple-menu-20261016/execution.json",
+  "release_receipt": "docs/fixtures/compatibility/alpha12-20261221/release.json",
+  "check_receipt": "docs/fixtures/compatibility/alpha12-20261221/check.json",
   "portable_glibc": "2.39",
   "pages": [
     {

@@ -1,6 +1,8 @@
 # Primer viaje y gráficos de alpha.12
 
-Esta guía corresponde a las fuentes en desarrollo. La versión instalada se puede consultar con `snap list openrailsrs`. [Historial de paquetes y verificación](DISTRIBUTION.md).
+La [alpha.12](https://github.com/cavazquez/openrailsrs/releases/tag/v0.1.0-alpha.12) está en el canal `latest/edge` de Snap Store, revisión 11. [Verificación del paquete y las fuentes](fixtures/compatibility/alpha12-20261221/release.json). La versión instalada se puede consultar con `snap list openrailsrs`. [Historial de paquetes y verificación](DISTRIBUTION.md).
+
+La [verificación de la versión](fixtures/compatibility/alpha12-20261221/check.json) registró 2.418 pruebas de Rust aprobadas y 60 omitidas. En una instalación limpia del Snap firmado, el tren recorrió 995,95 m y completó las tres paradas sin penalizaciones.
 
 ## Para empezar
 

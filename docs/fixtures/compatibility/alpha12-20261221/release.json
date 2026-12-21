@@ -1,0 +1,83 @@
+{
+  "version": "0.1.0-alpha.12",
+  "revision": 11,
+  "channel": "latest/edge",
+  "status": "published_and_download_verified",
+  "verified_utc": "2026-12-21T20:45:42.551727+00:00",
+  "platform": {
+    "architecture": "amd64",
+    "base": "core24",
+    "confinement": "strict"
+  },
+  "snap": {
+    "bytes": 172597248,
+    "sha256": "518e4451bc41adde96dd0b2223df6ea144067d782d026c0bd6f0a2fb1263ed0f",
+    "store_url": "https://snapcraft.io/openrailsrs",
+    "store_download_matches_tested_file": true,
+    "byte_comparison_passed": true,
+    "released_at": "2026-12-21T20:44:27.610608+00:00"
+  },
+  "source": {
+    "snapshot_sha256": "2e9bf8392fbdcd291a142fe1b9f9387b19e7d44c468eee656f3083cd3b14997d",
+    "files": 2665,
+    "base_commit": "cf950549a2291097f17be8bcfa904746bc2e9c6e",
+    "base_has_changes": false,
+    "archive": "openrailsrs_0.1.0-alpha.12_source.tar.gz",
+    "sha256": "201ecdf50b2cdd436f432b8e647293fa17311305466f47a60fe15272ed76020d",
+    "bytes": 68865140,
+    "github_digest_verified": true,
+    "url": "https://github.com/cavazquez/openrailsrs/releases/download/v0.1.0-alpha.12/openrailsrs_0.1.0-alpha.12_source.tar.gz",
+    "release_url": "https://github.com/cavazquez/openrailsrs/releases/tag/v0.1.0-alpha.12"
+  },
+  "build": {
+    "source_commit": "cf950549a2291097f17be8bcfa904746bc2e9c6e",
+    "source_dirty": false,
+    "workflow": "https://github.com/cavazquez/openrailsrs/actions/runs/50887667334",
+    "checks": "https://github.com/cavazquez/openrailsrs/actions/runs/50887668815",
+    "downloaded_content_included": false
+  },
+  "verification": {
+    "strict_menu": "Ubuntu 24.04 LXD, Xvfb, Mesa",
+    "services_checked": 63,
+    "services_playable": 53,
+    "first_scenario": "examples/electric_supply/scenario_battery.toml",
+    "all_visible_services_prepared": true,
+    "trip_renderer": {
+      "backend": "Vulkan",
+      "device_type": "DiscreteGpu",
+      "hardware": true,
+      "name": "AMD Radeon RX 7600 (RADV NAVI33)"
+    },
+    "completed_trip_stops": 3,
+    "scope": "Se probaron el menú y el viaje completo con confinamiento estricto. Se prepararon las 53 combinaciones disponibles y se repitió la práctica con el visor extraído en una GPU AMD.",
+    "visible_routes": 8,
+    "verified_manifest_files": 374,
+    "checked_water_scenes": [
+      "low-day",
+      "medium-day",
+      "high-day",
+      "high-night",
+      "high-wind"
+    ],
+    "tolerance_per_channel": 16,
+    "changed_pixels": 263,
+    "changed_region": "FPS",
+    "reference_width": 640,
+    "reference_height": 360,
+    "original_visual_files_omitted": 256,
+    "signed_store_install": true,
+    "strict_trip_complete": true,
+    "strict_trip_distance_m": 995.95,
+    "strict_trip_stops": [
+      "Puerto Chico",
+      "Los Sauces",
+      "Terminal del Río"
+    ],
+    "strict_trip_renderer": {
+      "backend": "Vulkan",
+      "device_type": "Cpu",
+      "hardware": false,
+      "name": "llvmpipe (LLVM 20.1.2, 256 bits)"
+    }
+  }
+}

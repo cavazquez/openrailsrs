@@ -98,6 +98,22 @@ se hace con un comando separado.
 
 La revisión 3 incluye el puente ALSA–PulseAudio, el descubrimiento del socket de la sesión y la ruta de carga de `libpulsecommon`. El paquete final abrió el dispositivo y reprodujo una voz de limpiaparabrisas hacia un sumidero silencioso de QA, bajo el perfil estricto y sin avisos. La prueba anterior también abrió el contenido original en cabina y exterior. Estas pruebas no sustituyen la escucha manual. [QA de audio](NATIVE_AUDIO.md#audio-dentro-del-snap).
 
+## Alpha.12 y recursos visuales
+
+La revisión 11 del canal `latest/edge` incluye Paseo de la Ribera y permite
+hacer la práctica completa con el tren y la ruta incluidos. El menú en un
+contenedor Ubuntu 24.04 con confinamiento estricto ofreció los mismos
+53 servicios jugables que al comprobar los recursos del paquete extraído.
+Se prepararon las 53 combinaciones de tren y servicio. El Snap firmado de
+la tienda y el visor extraído completaron las tres paradas de la práctica eléctrica.
+
+Las [fuentes de esta compilación](https://github.com/cavazquez/openrailsrs/releases/tag/v0.1.0-alpha.12) corresponden al commit
+[`cf95054`](https://github.com/cavazquez/openrailsrs/commit/cf950549a2291097f17be8bcfa904746bc2e9c6e). El
+[recibo](fixtures/compatibility/alpha12-20261221/release.json) registra la
+descarga de la tienda y los hashes de ambos archivos. Consultá la
+[guía de recursos visuales](RECURSOS_VISUALES.md) para la procedencia y
+las pruebas opcionales con originales.
+
 ## Entrega alfa.11: escenarios con trenes disponibles
 
 `0.1.0-alpha.11` muestra en Nueva partida sólo rutas y servicios que pueden

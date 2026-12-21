@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "status": "pass",
+  "completed_utc": "2026-12-21T20:30:37.2624097Z",
+  "base_commit": "cf950549a2291097f17be8bcfa904746bc2e9c6e",
+  "check_sh": {
+    "command": [
+      "./check.sh"
+    ],
+    "exit_code": 0,
+    "job": "https://github.com/cavazquez/openrailsrs/actions/runs/50887668815/job/157075429870"
+  },
+  "rust_test_totals": {
+    "suites": 183,
+    "passed": 2418,
+    "failed": 0,
+    "ignored": 60
+  },
+  "scope": "cargo test --locked --workspace --all-features --no-fail-fast -- --test-threads=1",
+  "additional_checks": {
+    "playable_profile_passed": 1,
+    "bevy_regressions_passed": 8,
+    "python": {
+      "run": 181,
+      "skipped": 3
+    },
+    "open_rails_reference": "1.6.1",
+    "service": {
+      "completed": true,
+      "stops": [
+        "Northolt Park",
+        "South Ruislip",
+        "West Ruislip"
+      ]
+    }
+  }
+}
