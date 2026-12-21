@@ -100,3 +100,12 @@ examples/traction_operation/run*.csv
 examples/traction_operation/run*.json
 # Runtime manifests belong to player cache, never source or distribution.
 .openrailsrs/
+
+# Original stock and local regression captures are never release inputs.
+/examples/chiltern/trains/RF_Blue_Pullman/SHAPES/
+/examples/chiltern/trains/RF_Blue_Pullman/TEXTURES/
+/docs/fixtures/visual/player_goldens/*.png
+/docs/fixtures/visual/or_reference/**/*.png
+/docs/fixtures/cab/speed.ace
+/docs/fixtures/etcs/*.bmp
+/docs/fixtures/etcs/*.png

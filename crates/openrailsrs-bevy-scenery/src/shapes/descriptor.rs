@@ -62,7 +62,6 @@ fn parse_esd_int(text: &str, field: &str) -> u32 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::path::PathBuf;
 
     #[test]
     fn night_subobj_hidden_by_day() {
@@ -73,12 +72,12 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "requires OPENRAILSRS_PRIVATE_VISUALS with the original Pullman"]
     fn parse_chiltern_pullman_sd() {
-        let shape = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("../../examples/chiltern/trains/RF_Blue_Pullman/SHAPES/RF_WP_DMBSA.s");
-        if !shape.is_file() {
-            return;
-        }
+        let shape = std::path::PathBuf::from(
+            std::env::var_os("OPENRAILSRS_PRIVATE_VISUALS").expect("private visual archive"),
+        )
+        .join("examples/chiltern/trains/RF_Blue_Pullman/SHAPES/RF_WP_DMBSA.s");
         let desc = ShapeDescriptor::load_for_shape(&shape);
         assert_eq!(desc.alternative_texture, 0);
         assert!(!desc.has_night_subobj);

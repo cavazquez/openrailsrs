@@ -1,28 +1,31 @@
 use openrailsrs_train::ConsistAuditor;
 use std::path::PathBuf;
 #[test]
-fn extended_pullman_resolves_the_models_already_shipped_with_the_program() {
+fn extended_pullman_requires_external_body_models_and_cab() {
     let repo = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
     let path = repo.join("examples/chiltern_extended/consists/birmingham_pullman.con");
     let result = ConsistAuditor::new(vec![]).inspect(&path);
-    assert!(
-        !result.player_ready(),
-        "La cabina original no se incluye en el paquete de ejemplos"
-    );
-    assert_eq!(
-        result.missing_resources.len(),
-        1,
-        "{:?}",
-        result.missing_resources
-    );
-    assert_eq!(result.missing_resources[0].name, "PULLMAN_GR.s");
-    assert!(result.missing_resources[0].required);
+    assert!(!result.player_ready());
     assert_eq!(result.vehicles, 8);
-    assert!(
-        result
-            .dependencies
-            .iter()
-            .any(|p| p.ends_with("SHAPES/RF_WP_DMBSA.s"))
+    let missing: std::collections::BTreeSet<_> = result
+        .missing_resources
+        .iter()
+        .filter(|item| item.required)
+        .map(|item| item.name.as_str())
+        .collect();
+    assert_eq!(
+        missing,
+        std::collections::BTreeSet::from([
+            "RF_WP_DMBSA.s",
+            "PULLMAN_GR.s",
+            "RF_WP_PSB.s",
+            "RF_WP_KFC.s",
+            "RF_BP_PCFfwd.s",
+            "RF_BP_PCFrear.s",
+            "RF_WP_KFF.s",
+            "RF_WP_PSG.s",
+            "RF_WP_DMBSH.s"
+        ])
     );
     assert!(
         result

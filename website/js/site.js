@@ -56,17 +56,29 @@ document.querySelectorAll('[data-station]').forEach(button => {
 });
 
 const views = {
-  cabina: ['Cabina 3D original del Pullman y HUD de conducción', 'Pullman: cabina 3D e información de conducción.'],
-  exterior: ['Formación Blue Pullman en Northolt Park vista desde el exterior', 'El Pullman en Northolt Park, visto desde afuera.'],
-  noche: ['Viaje nocturno en Chiltern con faros sobre la vía y estrellas', 'Chiltern de noche, con cielo despejado y faros encendidos.'],
-  nieve: ['Formación Pullman junto a un andén y terreno cubiertos de nieve', 'El tren y el andén durante una nevada.'],
+  "dia": [
+    "Coche eléctrico azul junto al andén de Puerto Chico, a orillas del río",
+    "Puerto Chico. Abrí las puertas para que suban los pasajeros."
+  ],
+  "marcha": [
+    "El coche eléctrico deja atrás Puerto Chico camino a Los Sauces",
+    "Camino a Los Sauces. El monitor de vía muestra cuánto falta para la parada."
+  ],
+  "llegada": [
+    "Resumen del recorrido completo en el andén de Terminal del Río",
+    "Terminal del Río. El resumen confirma que atendiste las tres paradas."
+  ],
+  "noche": [
+    "Luces encendidas en el andén de Puerto Chico de noche",
+    "El mismo andén de noche, con las luces de la estación encendidas."
+  ]
 };
 document.querySelectorAll('[data-view]').forEach(button => {
   button.addEventListener('click', () => {
     const key = button.dataset.view;
     if (!views[key]) return;
     const image = document.querySelector('#gallery-image');
-    image.src = `assets/${key}.webp`;
+    image.src = `assets/ribera-${key}.png`;
     image.alt = views[key][0];
     document.querySelector('#gallery-caption').textContent = views[key][1];
     document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b === button)));

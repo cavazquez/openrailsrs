@@ -1,5 +1,7 @@
 # Sesiones compartidas en el visor
 
+> Las capturas históricas de esta prueba se conservan en el [archivo visual privado](RECURSOS_VISUALES.md).
+
 El anfitrión ejecuta la física y la circulación. Cada visor se conecta por TCP,
 recibe el mundo del anfitrión y envía mandos con identidad, rol, concesión y
 secuencia. El anfitrión también usa esta autoridad para sus propios mandos.
@@ -196,9 +198,9 @@ pero no imprime el valor exacto de RTT de ese ensayo. Estos plazos contemplan la
 publicación de 5 Hz y no son medidas de FPS.
 
 También se ejecutaron tres capturas del visor normal con **Vulkan en AMD Radeon
-RX 7600 (RADV NAVI33)** a 1280×720: [despachador anfitrión](fixtures/compatibility/twenty-20261015/multiplayer/host.png),
-[conductor](fixtures/compatibility/twenty-20261015/multiplayer/driver.png) y
-[espectador](fixtures/compatibility/twenty-20261015/multiplayer/spectator.png).
+RX 7600 (RADV NAVI33)** a 1280×720: **despachador anfitrión**,
+**conductor** y
+**espectador**.
 El anfitrión permaneció abierto y los clientes se capturaron sucesivamente, con
 un máximo de dos visores simultáneos. El fogonero quedó cubierto por los ensayos
 CPU; no se presenta una cuarta captura GPU.

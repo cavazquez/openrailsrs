@@ -9,6 +9,8 @@ import shutil
 import subprocess
 import tarfile
 
+import public_media
+
 ROOT = Path(__file__).resolve().parents[1]
 BINS = ("openrailsrs", "openrailsrs-viewer3d", "openrailsrs-prepare-content")
 RESOURCE_PREFIXES = (
@@ -141,6 +143,7 @@ Los scripts C# opcionales requieren un host .NET aparte; el TCS Rust está dispo
 def copy_resources(shared):
     # Git's allowlist excludes ignored native routes, downloads and local data.
     paths = json.loads((ROOT / "packaging/resources.json").read_text())
+    public_media.check_paths(ROOT, paths)
     for relative in filter(None, paths):
         if not runtime_resource(relative):
             continue

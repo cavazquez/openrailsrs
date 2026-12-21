@@ -1,5 +1,7 @@
 # Operaciones de patio: porciones, depósitos y mesas
 
+> Las capturas históricas de esta prueba se conservan en el [archivo visual privado](RECURSOS_VISUALES.md).
+
 Los ejemplos son contenido propio de openrailsrs. No distribuyen rutas ni material descargado. La referencia de compatibilidad sigue siendo Open Rails **1.6.1**; las mesas gráficas, los retardadores y el contacto entre trenes son extensiones Rust declaradas. El integrador de cada vehículo conserva sus frenos, gravedad, Davis, motores y acopladores. Estos ejemplos se ejecutan con **LiveDrive/LiveTraffic**: los runners antiguos rechazan explícitamente un patio en lugar de ignorarlo.
 
 La fase conjunta aprobó los **20 ensayos CPU de patios**: recorridos reales, guardados, errores y conservación de material. También se capturaron y revisaron cuatro vistas exteriores relevantes de las mesas, con vehículo transportado, pausa, restauración y cambio de cámara/origen. No se presenta una captura interior de cabina ni una medición del coste marginal de la mesa; los contadores guardados corresponden a toda la aplicación.
@@ -105,7 +107,7 @@ Los recibos locales de esa ejecución están en `tmp/twenty-20261015/directed-te
 
 ## Vistas de las mesas ejecutadas
 
-Se publican cuatro PNG auténticos de 1280×720: [giro intermedio](fixtures/compatibility/twenty-20261015/operational-yards/turntable-mid.png), [giro terminado](fixtures/compatibility/twenty-20261015/operational-yards/turntable-final.png), [traslación intermedia](fixtures/compatibility/twenty-20261015/operational-yards/transfer-mid.png) y [traslación terminada](fixtures/compatibility/twenty-20261015/operational-yards/transfer-final.png). Se ven el tablero y la carga unidos durante el movimiento, y la salida alineada al finalizar. Son modelos propios de laboratorio, renderizados con Vulkan en una AMD Radeon RX 7600.
+Se publican cuatro PNG auténticos de 1280×720: **giro intermedio**, **giro terminado**, **traslación intermedia** y **traslación terminada**. Se ven el tablero y la carga unidos durante el movimiento, y la salida alineada al finalizar. Son modelos propios de laboratorio, renderizados con Vulkan en una AMD Radeon RX 7600.
 
 El [recibo compacto](fixtures/compatibility/twenty-20261015/operational-yards/qa-summary.json) registra el binario, hashes, estado, controles y transformaciones reales. Las órdenes mantuvieron regulador cero, freno al 100 % y neutro; pausaron el movimiento y restauraron un `SessionSnapshot` serializado en JSON. La cámara pasó a 5000 m y regresó a órbita, activando el origen flotante de producción. Los cuatro procesos aceptados y sus compositores privados terminaron con código 0. Estas son vistas exteriores relevantes y cambios entre cámara libre y órbita; no se deduce una prueba de cabina interior de esos PNG.
 

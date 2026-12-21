@@ -1315,12 +1315,12 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "requires OPENRAILSRS_PRIVATE_VISUALS with the original Pullman"]
     fn dmb_sa_exterior_vertex_uv_indices_diversity() {
-        let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("../../examples/chiltern/trains/RF_Blue_Pullman/SHAPES/RF_WP_DMBSA.s");
-        if !path.is_file() {
-            return;
-        }
+        let path = std::path::PathBuf::from(
+            std::env::var_os("OPENRAILSRS_PRIVATE_VISUALS").expect("private visual archive"),
+        )
+        .join("examples/chiltern/trains/RF_Blue_Pullman/SHAPES/RF_WP_DMBSA.s");
         let shape = ShapeFile::from_path(&path).expect("parse");
         let level = &shape.lod_controls[0].distance_levels[0];
         let mut uv_idx_set = std::collections::HashSet::new();

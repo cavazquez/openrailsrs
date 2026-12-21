@@ -1,9 +1,11 @@
 # Suspensión: dos casos aprobados y un fallo del guion conservado
 
+> Las capturas históricas de esta prueba se conservan en el [archivo visual privado](../../../../RECURSOS_VISUALES.md).
+
 El binario normal build05 reparó el retorno temprano que omitía la suspensión
 física cuando la vibración cosmética estaba apagada. Desde reposo se ejecutaron
-[irregularidades activadas](vertical-on.png) y
-[desactivadas](vertical-off.png), con pausa y restauración JSON antes de abrir
+**irregularidades activadas** y
+**desactivadas**, con pausa y restauración JSON antes de abrir
 **B → Tracción**. Ambos casos pasaron los criterios originales.
 
 Con la opción activa, el render registró dos carrocerías, desplazamiento físico
@@ -14,7 +16,7 @@ leer la opción, carga normal y contactos perdidos; el panel tapa el tren, por l
 que estas imágenes no acreditan una oscilación visual completa ni la pose de
 todas sus ruedas. Esas propiedades tienen pruebas CPU/ECS separadas.
 
-El caso [descarrilamiento](derailment-from-rest.png) llegó a un incidente real y
+El caso **descarrilamiento** llegó a un incidente real y
 conservó la causa tras restaurar y desactivar consecuencias. Sin embargo, el
 guion **falló**: exigía una velocidad positiva en alguna acción y sólo tomó
 acciones al arrancar y al final, cuando el tren ya se había detenido. Su

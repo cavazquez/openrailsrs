@@ -5,6 +5,28 @@ import unittest
 from PIL import Image, ImageDraw, ImageOps
 from check_visual_goldens import FIXTURES, check_fixtures, compare, VIEWS
 
+class PublicGoldenTests(unittest.TestCase):
+    def test_riverside_train_changes_and_night_are_detected(self):
+        root = Path(__file__).resolve().parents[1]/"website/assets"
+        day = root/"ribera-dia.png"
+        regions = {"body": {"box": [455, 249, 829, 395], "train_mask": True},
+                   "landscape": {"box": [245, 25, 961, 208]}}
+        self.assertTrue(compare(day, day, regions)["pass"])
+        for scene in ("marcha", "llegada", "noche"):
+            self.assertFalse(compare(root/f"ribera-{scene}.png", day, regions)["pass"])
+
+    def test_public_masks_and_hashes_remain_available_for_all_views(self):
+        import json
+        from check_visual_goldens import MANIFEST
+        spec = json.loads(MANIFEST.read_text())
+        self.assertEqual(set(spec["views"]),set(VIEWS))
+        self.assertEqual(spec["resolution"],[1280,720])
+        for view in spec["views"].values():
+            self.assertTrue(view["regions"])
+            self.assertRegex(view["sha256"], r"^[0-9a-f]{64}$")
+
+
+@unittest.skipUnless(FIXTURES, "requires OPENRAILSRS_PRIVATE_VISUALS")
 class PlayerGoldenTests(unittest.TestCase):
     def test_versioned_goldens_have_all_seven_views_masks_and_fixed_resolution(self):
         spec=check_fixtures()

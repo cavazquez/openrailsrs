@@ -1,11 +1,7 @@
-# Fixtures ETCS DMI
+# Símbolos ETCS del equipo local
 
-Subset of Open Rails `Content/ETCS` symbols (ERA ERTMS 015560) used by unit tests and as fallback when no OR install is found.
-
-Includes NA soft-key icons, PL planning / track-condition symbols, and SE stubs.
-
-Full set: Open Rails `Source/RunActivity/Content/ETCS` or installed `Content/ETCS`.
-
-Override: `OPENRAILSRS_ETCS_CONTENT=/path/to/ETCS`.
-
-Credit: see `ETCS_DMI_symbols_credit.txt`.
+Los símbolos de Open Rails se leen de la instalación del jugador. Para indicar la
+carpeta, configurá `OPENRAILSRS_ETCS_CONTENT` con la ruta a `Content/ETCS`.
+La referencia es ERA ERTMS 015560, versión 3.6.0. Las pruebas de carga crean
+imágenes pequeñas en memoria y verifican BMP, PNG, transparencia y archivos
+faltantes. Los gráficos originales quedan fuera del paquete público.

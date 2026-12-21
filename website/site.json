@@ -9,14 +9,14 @@
     {
       "file": "index.html",
       "label": "Inicio",
-      "title": "openrailsrs: conducí el Pullman por Chiltern",
-      "description": "Simulador ferroviario en Rust y Bevy. Recorridos de Chiltern, incluido el viaje de 62,68 km de v4, con cabinas originales."
+      "title": "openrailsrs: Paseo de la Ribera",
+      "description": "Conducí un coche eléctrico en Paseo de la Ribera. Descubrí las rutas y trenes que podés importar a openrailsrs."
     },
     {
       "file": "experiencia.html",
       "label": "El juego",
       "title": "Qué podés hacer en la partida",
-      "description": "Capturas de openrailsrs, controles, cabinas, clima y paradas. Mirá qué funciona en el recorrido de Chiltern."
+      "description": "Capturas de openrailsrs, controles, cabinas, clima y paradas. Recorré Paseo de la Ribera de día y de noche."
     },
     {
       "file": "empezar.html",

@@ -1,8 +1,10 @@
 # Mesas operativas: evidencia de #344 y #345
 
-Las cuatro imágenes originales muestran [mesa giratoria intermedia](turntable-mid.png),
-[mesa giratoria alineada](turntable-final.png), [transferencia intermedia](transfer-mid.png)
-y [transferencia alineada](transfer-final.png). Son vistas exteriores relevantes de
+> Las capturas históricas de esta prueba se conservan en el [archivo visual privado](../../../../RECURSOS_VISUALES.md).
+
+Las cuatro imágenes originales muestran **mesa giratoria intermedia**,
+**mesa giratoria alineada**, **transferencia intermedia**
+y **transferencia alineada**. Son vistas exteriores relevantes de
 geometría propia de laboratorio a 1280×720, renderizadas en Vulkan con RX 7600.
 El tablero y su vehículo permanecen juntos; las salidas se ven alineadas al final.
 

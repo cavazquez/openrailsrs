@@ -1,5 +1,7 @@
 # Primera alpha publicada en Snap Store
 
+> Las capturas históricas de esta prueba se conservan en el [archivo visual privado](../../../RECURSOS_VISUALES.md).
+
 El 9 de octubre de 2026 se publicó **openrailsrs 0.1.0-alpha.1**, revisión **1**,
 en [latest/edge](https://snapcraft.io/openrailsrs), para Linux amd64. El paquete
 tiene base core24 y confinamiento estricto. La descarga pública coincide por
@@ -28,11 +30,11 @@ las actualizaciones locales hasta la revisión x3.
 - Ocho pruebas de empaquetado, sintaxis del lanzador y auditoría de archivos
   propios: correctas. No se incluyen rutas descargadas ni datos del jugador.
 
-![Menú del Snap instalado](menu.png)
+**Menú del Snap instalado**
 
-![Escena sintética con lluvia](rain.png)
+**Escena sintética con lluvia**
 
-![Escena sintética con nieve](snow.png)
+**Escena sintética con nieve**
 
 Los colores de terreno y objetos son propios del escenario sintético de prueba.
 Estas capturas no evalúan la apariencia de Chiltern. El audio estuvo desactivado;

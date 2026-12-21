@@ -448,8 +448,6 @@ fn load_digit_font_image(
         dirs.push(c.join("GLOBAL/TEXTURES"));
         dirs.push(c.join("Chiltern/GLOBAL/TEXTURES"));
     }
-    // Repo fixture + OR Addons (dev).
-    dirs.push(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../docs/fixtures/cab"));
     dirs.push(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../openrails/Addons"));
     if let Some(addons) = std::env::var_os("OPENRAILSRS_OR_ADDONS") {
         dirs.push(PathBuf::from(addons));
@@ -539,14 +537,21 @@ mod tests {
 
     #[test]
     fn load_fixture_speed_ace() {
-        let fixture = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../docs/fixtures/cab");
+        let tmp = tempfile::tempdir().unwrap();
+        let fixture = tmp.path().to_owned();
+        std::fs::copy(
+            PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+                .join("../openrailsrs-ace/tests/fixtures/rgba8_4x4.ace"),
+            fixture.join("speed.ace"),
+        )
+        .unwrap();
         let img = load_digit_font_image(
             &fixture.join("dummy.s"),
             &fixture,
             &ControlType::Speedometer,
             None,
         );
-        assert!(img.is_some(), "docs/fixtures/cab/speed.ace must decode");
+        assert_eq!(img.expect("synthetic digit atlas").width(), 4);
     }
 
     #[test]

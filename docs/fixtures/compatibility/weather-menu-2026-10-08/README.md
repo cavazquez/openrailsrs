@@ -1,5 +1,7 @@
 # Intensidad y clima aleatorio durante el viaje
 
+> Las capturas históricas de esta prueba se conservan en el [archivo visual privado](../../../RECURSOS_VISUALES.md).
+
 Issues [#200](https://github.com/cavazquez/openrailsrs/issues/200) y [#201](https://github.com/cavazquez/openrailsrs/issues/201), comprobados el 8 de octubre de 2026.
 
 Nueva partida y F10 permiten elegir clima fijo, aleatorio o actual del lugar. Al elegir lluvia o nieve fijas aparece Intensidad: Leve, Moderada e Intensa. Cambiar de lluvia a nieve descarta el perfil anterior. El clima aleatorio usa una secuencia reproducible y cambios graduales de nubes, precipitación, visibilidad y viento, compartidos con sonido y adherencia. El jugador puede elegir el ritmo, cambiar la secuencia y conservar sus preferencias.
@@ -10,11 +12,11 @@ El pronóstico sigue el reloj de la partida. Pausar lo congela; acelerar el tiem
 
 Nueve capturas con preferencias aisladas: lluvia intensa y nieve moderada en Nueva partida y F10; aleatorio en ambas pantallas y opciones avanzadas; Nueva partida y opciones avanzadas a 800×600. El validador comprobó texto visible, límites del panel, botones de inicio/guardar y ausencia de errores de shaders. Las pruebas ECS accionan los controles de intensidad, clima, modo, ritmo y secuencia.
 
-![Nieve moderada antes de iniciar](snow-menu.png)
+**Nieve moderada antes de iniciar**
 
-![Clima aleatorio a 800×600](random-small-menu.png)
+**Clima aleatorio a 800×600**
 
-![Clima aleatorio en F10](random-settings.png)
+**Clima aleatorio en F10**
 
 ## Escenario original
 
@@ -29,7 +31,7 @@ El escenario de invierno deriva de `Test Paddington Suburban Up.pat`, con un iti
 
 Todas las capturas terminaron sin shaders pendientes ni fallidos y con los ocho coches dentro de la tolerancia geométrica de 2 m. El mayor error de separación entre centros y offsets del itinerario fue 0,0511 m; esa tolerancia permite el acortamiento de la cuerda en curvas y no describe el acoplador físico. El pico RSS estuvo entre 1761,5 y 1841,4 MiB. Son comprobaciones de funcionamiento en un equipo, no una comparación de rendimiento ni un recorrido completo con clima variable.
 
-![Nieve leve dentro del pronóstico aleatorio](random-snow.png)
+**Nieve leve dentro del pronóstico aleatorio**
 
 ## Comprobaciones
 

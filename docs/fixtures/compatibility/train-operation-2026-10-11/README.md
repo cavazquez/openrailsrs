@@ -1,5 +1,7 @@
 # Operación del tren y alpha: comprobaciones del 11 de octubre
 
+> Las capturas históricas de esta prueba se conservan en el [archivo visual privado](../../../RECURSOS_VISUALES.md).
+
 Registro del [issue #208](https://github.com/cavazquez/openrailsrs/issues/208).
 La [guía de los diez objetivos](../../../TRAIN_OPERATION_UPDATE.md) explica
 los controles y qué observar en una partida. `results.json` conserva métricas
@@ -93,9 +95,9 @@ con el paquete reconstruido. Esto no reemplaza escuchar con parlantes/auriculare
 Las capturas siguientes pertenecen al paquete final. El patio es un ejemplo
 de operaciones con geometría sintética básica, sin escenario original.
 
-![Menú del Snap estricto](snap-menu.png)
+**Menú del Snap estricto**
 
-![Patio de prácticas con la primera instrucción de maniobra](snap-yard.png)
+**Patio de prácticas con la primera instrucción de maniobra**
 
 El hash, tamaño, estado de pruebas y revisión publicada se registran en
 `results.json`. Las descargas de Biblioteca, perfiles y partidas quedan fuera

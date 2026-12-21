@@ -1,5 +1,7 @@
 # Clima, escenografía y diagnóstico: issues 190–197
 
+> Las capturas históricas de esta prueba se conservan en el [archivo visual privado](../../../RECURSOS_VISUALES.md).
+
 Registro del 7 de octubre de 2026. Las ocho implementaciones se validan con contenido original de Chiltern v4, escenas de Pullman y Hall, tests del workspace y matrices gráficas. #189 se canceló a pedido del usuario porque no consiguió Belgrano CC; no cuenta como una implementación terminada.
 
 ## Condiciones de la medición
@@ -45,8 +47,8 @@ Hall, después de avanzar 500 m y emitir realmente, con tres repeticiones por mo
 
 **Decisión:** integrar Hanabi para partículas visuales en el visor, conservando CPU e híbrido y la opción de apagarlas. La física ferroviaria y el núcleo headless no dependen de Hanabi. El viento compartido inclina los escapes; el efecto respeta profundidad y no se usa para resolver transparencias o ZBias de los modelos importados. El presupuesto permanece acotado y las matrices documentan el coste observado.
 
-![Hall, efectos apagados](vfx-off.png)
-![Hall, vapor y humo con Hanabi](vfx-gpu.png)
+**Hall, efectos apagados**
+**Hall, vapor y humo con Hanabi**
 
 ## Lluvia (#192)
 
@@ -66,8 +68,8 @@ Una ejecución por combinación de perfil y calidad: Baja 512, Media 2.048 y Alt
 
 En cabina se compara la misma cámara y lluvia intensa, con el limpiaparabrisas apagado y encendido. El barrido reduce temporalmente las gotas dentro de la zona de la escobilla; el tablero y el HUD conservan profundidad y legibilidad.
 
-![Lluvia, limpiaparabrisas apagado](rain-wiper-off.png)
-![Lluvia, limpiaparabrisas encendido](rain-wiper-on.png)
+**Lluvia, limpiaparabrisas apagado**
+**Lluvia, limpiaparabrisas encendido**
 
 ## Nieve (#191)
 
@@ -87,10 +89,10 @@ Una ejecución por combinación. Nevada leve e intensa cambian tamaño, densidad
 
 La prueba adicional nevada recorre 7,15 km de cámara y regresa con carga y descarga de sectores: recupera 217 grupos, registra cero discrepancias de hash y conserva cobertura 1,0. La captura de cabina mantiene visibles sus 69 primitivas y separa la precipitación exterior del interior.
 
-![Nevada intensa activa](heavy-snow.png)
-![Cobertura después de nevar, sin precipitación activa](after-snow.png)
-![Cabina durante la nevada](snow-cab.png)
-![Nieve al regresar de un viaje con streaming](snow-streaming.png)
+**Nevada intensa activa**
+**Cobertura después de nevar, sin precipitación activa**
+**Cabina durante la nevada**
+**Nieve al regresar de un viaje con streaming**
 
 ## Tormenta (#190)
 
@@ -105,7 +107,7 @@ Un ciclo de 660 segundos de simulación enlaza aproximación, actividad, despeje
 
 La ejecución sin pausa registra **4 rayos y 4 eventos de trueno vencidos**. El retraso se calcula como distancia/343 m/s; el registro de la captura de relámpago conserva distancia y demora. La captura muestra flash 1.00. Las pruebas gráficas silencian el audio: comprueban generación y programación del evento, sin presentar esto como una escucha manual. La guía indica cómo escuchar con volumen habilitado; los tests de audio verifican mute, pausa, intensidad, atenuación interior y muestras acotadas.
 
-![Relámpago e iluminación breve](lightning.png)
+**Relámpago e iluminación breve**
 
 ## Escenografía opcional (#197)
 
@@ -124,9 +126,9 @@ P50/P95/P99 y VRAM se mantienen dentro de la variación de las ejecuciones. Los 
 
 El modo Auténtico pasa la referencia: MAE RGB **0.0000**, píxeles con diferencia >16 **0.0000 %**. La comparación previa que motivó la corrección de memoria se conserva en el JSON; no se reemplaza por las cifras nuevas sin dejar registro.
 
-![Vegetación cercana y exclusión de infraestructura](grass-detail.png)
-![Escenografía con lluvia](grass-rain.png)
-![Escenografía con nieve](grass-snow.png)
+**Vegetación cercana y exclusión de infraestructura**
+**Escenografía con lluvia**
+**Escenografía con nieve**
 
 ## Herramientas de desarrollo (#195 y #196)
 
@@ -134,8 +136,8 @@ F11 abre FPS/gráfico oficial; Ctrl+F11 muestra picking; Ctrl+Shift+F11 exporta 
 
 El inspector de F12 es de sólo lectura. Selección por mouse o nombre, panel desplazable y redimensionable, tipos registrados y bloqueo de controles mientras se usa. La selección del Pullman expone BlendATexDiff, textura bp01x.ace, Mask 0,7843 y bias efectivo 0,00115; su cabina expone TexDiff, floor.ace, material Opaque y capas 0/2. El estado importado permanece separado del material efectivo. El test del widget exige que un valor pequeño de bias se muestre con precisión.
 
-![Inspector de la primitiva exterior y overlay](inspector-exterior.png)
-![Inspector de la cabina original](inspector-cab.png)
+**Inspector de la primitiva exterior y overlay**
+**Inspector de la cabina original**
 
 ## Comprobaciones y alcance
 

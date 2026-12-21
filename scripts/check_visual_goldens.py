@@ -6,6 +6,7 @@ Only --record writes accepted fixtures; ordinary checks never update tolerances.
 """
 import argparse
 import hashlib
+import os
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -18,7 +19,17 @@ from capture_route_views import station_chainages, station_scenario
 from check_viewer_streaming import run_checkpoint
 
 ROOT = Path(__file__).resolve().parents[1]
-FIXTURES = ROOT / "docs/fixtures/visual/player_goldens"
+PRIVATE = os.environ.get("OPENRAILSRS_PRIVATE_VISUALS")
+ARCHIVE = Path(PRIVATE).expanduser().resolve() if PRIVATE else None
+GOLDENS = Path("docs/fixtures/visual/player_goldens")
+FIXTURES = ARCHIVE / GOLDENS if ARCHIVE else None
+MANIFEST = ROOT / GOLDENS / "manifest.json"
+
+
+def require_archive():
+    if ARCHIVE is None or ARCHIVE.is_relative_to(ROOT):
+        raise ValueError("Elegí una carpeta externa con OPENRAILSRS_PRIVATE_VISUALS")
+    return ARCHIVE
 VIEWS = {
     "cab-front": dict(follow="driver",look_yaw=0,look_pitch=0),
     "cab-up": dict(follow="driver",look_yaw=0,look_pitch=0.55),
@@ -96,14 +107,15 @@ def compare(actual_path, golden_path, regions, cross_engine=False):
         return {"pass":all(r["pass"] for r in result.values()),"cross_engine":cross_engine,"regions":result}
 
 def check_fixtures(directory=FIXTURES):
-    spec=json.loads((directory/"manifest.json").read_text())
+    archive = require_archive()
+    spec=json.loads(MANIFEST.read_text())
     for name,view in spec["views"].items():
         if digest(directory/(name+".png"))!=view["sha256"]: raise ValueError(f"Golden checksum: {name}")
         if not view["regions"]: raise ValueError(f"Missing pixel masks: {name}")
     for ref in spec["or_references"]:
-        if digest(ROOT/ref["path"])!=ref["sha256"]: raise ValueError("Pinned OR reference changed")
+        if digest(archive/ref["path"])!=ref["sha256"]: raise ValueError("Pinned OR reference changed")
     for ref in spec["semantic_sources"]:
-        if digest(ROOT/ref["path"])!=ref["sha256"]: raise ValueError("User semantic reference changed")
+        if digest(archive/ref["path"])!=ref["sha256"]: raise ValueError("User semantic reference changed")
     return spec
 
 def main():
@@ -115,12 +127,15 @@ def main():
     p.add_argument("--prove-faults",action="store_true")
     p.add_argument("--view",action="append",choices=list(VIEWS),help="optional focused repair; default captures all seven")
     args=p.parse_args(); out=args.out_dir.resolve();out.mkdir(parents=True,exist_ok=True)
+    require_archive()
+    if args.record:
+        FIXTURES.mkdir(exist_ok=True, parents=True)
     source=ROOT/"examples/chiltern_extended/scenario.toml"
     scenario=tomllib.loads(source.read_text());graph=tomllib.loads((source.parent/scenario["route"]["path"]/"track.toml").read_text())
     first=scenario["route"]["stops"][0]
     chainage=station_chainages(scenario,graph)[first["node"]]+first.get("offset_m",0)
     frozen=station_scenario(source,scenario,chainage,0,out/"scenario")
-    spec=json.loads((FIXTURES/"manifest.json").read_text()) if args.record else check_fixtures()
+    spec=json.loads(MANIFEST.read_text()) if args.record else check_fixtures()
     base=dict(repo=ROOT,route_root=args.route_root.resolve(),viewer=args.viewer.resolve(),scenario=frozen,out_dir=out,
         software=False,renderer="gpu",headless_wayland=True,require_hardware=True,weather="clear",weather_execution="gpu",
         timeout_s=180,max_rss_mib=6144,autodrive=0,speed_mul=1,ready_frames=60,view_radius_m=450,cab_fov_deg=45,
@@ -137,11 +152,11 @@ def main():
     if args.record:
         spec["scenario_sha256"]=digest(source)
         spec["track_sha256"]=digest(source.parent/scenario["route"]["path"]/"track.toml")
-        (FIXTURES/"manifest.json").write_text(json.dumps(spec,indent=2)+"\n")
+        MANIFEST.write_text(json.dumps(spec,indent=2)+"\n")
     native={}
     for reference in spec["or_references"]:
         if args.view and reference["view"] not in args.view:continue
-        native[reference["view"]]=compare(out/(reference["view"]+".png"),ROOT/reference["path"],reference["regions"],True)
+        native[reference["view"]]=compare(out/(reference["view"]+".png"),ARCHIVE/reference["path"],reference["regions"],True)
     faults={}
     if args.prove_faults:
         mutations={"mirror":("cab-front",{"visual_fault":"mirror"}),"forward":("cab-front",{"look_yaw":0.7}),

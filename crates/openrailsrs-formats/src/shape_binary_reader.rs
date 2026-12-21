@@ -485,13 +485,13 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "requires OPENRAILSRS_PRIVATE_VISUALS with the original Pullman"]
     fn chiltern_binary_shape_opens_via_bbr() {
         // Open one of the Chiltern binary shapes and read the root block token.
-        let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("../../examples/chiltern/trains/RF_Blue_Pullman/SHAPES/RF_WP_DMBSA.s");
-        if !path.is_file() {
-            return;
-        }
+        let path = std::path::PathBuf::from(
+            std::env::var_os("OPENRAILSRS_PRIVATE_VISUALS").expect("private visual archive"),
+        )
+        .join("examples/chiltern/trains/RF_Blue_Pullman/SHAPES/RF_WP_DMBSA.s");
         let bytes = std::fs::read(&path).unwrap();
         let payload = decode_simisa_container(&bytes).unwrap();
         assert!(!payload.is_text, "DMBSA.s must be binary");

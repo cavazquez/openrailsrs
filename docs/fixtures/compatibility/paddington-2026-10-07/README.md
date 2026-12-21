@@ -1,5 +1,7 @@
 # Paddington: continuidad de la formación y precipitación intensa
 
+> Las capturas históricas de esta prueba se conservan en el [archivo visual privado](../../../RECURSOS_VISUALES.md).
+
 Correcciones de los issues [#198](https://github.com/cavazquez/openrailsrs/issues/198) y [#199](https://github.com/cavazquez/openrailsrs/issues/199), verificadas el 7 de octubre de 2026.
 
 ## Formación
@@ -10,7 +12,7 @@ Se tomaron 48 muestras sobre el itinerario original, a 0, 30, 50, 100, 150 y 250
 
 [formation-spacing.json](formation-spacing.json) conserva las muestras geométricas. Las capturas del build corregido registran además las transformaciones ECS de los ocho coches. La comprobación admite 2 m de diferencia entre separación espacial y separación sobre el itinerario para permitir el acortamiento de la cuerda en curvas. No representa una tolerancia física del acoplador. El mayor error observado en las seis capturas fue 0,0511 m.
 
-![Formación detenida sobre la unión de Paddington](seam.png)
+**Formación detenida sobre la unión de Paddington**
 
 ## Escenario y clima
 
@@ -34,7 +36,7 @@ Una comprobación adicional de 480 cuadros, semilla 81 y 418 muestras después d
 
 Ambas terminaron sin cuadros mayores a 100 ms después del calentamiento. Estos valores describen una escena detenida y estable; la captura en movimiento se registra por separado.
 
-![Nevada intensa en Paddington](snow.png)
+**Nevada intensa en Paddington**
 
 [verification.json](verification.json) identifica binarios, escenarios, condiciones, muestras y resultados. Los logs y reportes completos permanecen en `tmp/paddington-weather-20261007/`. Reproducción: [guía de benchmarks](../../../WEATHER_RENDERER_QA.md#patios-densos-y-continuidad-de-la-formación). Prueba manual: [sección 50](../../../PLAYER_MANUAL_TESTS.md#50-chiltern-v4-formación-y-clima-en-paddington).
 

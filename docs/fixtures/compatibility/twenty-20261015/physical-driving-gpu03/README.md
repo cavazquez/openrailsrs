@@ -1,5 +1,7 @@
 # Descarrilamiento desde reposo: reintento estricto aprobado
 
+> Las capturas históricas de esta prueba se conservan en el [archivo visual privado](../../../../RECURSOS_VISUALES.md).
+
 El [plan](plan.json) y la [propuesta previa](proposal04.json) se guardaron antes
 de ejecutar. Se mantuvieron el binario build05, formación propia, mandos, física,
 umbrales y duración de 55 segundos reales a 2×. El único cambio frente al
@@ -13,7 +15,7 @@ La observación intermedia registró 29,340 m/s y 1.279,386 m de odómetro a los
 y carga mínima de rueda cero. Después de detenerse, pausar, restaurar por JSON
 y desactivar consecuencias, la causa siguió presente.
 
-La [imagen original](derailment-from-rest.png) fue inspeccionada: se leen la
+La **imagen original** fue inspeccionada: se leen la
 causa, tiempo, posición, velocidad del incidente, fuerza lateral, carga mínima,
 emergencia aplicada, esfuerzo cero y consecuencias desactivadas. Las líneas
 inferiores de auxiliares continúan fuera del área visible; no se ensayó la rueda

@@ -16,7 +16,10 @@ pub struct EtcsSymbols {
 
 impl EtcsSymbols {
     pub fn load() -> Self {
-        let root = resolve_etcs_content_dir();
+        Self::from_dir(resolve_etcs_content_dir())
+    }
+
+    fn from_dir(root: Option<PathBuf>) -> Self {
         let mut images = HashMap::new();
         if let Some(ref dir) = root {
             for name in REQUIRED_SYMBOLS {
@@ -110,12 +113,6 @@ pub fn resolve_etcs_content_dir() -> Option<PathBuf> {
             return Some(p);
         }
     }
-    // Fixtures shipped with the repo (tests / fallback).
-    let fixture = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../docs/fixtures/etcs");
-    if fixture.is_dir() && fixture.join("NA_13.bmp").is_file() {
-        // Prefer a full OR install when available; keep fixture as last resort below.
-    }
-
     let mut candidates = Vec::new();
     if let Ok(env) = std::env::var("OPENRAILSRS_MSTS_CONTENT") {
         candidates.push(PathBuf::from(env).join("ETCS"));
@@ -132,7 +129,6 @@ pub fn resolve_etcs_content_dir() -> Option<PathBuf> {
         PathBuf::from(env!("CARGO_MANIFEST_DIR"))
             .join("../../../openrails/Source/RunActivity/Content/ETCS"),
     );
-    candidates.push(fixture);
 
     candidates
         .into_iter()
@@ -203,10 +199,18 @@ mod tests {
     use super::*;
 
     #[test]
-    fn fixtures_or_content_resolve() {
-        let dir = resolve_etcs_content_dir();
-        assert!(dir.is_some(), "expected fixtures or OR Content/ETCS");
-        let sym = EtcsSymbols::load();
+    fn synthetic_symbols_load_both_formats_and_missing_icons_stay_optional() {
+        assert!(EtcsSymbols::from_dir(None).get("NA_13.bmp").is_none());
+        let dir = tempfile::tempdir().unwrap();
+        let mut image = RgbaImage::from_pixel(4, 4, image::Rgba([255, 255, 255, 255]));
+        let bg = colors::BG;
+        image.put_pixel(0, 0, image::Rgba([bg[0], bg[1], bg[2], 255]));
+        for name in ["NA_13.bmp", "PL_22.png"] {
+            image.save(dir.path().join(name)).unwrap();
+        }
+        let sym = EtcsSymbols::from_dir(Some(dir.path().to_owned()));
+        assert!(sym.get("NA_03.bmp").is_none());
+        assert_eq!(sym.get("PL_22.png").unwrap().get_pixel(0, 0)[3], 0);
         assert!(sym.get("NA_13.bmp").is_some());
         assert!(sym.get("PL_22.png").is_some());
     }

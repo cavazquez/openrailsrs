@@ -1,5 +1,7 @@
 # Snap alpha.5 — revisión 6
 
+> Las capturas históricas de esta prueba se conservan en el [archivo visual privado](../../../RECURSOS_VISUALES.md).
+
 Publicado en [latest/edge](https://snapcraft.io/openrailsrs) para Linux amd64,
 con base core24 y confinamiento estricto. Incluye las entregas recientes de
 equipos de vehículos, frenos, cabinas, puertas, peralte, clima e iluminación.
@@ -38,4 +40,4 @@ sudo snap refresh openrailsrs --edge
 snap run openrailsrs
 ```
 
-![Menú desde el Snap instalado](menu.png)
+**Menú desde el Snap instalado**

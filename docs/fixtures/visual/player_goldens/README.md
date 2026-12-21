@@ -11,9 +11,13 @@ como el adaptador de referencia OR; el encuadre de la cámara jugable se conserv
 siete vistas y dos comparaciones nativas aceptadas, cuatro fallos detectados,
 con hashes de captura y manifiesto, regiones, métricas y adaptador usado.
 
-## Un comando
+## Prueba con los originales
+
+La [guía del archivo visual](../../../RECURSOS_VISUALES.md) describe las rutas locales.
+El manifiesto y las máscaras quedan en Git. Los PNG se leen por separado.
 
 ```bash
+export OPENRAILSRS_PRIVATE_VISUALS="/ruta/a/archivo-visual"
 python3 scripts/check_visual_goldens.py --route-root "$CHILTERN_ROUTE" --prove-faults
 ```
 

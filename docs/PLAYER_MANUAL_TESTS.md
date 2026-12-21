@@ -634,8 +634,8 @@ La partida habitual usa el TCS Rust y no necesita .NET.
 ## 26. Web del proyecto
 
 Abrí https://cavazquez.github.io/openrailsrs/. Debés ver la nueva portada con
-captura real y seis estaciones. Seleccioná Gerrards Cross: cambia el texto de
-llegada. En La experiencia, Cabina/Exterior/Noche/Nieve deben cambiar imagen y
+Paseo de la Ribera. En la sección de Chiltern seleccioná Gerrards Cross y verificá
+que cambie el texto de llegada. En La experiencia, Salida, En marcha, Llegada y Noche deben cambiar imagen y
 leyenda. En Empezar, Copiar copia el comando o lo selecciona si el navegador
 impide acceder al portapapeles. En móvil, Menú muestra navegación y Escape cierra
 el menú. Las páginas Estado, Física y Referencia OR muestran el alcance real y

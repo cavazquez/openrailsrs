@@ -4,6 +4,9 @@ from pathlib import Path
 import json
 import tomllib
 import unittest
+import tempfile
+import re
+from stage_website import site_files, stage
 from urllib.parse import urlsplit, unquote
 from build_website import ROOT, SITE, render, content_catalogue
 
@@ -27,6 +30,8 @@ class WebsiteTests(unittest.TestCase):
         self.assertEqual(len(pages),len(json.loads((SITE/'site.json').read_text())['pages']))
         for p,text in pages.items():
             with self.subTest(page=p.name):
+                self.assertIn('property="og:image" content="https://cavazquez.github.io/openrailsrs/assets/ribera-dia.png"', text)
+                self.assertNotIn(".webp", text)
                 self.assertEqual(p.read_text(),text,'generated HTML is stale')
                 self.assertEqual((ROOT/'docs'/p.name).read_text(),text,'published HTML is stale')
                 doc=documents[p.name]
@@ -43,8 +48,27 @@ class WebsiteTests(unittest.TestCase):
                     target=SITE/unquote(url.path) if url.path else p
                     self.assertTrue(target.is_file(),link)
                     if url.fragment and target.suffix=='.html':self.assertIn(unquote(url.fragment),documents[target.name].ids,link)
-        for path in ['css/style.css','js/site.js','assets/mark.svg','assets/exterior.webp','assets/cabina.webp','assets/nieve.webp','assets/noche.webp']:
+        for path in site_files():
             self.assertEqual((SITE/path).read_bytes(),(ROOT/'docs'/path).read_bytes())
+
+    def test_public_site_is_self_contained_and_does_not_ship_qa_files(self):
+        with tempfile.TemporaryDirectory() as work:
+            out = Path(work)/"public"
+            stage(out)
+            names = {p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file()}
+            self.assertEqual(names, set(site_files()))
+            self.assertFalse(any(name.startswith(("fixtures/", "validation/", "src/")) for name in names))
+            for page in out.glob("*.html"):
+                for link in Document(page.read_text()).links:
+                    url = urlsplit(link)
+                    if not url.scheme and not url.netloc and url.path:
+                        self.assertIn(unquote(url.path), names)
+            keys = re.findall(r'data-view="([^"]+)"', (out/"experiencia.html").read_text())
+            self.assertEqual(len(keys), 4)
+            self.assertEqual({f"assets/ribera-{k}.png" for k in keys},
+                             {name for name in names if name.endswith(".png")})
+            with self.assertRaises(FileExistsError):
+                stage(out)
 
     def test_capture_provenance_and_site_versions_are_explicit(self):
         provenance=json.loads((SITE/'assets/provenance.json').read_text())

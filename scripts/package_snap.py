@@ -11,11 +11,14 @@ from pathlib import Path
 import shutil
 import subprocess
 
+import public_media
+
 ROOT = Path(__file__).resolve().parents[1]
 ADDITIONS = (
     "scripts/content_package.py", "scripts/build_content_package.py", "scripts/test_content_package.py",
     "docs/CONTENT_PACKAGES.md",
     "crates/openrailsrs-bevy-scenery/src/texture_cache.rs",
+    "packaging/public-media.json", "scripts/public_media.py",
     "packaging/resources.json", "scripts/package_linux.py", "scripts/package_snap.py",
     "snap/snapcraft.yaml", "snap/local/desktop-launch", "snap/local/display-launch.py",
     "scripts/extract_toshiba.py", "scripts/prepare_mitre_service.py", "scripts/test_mitre_service.py",
@@ -47,7 +50,10 @@ def prepare(destination, refresh=False):
         additions.update(json.loads(manifest.read_text()))
     count = 0
     hashes = {}
-    for relative in sorted(set(filter(None, paths)) | set(ADDITIONS) | additions):
+    candidates = sorted(set(filter(None, paths)) | set(ADDITIONS) | additions)
+    public_media.check_paths(ROOT, [p for p in candidates if (ROOT / p).is_file()
+                                   and Path(p).parts[0] not in ("target", "tmp", "player-data", "official-content", ".git")])
+    for relative in candidates:
         path = Path(relative)
         if path.is_absolute() or ".." in path.parts:
             raise ValueError(f"Invalid source path: {relative}")

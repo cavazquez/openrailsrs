@@ -1,5 +1,7 @@
 # Viaje completo con clima cambiante
 
+> Las capturas históricas de esta prueba se conservan en el [archivo visual privado](../../../RECURSOS_VISUALES.md).
+
 Issues [#202](https://github.com/cavazquez/openrailsrs/issues/202) y [#203](https://github.com/cavazquez/openrailsrs/issues/203), comprobados el 8 de octubre de 2026.
 
 El contacto rueda/riel recibe ahora la intensidad continua que usan lluvia, nieve y niebla, tanto en el tren del jugador como en el tráfico. Llovizna y aguacero dejan de apuntar al mismo agarre. La compensación entre niebla cercana y lejana también se mezcla según la densidad, sin cambiar de golpe cuando el aviso pasa a Niebla. El mojado y secado conservan el reloj físico y los guardados; los oráculos headless mantienen los presets de referencia cuando no solicitan un objetivo continuo.
@@ -16,15 +18,15 @@ GPU RX 7600, Vulkan/RADV, compositor Weston aislado, 1280×720, cabina, radio 45
 - **374 muestras** de clima y contacto; **58** muestran frenado en movimiento sobre vía húmeda, con fuerza transmitida a la vía. El agarre normalizado baja hasta 0,5 y su mayor cambio es **0,0088 por segundo de simulación**, frente al límite de continuidad 0,045/s.
 - Sin shaders pendientes/fallidos, errores SIGSCR ni recursos cercanos pendientes al terminar. Los ocho coches pasan la comprobación geométrica con tolerancia de 2 m, que admite la cuerda de una curva y no representa el acoplador físico.
 
-![Llegada final con las cuatro paradas registradas](terminal.png)
+**Llegada final con las cuatro paradas registradas**
 
 ## Niebla y faros desde cabina
 
 Tres capturas de la misma escena en Banbury General a las 23:00, con niebla densa, formación pausada y faros apagados, bajos y altos. Se comprueban GPU real, extinción volumétrica y shaders sin fallos. Fuera del HUD, bajos aumenta el RGB medio en 2,05 y altos en 6,43; ninguna comparación agrega píxeles saturados en blanco. La luz cercana conserva el detalle de la vía.
 
-![Faros bajos en niebla nocturna](fog-low.png)
+**Faros bajos en niebla nocturna**
 
-También se conservan [apagados](fog-off.png) y [altos](fog-high.png) para comparar el mismo encuadre. Estas imágenes comprueban respuesta a los faros; no son una comparación de píxeles con Open Rails.
+También se conservan **apagados** y **altos** para comparar el mismo encuadre. Estas imágenes comprueban respuesta a los faros; no son una comparación de píxeles con Open Rails.
 
 ## Memoria y tiempos de cuadro
 

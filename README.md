@@ -33,6 +33,8 @@ La cuarta entrega amplía los equipos por vehículo: motores, pantógrafos, puer
 
 La quinta entrega incorpora uniones flexibles y bogies compartidos, pasajeros visibles, espejos, pasos a nivel con tránsito original, nieve con espesor y huellas, encuentros, maniobras, patios y jornadas. La biblioteca permite instalar desde una URL original y elegir una carpeta de contenido escribible. La [guía manual de los cuarenta cambios](docs/MANUAL_FIFTH40.md) indica qué abrir, qué hacer y qué observar en cada caso; las [mediciones de rendimiento](docs/PERFORMANCE_FIFTH40.md) separan carga, conducción, memoria y audio. El [seguimiento del lote](docs/PLAN_40_5.md) distingue implementación de aceptación pendiente.
 
+Las capturas públicas y los modelos de práctica usan material propio. Los gráficos del Pullman se instalan desde el catálogo del autor. Ver [origen de las imágenes y pruebas locales](docs/RECURSOS_VISUALES.md).
+
 La [web del proyecto](https://cavazquez.github.io/openrailsrs/) presenta el recorrido,
 capturas reales, la experiencia, instalación y estado de compatibilidad. Su fuente
 está en [`website/`](website/README.md), con layout y contenido separados y páginas de experiencia, contenido, instalación y compatibilidad.

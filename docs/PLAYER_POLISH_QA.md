@@ -1,5 +1,7 @@
 # Verificación de las cinco mejoras de partida
 
+> Las capturas históricas de esta prueba se conservan en el [archivo visual privado](RECURSOS_VISUALES.md).
+
 La ampliación del 4 de octubre de 2026, al final de este documento, agrega los
 modos de nieve, los goldens y el host C# opcional a las verificaciones anteriores.
 
@@ -449,8 +451,8 @@ Pruebas manuales: [sección 30](PLAYER_MANUAL_TESTS.md#30-peralte-despachador-gu
   aumentó el regulador; el tren aceleró y la palanca/aguja de carga cambiaron.
   Cambiar a exterior mantuvo el escenario nativo. El techo y carteles de
   la estación pueden ocultar el tren según dónde se coloque la cámara.
-  [Cabina al iniciar](fixtures/compatibility/content-library-2026-10-05/demo-original-cab.png),
-  [tracción a 2,3 km/h](fixtures/compatibility/content-library-2026-10-05/demo-cab-traction.png)
+  **Cabina al iniciar**,
+  **tracción a 2,3 km/h**
   y [procedencia](fixtures/compatibility/content-library-2026-10-05/verification.json).
   La primera sesión usó `--route-root` relativo y detectó errores de caché
   de terreno en AssetServer. Se normalizó el argumento al iniciar la CLI,
@@ -490,7 +492,7 @@ Contenido: [OFFICIAL_CONTENT.md](OFFICIAL_CONTENT.md).
   permanece bloqueada y no ofrece descargas alternativas. No se descargó ni
   añadió un modelo sustituto para hacer pasar esta comprobación.
 
-[Captura del diagnóstico](fixtures/compatibility/original-content-2026-10-05/caf-missing-files.png)
+**Captura del diagnóstico**
 y [registro de verificación](fixtures/compatibility/original-content-2026-10-05/verification.json).
 La prueba visual cubre el menú y la auditoría, no una partida completa ni la
 paridad física/visual de un CAF original.
@@ -514,7 +516,7 @@ Demo Model 1 se comparó con capturas nuevas de OR 1.6.1, actividad 0930 Edinbur
 
 Las capturas finales muestran suelo continuo y superficies originales de carreteras. Cero faltantes de terreno y errores de shaders. RSS: **744 MiB exterior y 837 MiB cabina**. La calibración exacta del centro del tren/cámara, iluminación, SIGSCR y la inversión del PAT siguen fuera de esta aceptación; estas vistas no son goldens de paridad por píxel.
 
-[Exterior corregido](fixtures/compatibility/five-items-2026-10-05/openrailsrs-exterior.png), [OR 1.6.1 exterior](fixtures/compatibility/five-items-2026-10-05/or161-exterior.png), [cabina corregida](fixtures/compatibility/five-items-2026-10-05/openrailsrs-cab.png) y [OR 1.6.1 cabina](fixtures/compatibility/five-items-2026-10-05/or161-cab.png).
+**Exterior corregido**, **OR 1.6.1 exterior**, **cabina corregida** y **OR 1.6.1 cabina**.
 
 ### Recorrido y distribución
 
@@ -530,7 +532,7 @@ El catálogo web se probó en escritorio/móvil, sin errores JS ni desbordamient
 
 La revisión de seguridad encontró un KTX2 RGB8 truncado que podía provocar un panic en Bevy. Se corrigieron tamaño/DFD con regresiones para RGB8 válido e inválido. El servicio falló después del hallazgo; **no se declara una revisión automática completa**.
 
-[Servicio completado](fixtures/compatibility/five-items-2026-10-05/chiltern-completed.png) y [mediciones/procedencia](fixtures/compatibility/five-items-2026-10-05/verification.json). Pruebas manuales: [sección 32](PLAYER_MANUAL_TESTS.md#32-catálogo-web-biblioteca-ktx2-y-paquete-trasladable). Distribución: [DISTRIBUTION.md](DISTRIBUTION.md).
+**Servicio completado** y [mediciones/procedencia](fixtures/compatibility/five-items-2026-10-05/verification.json). Pruebas manuales: [sección 32](PLAYER_MANUAL_TESTS.md#32-catálogo-web-biblioteca-ktx2-y-paquete-trasladable). Distribución: [DISTRIBUTION.md](DISTRIBUTION.md).
 
 ## 5 de octubre de 2026: fluidez, transparencias y cámaras
 
@@ -578,9 +580,9 @@ de 3 m, 1°, 0,05° de FOV y 0,001 de aspecto: máximo 1,72 m y 0,58°. La audit
 de tres edificios nativos también pasa. Esto verifica geometría/materiales y
 cámaras; no certifica igualdad de iluminación por píxel.
 
-[Roble desde cabina](fixtures/compatibility/polish-2026-10-05/northolt-oak-cab.png),
-[cámara exterior](fixtures/compatibility/polish-2026-10-05/northolt-camera-exterior.png),
-[viaje con streaming](fixtures/compatibility/polish-2026-10-05/chiltern-streaming-completed.png)
+**Roble desde cabina**,
+**cámara exterior**,
+**viaje con streaming**
 y [mediciones y referencias](fixtures/compatibility/polish-2026-10-05/verification.json).
 
 ### Demo Model 1: servicio nativo completo
@@ -611,7 +613,7 @@ física de este Class 47 con OR. Los cuadros de partida P50/P95/P99 fueron
 sectores periféricos SCE carecen de fuente de terreno en el paquete original;
 esta prueba no certifica cobertura de todas las esquinas del mapa.
 
-[Cabina al terminar en Linlithgow](fixtures/compatibility/polish-2026-10-05/demo-model-1-completed.png).
+**Cabina al terminar en Linlithgow**.
 
 ### Cabina y escenario después de varios kilómetros
 
@@ -701,7 +703,7 @@ las seis estaciones y los dos servicios AI: **6/6 paradas, 15320,22 m**,
 **199,1 s reales** y **2027,5 MiB** de pico RSS. Los dos servicios AI llegaron,
 66 cabezas SIGSCR sin errores, cero terreno o subidas GPU pendientes. Las
 velocidades de llegada fueron menores a 0,1 m/s. Captura:
-[servicio con formación original](fixtures/compatibility/polish-2026-10-05/chiltern-original-service-completed.png).
+**servicio con formación original**.
 
 Esta carga nativa adicional tuvo **un cuadro de juego mayor a 100 ms**,
 con máximo **148,3 ms** y P99 **48 ms**; el arranque máximo fue **4373,0 ms**.
@@ -717,7 +719,7 @@ vehículo compartidos, ambos servicios AI llegados y ningún recurso pendiente.
 RX 7600/Vulkan: **195,1 s reales**, **1717,9 MiB** de RAM, P50/P95/P99 de juego
 **25/25/48 ms**, un cuadro mayor a 100 ms (máximo **122,3 ms**) y arranque
 máximo de **1513,0 ms**. Se inspeccionaron el tren, la vía y el entorno al final:
-[formación original en exterior](fixtures/compatibility/polish-2026-10-05/chiltern-original-exterior-completed.png).
+**formación original en exterior**.
 
 
 ## 5 de octubre de 2026: cabina asíncrona, seis estaciones y Class 47

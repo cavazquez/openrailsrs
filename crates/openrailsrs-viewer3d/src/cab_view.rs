@@ -1168,7 +1168,21 @@ mod tests {
 
     #[test]
     fn lead_trainset_root_from_chiltern_fixture() {
-        let route = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/chiltern");
+        let dir = tempfile::tempdir().unwrap();
+        let route = dir.path().to_owned();
+        let train = route.join("trains/RF_Blue_Pullman");
+        std::fs::create_dir_all(train.join("SHAPES")).unwrap();
+        let repo = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        std::fs::copy(
+            repo.join("crates/openrailsrs-formats/tests/fixtures/minimal.s"),
+            train.join("SHAPES/RF_WP_DMBSA.s"),
+        )
+        .unwrap();
+        std::fs::copy(
+            repo.join("examples/chiltern/trains/RF_Blue_Pullman/RF_WP_DMBSA.eng"),
+            train.join("RF_WP_DMBSA.eng"),
+        )
+        .unwrap();
         let mut consist = TrainConsistScene::default();
         consist.set_scenario_dir(route.clone());
         consist.by_label.insert(

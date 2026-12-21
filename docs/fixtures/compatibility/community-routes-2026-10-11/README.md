@@ -1,5 +1,7 @@
 # Biblioteca, previews y diez rutas de la comunidad
 
+> Las capturas históricas de esta prueba se conservan en el [archivo visual privado](../../../RECURSOS_VISUALES.md).
+
 Se probaron diez rutas distribuidas por Open Rails o sus autores. No se encontró
 un ranking público verificable de jugadores activos: la selección combina el
 [catálogo de Open Rails](https://www.openrails.org/download/content/), su demo
@@ -136,8 +138,8 @@ despejado/lluvia/nieve. Hay **2/2/4 cuadros mayores a 100 ms**, con máximos
 La carga inicial tiene cuadros de hasta **1,54–1,70 s** y se informa aparte.
 Las cifras corresponden al binario identificado en `verification.json`.
 
-Las capturas finales conservan el resumen y las seis paradas: [despejado](journey-clear.png),
-[lluvia intensa](journey-downpour.png) y [nieve intensa](journey-heavy_snow.png).
+Las capturas finales conservan el resumen y las seis paradas: **despejado**,
+**lluvia intensa** y **nieve intensa**.
 
 ## Biblioteca y selección
 
@@ -159,15 +161,15 @@ Las previews limitan modelos, geometría y texturas; sus lecturas quedan confina
 al paquete y utilizan una cámara aislada. A 640 × 480 queda una opción de tren
 completa visible y las acciones del pie permanecen dentro de la ventana.
 
-![Formación completa con controles de cámara](full-formation-preview.png)
+**Formación completa con controles de cámara**
 
-![Mapa del servicio seleccionado](service-map-preview.png)
+**Mapa del servicio seleccionado**
 
-![CAF incompleto seleccionado en una ventana pequeña](gray-selected-small.png)
+**CAF incompleto seleccionado en una ventana pequeña**
 
-![MidEast: formación y señalización originales](mideast-native-signals.png)
+**MidEast: formación y señalización originales**
 
-![LIRR: cabina original y límite inicial corregido](lirr-original-cab.png)
+**LIRR: cabina original y límite inicial corregido**
 
 ## Repetir
 

@@ -8,6 +8,7 @@ import tarfile
 import tempfile
 
 import package_linux
+import public_media
 
 ROOT = Path(__file__).resolve().parents[1]
 META = "packaging/source-build.json"
@@ -51,6 +52,7 @@ def prepare(directory):
         if path.is_file():
             with path.open("rb") as data:
                 files[path.relative_to(source).as_posix()] = digest(data)
+    public_media.check_hashes(files, source, complete=True)
     for name in json.loads((source/"packaging/resources.json").read_text()):
         if name not in files:
             raise ValueError(f"Falta un recurso registrado en el commit {name}")
@@ -121,6 +123,7 @@ def verify(directory, snap):
     if (not metadata or metadata["files"] != entries or metadata["source_commit"] != commit
             or metadata["source_dirty"] is not False):
         raise ValueError("Las fuentes cambiaron")
+    public_media.check_hashes(entries, ROOT, complete=True)
     build = json.loads(subprocess.check_output(["unsquashfs", "-cat", snap, "BUILD.json"]))
     check_identity(build, commit, entries)
     verify_resources(snap)

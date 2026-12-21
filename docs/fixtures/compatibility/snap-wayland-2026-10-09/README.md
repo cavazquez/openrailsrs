@@ -1,5 +1,7 @@
 # Arranque del Snap en Wayland y X11
 
+> Las capturas históricas de esta prueba se conservan en el [archivo visual privado](../../../RECURSOS_VISUALES.md).
+
 Corrección del [issue #205](https://github.com/cavazquez/openrailsrs/issues/205),
 comprobada el 9 de octubre de 2026 con **0.1.0-alpha.2**.
 
@@ -35,9 +37,9 @@ lanzador. La prueba Rust de contenido local conserva su marca `ignored`.
 La auditoría de patrones conocidos en archivos propios pasó; no es un detector
 universal de secretos.
 
-![Menú con Wayland en el Snap completo](wayland.png)
+**Menú con Wayland en el Snap completo**
 
-![Respaldo automático X11](x11-fallback.png)
+**Respaldo automático X11**
 
 ## Binario y lanzador con GPU física
 
@@ -47,7 +49,7 @@ base y recursos sin cambios. Se abrió el menú en Wayland con RX 7600/Vulkan
 sin el aviso falso de NVIDIA. Esta prueba conserva la instalación del usuario;
 no se presenta como una instalación completa de la revisión 2 en ese equipo.
 
-![Componentes de alpha.2 con Wayland y RX 7600](native-gpu.png)
+**Componentes de alpha.2 con Wayland y RX 7600**
 
 Son pruebas de arranque y menú, con audio desactivado. No certifican un viaje
 original completo dentro de Snap. [verification.json](verification.json)

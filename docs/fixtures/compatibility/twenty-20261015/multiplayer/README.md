@@ -1,7 +1,9 @@
 # Multijugador: evidencia de los issues #407–#410
 
-Se conservaron tres capturas auténticas de 1280×720: [anfitrión/despachador](host.png),
-[conductor](driver.png) y [espectador](spectator.png). Se renderizaron con Vulkan en
+> Las capturas históricas de esta prueba se conservan en el [archivo visual privado](../../../../RECURSOS_VISUALES.md).
+
+Se conservaron tres capturas auténticas de 1280×720: **anfitrión/despachador**,
+**conductor** y **espectador**. Se renderizaron con Vulkan en
 una AMD Radeon RX 7600 (RADV NAVI33), PCI `0000:03:00.0`. El anfitrión estuvo abierto
 con un cliente a la vez; los dos clientes se capturaron sucesivamente.
 

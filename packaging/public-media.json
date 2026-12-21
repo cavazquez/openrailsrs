@@ -1,0 +1,136 @@
+[
+  {
+    "origin": "openrailsrs · datos sintéticos de prueba, laboratorios, anuncios de ejemplo y capturas de esos escenarios.",
+    "files": {
+      "crates/openrailsrs-ace/tests/fixtures/dxt1_4x4.ace": "d491acd9b4bb1e20e23fa1f8a63b8c9d3867e7ab20fd9fa083e8c606a60dc7eb",
+      "crates/openrailsrs-ace/tests/fixtures/fuzz-missing-green.ace": "9cd5b3514b609dee021a117149fca1c8038fb4d3e4b7ae8554d256020a3ef25d",
+      "crates/openrailsrs-ace/tests/fixtures/rgba8_4x4.ace": "28d90e9a18b12703b55e4eab862c7c160ca5d58cf0033f17fbcb66f4d725be6e",
+      "crates/openrailsrs-bevy-scenery/assets/msts/minimal.s": "2ca4c0168e55a836df64fab85cc6b63cae80014a7001f0eae3b77603f2d6ea61",
+      "crates/openrailsrs-bevy-scenery/assets/msts/test.ace": "8b98fcb6173cf94e15e2ed73b4a9a6516f96306636983c92c898fd33d93b49f7",
+      "crates/openrailsrs-formats/tests/fixtures/minimal.s": "2ca4c0168e55a836df64fab85cc6b63cae80014a7001f0eae3b77603f2d6ea61",
+      "docs/fixtures/compatibility/snap-alpha11-playable-20261023/before.png": "391930f97387eca054383abf2604d2e0b74b85d9ca959f8f0487e542efe5a44d",
+      "docs/fixtures/compatibility/snap-alpha11-playable-20261023/menu.png": "68e8b26f773c279acd9a132fe245ee6a661043dc73e32fc7d1a86ad5fe6930cc",
+      "docs/fixtures/compatibility/snap-alpha11-playable-20261023/scene.png": "5fef21e163f10ee25eeff98ab24b198cc975b4e6881b7da535f78f98ed6a1ec9",
+      "docs/fixtures/visibility-inputs-20261016/ace-minimized.ace": "d64261242f7082b727539b0b3c1d7383dee6016ae4fc910cee22b6ff1753c27e",
+      "docs/fixtures/visual/smoke_orbit.png": "96b689b50b1bcd6d89c46c268ee7fbdd88004ec90df216a5499a928c165fee52",
+      "examples/activity_operations/route/SHAPES/cargo_loader.s": "cac4306668e7e42bd96d81f298250a54113270fbf72963dc9bf4a611cd1ed363",
+      "examples/activity_operations/route/TEXTURES/yard.ace": "28d90e9a18b12703b55e4eab862c7c160ca5d58cf0033f17fbcb66f4d725be6e",
+      "examples/player_lab/curve_route/SHAPES/camera_wall.s": "dfd126c6909cc1b98a01b44dd98cbfd7139c2976ce3639f6100d216fa4054d91",
+      "examples/player_lab/curve_route/SHAPES/fuel_tower.s": "edf4d03c223ab263e3d1784ae2de1555390419af536f2ea0a1b4339a7f13dd14",
+      "examples/player_lab/curve_route/SHAPES/house_windows.s": "1d31342bb1afa2329db128e312c39bf7fc91b89bdeb034e0fc21c6c8ae51ea80",
+      "examples/player_lab/curve_route/SHAPES/platform_lamp.s": "15f6b568b0df71c5583ac5d88c11414db582fc9303765eff0db52539d5b2aefd",
+      "examples/player_lab/curve_route/SHAPES/station_windows.s": "1d31342bb1afa2329db128e312c39bf7fc91b89bdeb034e0fc21c6c8ae51ea80",
+      "examples/player_lab/curve_route/SHAPES/yard_shed.s": "cac4306668e7e42bd96d81f298250a54113270fbf72963dc9bf4a611cd1ed363",
+      "examples/player_lab/curve_route/TERRTEX/grass.ace": "28d90e9a18b12703b55e4eab862c7c160ca5d58cf0033f17fbcb66f4d725be6e",
+      "examples/player_lab/curve_route/TERRTEX/microtex.ace": "28d90e9a18b12703b55e4eab862c7c160ca5d58cf0033f17fbcb66f4d725be6e",
+      "examples/player_lab/curve_route/TEXTURES/yard.ace": "28d90e9a18b12703b55e4eab862c7c160ca5d58cf0033f17fbcb66f4d725be6e",
+      "examples/player_lab/route/SHAPES/camera_wall.s": "dfd126c6909cc1b98a01b44dd98cbfd7139c2976ce3639f6100d216fa4054d91",
+      "examples/player_lab/route/SHAPES/fuel_tower.s": "edf4d03c223ab263e3d1784ae2de1555390419af536f2ea0a1b4339a7f13dd14",
+      "examples/player_lab/route/SHAPES/house_windows.s": "1d31342bb1afa2329db128e312c39bf7fc91b89bdeb034e0fc21c6c8ae51ea80",
+      "examples/player_lab/route/SHAPES/platform_lamp.s": "15f6b568b0df71c5583ac5d88c11414db582fc9303765eff0db52539d5b2aefd",
+      "examples/player_lab/route/SHAPES/station_windows.s": "1d31342bb1afa2329db128e312c39bf7fc91b89bdeb034e0fc21c6c8ae51ea80",
+      "examples/player_lab/route/SHAPES/yard_shed.s": "cac4306668e7e42bd96d81f298250a54113270fbf72963dc9bf4a611cd1ed363",
+      "examples/player_lab/route/TERRTEX/grass.ace": "28d90e9a18b12703b55e4eab862c7c160ca5d58cf0033f17fbcb66f4d725be6e",
+      "examples/player_lab/route/TERRTEX/microtex.ace": "28d90e9a18b12703b55e4eab862c7c160ca5d58cf0033f17fbcb66f4d725be6e",
+      "examples/player_lab/route/TEXTURES/yard.ace": "28d90e9a18b12703b55e4eab862c7c160ca5d58cf0033f17fbcb66f4d725be6e",
+      "examples/player_lab/vehicles/coach.s": "cd1df792a6354ee51aad2b84f96c0ce4e6e763364b3f3a7c20798d6c63323eb3",
+      "examples/player_lab/vehicles/connections.s": "a3b836adf18594317f99dc8452b4b081528539e92108c40a4dafdd2f29363441",
+      "examples/player_lab/vehicles/lab.ace": "28d90e9a18b12703b55e4eab862c7c160ca5d58cf0033f17fbcb66f4d725be6e",
+      "examples/player_lab/vehicles/lab.s": "0adf2a28552f40782dea14188f94e4125bcc7265a723aaa3e0b07e6247b6611f",
+      "examples/smoke/routes/test/SHAPES/test.s": "2ca4c0168e55a836df64fab85cc6b63cae80014a7001f0eae3b77603f2d6ea61",
+      "examples/smoke/routes/test/SHAPES/yard_shed.s": "cac4306668e7e42bd96d81f298250a54113270fbf72963dc9bf4a611cd1ed363",
+      "examples/smoke/routes/test/TERRTEX/grass.ace": "28d90e9a18b12703b55e4eab862c7c160ca5d58cf0033f17fbcb66f4d725be6e",
+      "examples/smoke/routes/test/TERRTEX/microtex.ace": "28d90e9a18b12703b55e4eab862c7c160ca5d58cf0033f17fbcb66f4d725be6e",
+      "examples/smoke/routes/test/TEXTURES/yard.ace": "28d90e9a18b12703b55e4eab862c7c160ca5d58cf0033f17fbcb66f4d725be6e",
+      "examples/traction_operation/announcements/audio/approach.wav": "269b24900cd78c84008c40b3669bc021723ce21ae929fe4238e44aa34ee4ded4",
+      "examples/traction_operation/announcements/audio/arrival.wav": "7437bfb280ecc7ed30ce9e0c206938f2386415ad50ce73d2cedf950bee4bc400",
+      "examples/traction_operation/announcements/audio/departure.wav": "44410ae1c1614c59a5badfba9b6ed834de30fb203b740c7a16cfe41faa920930",
+      "examples/traction_operation/route/SHAPES/house_windows.s": "1d31342bb1afa2329db128e312c39bf7fc91b89bdeb034e0fc21c6c8ae51ea80",
+      "examples/traction_operation/route/SHAPES/platform_lamp.s": "15f6b568b0df71c5583ac5d88c11414db582fc9303765eff0db52539d5b2aefd",
+      "examples/traction_operation/route/SHAPES/station_windows.s": "1d31342bb1afa2329db128e312c39bf7fc91b89bdeb034e0fc21c6c8ae51ea80",
+      "examples/traction_operation/route/SHAPES/yard_shed.s": "cac4306668e7e42bd96d81f298250a54113270fbf72963dc9bf4a611cd1ed363",
+      "examples/traction_operation/route/TERRTEX/grass.ace": "28d90e9a18b12703b55e4eab862c7c160ca5d58cf0033f17fbcb66f4d725be6e",
+      "examples/traction_operation/route/TERRTEX/microtex.ace": "28d90e9a18b12703b55e4eab862c7c160ca5d58cf0033f17fbcb66f4d725be6e",
+      "examples/traction_operation/route/TEXTURES/yard.ace": "28d90e9a18b12703b55e4eab862c7c160ca5d58cf0033f17fbcb66f4d725be6e"
+    }
+  },
+  {
+    "origin": "DejaVu Sans Mono · ver crates/openrailsrs-viewer3d/assets/fonts/LICENSE.txt.",
+    "files": {
+      "crates/openrailsrs-viewer3d/assets/fonts/DejaVuSansMono.ttf": "a54dca07c76d6289e717e75e0a58c0128f6d7269ef3faf76417c9d7d3bba37ab"
+    }
+  },
+  {
+    "origin": "Marca de openrailsrs y capturas propias de Paseo de la Ribera. Ver website/assets/provenance.json.",
+    "files": {
+      "docs/assets/mark.svg": "8cf6920395cb0c59d5f4656dbea2ed4a9ace08ef90490c1e21c20cf3ae2151d6",
+      "docs/assets/ribera-dia.png": "957b4f9a90e033f705acad78feeb55852650e1cf615bc68346ca1c9317021208",
+      "docs/assets/ribera-llegada.png": "25ac685cf9d4044aa0fcb5a808bd04dc293c7ab5f6db2e2cfbf24c7bc3c08075",
+      "docs/assets/ribera-marcha.png": "c1fd97c67adcf2bf889b09471bb6014d2f34b5ba288fb43adb8d64f9477861e7",
+      "docs/assets/ribera-noche.png": "e5080d58b2854c5451bfe8dbcf87133742c40b8e37431937ae0dbd1a74a6ef7d",
+      "website/assets/mark.svg": "8cf6920395cb0c59d5f4656dbea2ed4a9ace08ef90490c1e21c20cf3ae2151d6",
+      "website/assets/ribera-dia.png": "957b4f9a90e033f705acad78feeb55852650e1cf615bc68346ca1c9317021208",
+      "website/assets/ribera-llegada.png": "25ac685cf9d4044aa0fcb5a808bd04dc293c7ab5f6db2e2cfbf24c7bc3c08075",
+      "website/assets/ribera-marcha.png": "c1fd97c67adcf2bf889b09471bb6014d2f34b5ba288fb43adb8d64f9477861e7",
+      "website/assets/ribera-noche.png": "e5080d58b2854c5451bfe8dbcf87133742c40b8e37431937ae0dbd1a74a6ef7d"
+    }
+  },
+  {
+    "origin": "Paquetes de ejemplo de openrailsrs con material de laboratorio. Ver los LICENSE.txt en docs/examples/content-packages.",
+    "files": {
+      "docs/examples/content-packages/downloads/routes-and-trains/example.zip": "03e1ab78033ce7d20455a43d56ce8116a97bcb38b9c5f6e4dd7bc0422a6b0e03",
+      "docs/examples/content-packages/downloads/routes-only/example.zip": "0234880d1f4dc2c34f88b35c0fb7808b928e5da317b0a994d96068de3e0af837",
+      "docs/examples/content-packages/downloads/trains-only/example.zip": "82cf68ede389920d6407e6128f059d22d6a3f56195fbc4cada52de09de7d3032",
+      "docs/examples/content-packages/routes-and-trains/TRAINS/TRAINSET/ExampleLab/coach.s": "cd1df792a6354ee51aad2b84f96c0ce4e6e763364b3f3a7c20798d6c63323eb3",
+      "docs/examples/content-packages/routes-and-trains/TRAINS/TRAINSET/ExampleLab/lab.ace": "28d90e9a18b12703b55e4eab862c7c160ca5d58cf0033f17fbcb66f4d725be6e",
+      "docs/examples/content-packages/routes-and-trains/TRAINS/TRAINSET/ExampleLab/lab.s": "0adf2a28552f40782dea14188f94e4125bcc7265a723aaa3e0b07e6247b6611f",
+      "docs/examples/content-packages/trains-only/TRAINS/TRAINSET/ExampleLab/coach.s": "cd1df792a6354ee51aad2b84f96c0ce4e6e763364b3f3a7c20798d6c63323eb3",
+      "docs/examples/content-packages/trains-only/TRAINS/TRAINSET/ExampleLab/lab.ace": "28d90e9a18b12703b55e4eab862c7c160ca5d58cf0033f17fbcb66f4d725be6e",
+      "docs/examples/content-packages/trains-only/TRAINS/TRAINSET/ExampleLab/lab.s": "0adf2a28552f40782dea14188f94e4125bcc7265a723aaa3e0b07e6247b6611f"
+    }
+  },
+  {
+    "origin": "openrailsrs · modelos y texturas de scripts/generate_riverside.py, capturas del menú y pruebas del canal y de la Ribera.",
+    "files": {
+      "docs/fixtures/compatibility/alpha12-20261221/canal-high-day.png": "62cd5a67c5ff9c420533fd469ddee6b233d07d07cabde831736bbeb89b10aed5",
+      "docs/fixtures/compatibility/alpha12-20261221/canal-high-night.png": "64bdf79ca6f633fc7f77540458280b13c90f3472c59cb93358b11a9fd4fea6b2",
+      "docs/fixtures/compatibility/alpha12-20261221/canal-high-wind.png": "3e10c43047ed0b943ccf1bfe23b068282ed331549560068d17a44932053416ac",
+      "docs/fixtures/compatibility/alpha12-20261221/home.png": "8dd1582edf3a2e621a3e1e3d91f1d989d4c43e3152d22a69eb049689d811ef06",
+      "docs/fixtures/compatibility/alpha12-20261221/ribera-dia.png": "957b4f9a90e033f705acad78feeb55852650e1cf615bc68346ca1c9317021208",
+      "docs/fixtures/compatibility/alpha12-20261221/ribera-llegada.png": "25ac685cf9d4044aa0fcb5a808bd04dc293c7ab5f6db2e2cfbf24c7bc3c08075",
+      "docs/fixtures/compatibility/alpha12-20261221/ribera-marcha.png": "c1fd97c67adcf2bf889b09471bb6014d2f34b5ba288fb43adb8d64f9477861e7",
+      "docs/fixtures/compatibility/alpha12-20261221/ribera-noche.png": "e5080d58b2854c5451bfe8dbcf87133742c40b8e37431937ae0dbd1a74a6ef7d",
+      "examples/electric_supply/route/SHAPES/anden.s": "cc6a4def91d1a358a91d377e34e3a9fb0ebe6e456038a6e71cdafdbf8d5b49e4",
+      "examples/electric_supply/route/SHAPES/arbol0.s": "545fd7f1bd1142db2fbb2b13369b2ae33cf17a65dccf1ecf9984cfb22b76750b",
+      "examples/electric_supply/route/SHAPES/arbol1.s": "bddb8bf0dc93686b4f24e32226d7d354fc5b6f0efc3dc08b3844e1611535f803",
+      "examples/electric_supply/route/SHAPES/arbol2.s": "9345c2bb809d44325cdef679c6dffb19b5d023d64e0cb32a54bb3838238ca55d",
+      "examples/electric_supply/route/SHAPES/arbol3.s": "5307b931e01e62230fc2eba2ab1c27c4942548e924bd4a5e8bf78dac288d31d0",
+      "examples/electric_supply/route/SHAPES/casa0.s": "b7c81f4d2c4938f8c1dc6f8b0fe0e345dc8196102a8c13c3560260212c92aaab",
+      "examples/electric_supply/route/SHAPES/casa1.s": "b5af94a52060d901be02a825e568689906404dc5160d805c936aad17d851cf58",
+      "examples/electric_supply/route/SHAPES/casa2.s": "0d9ee1e44c07d4255c7d5ba311c61c917dac0a7214506e522c8b5bb8b967da78",
+      "examples/electric_supply/route/SHAPES/catenaria.s": "0a5be995cb93db33f3ae0dac2f4f0ff1a95a8e0380df84cdb92b0e9da5c10bf9",
+      "examples/electric_supply/route/SHAPES/house_windows.s": "1d31342bb1afa2329db128e312c39bf7fc91b89bdeb034e0fc21c6c8ae51ea80",
+      "examples/electric_supply/route/SHAPES/orilla.s": "52360249688d8ce6a33ae700929506f0eea42a30bb2259078a10b6d96bea37ca",
+      "examples/electric_supply/route/SHAPES/platform_lamp.s": "ff8f62d28f8ebb3c58278d2e74b1fbcbede6ed1987c1616b49c348f6544c3e12",
+      "examples/electric_supply/route/SHAPES/station_windows.s": "1d31342bb1afa2329db128e312c39bf7fc91b89bdeb034e0fc21c6c8ae51ea80",
+      "examples/electric_supply/route/SHAPES/tope.s": "a5c2fce954693b3e78681860fd487c918537d11ef2bf6ba4877086c95a443b75",
+      "examples/electric_supply/route/SHAPES/via.s": "45e77c2546acee1a96d4db4de64213e87b006b8da19344916d3a4fb4b53bf343",
+      "examples/electric_supply/route/SHAPES/yard_shed.s": "cac4306668e7e42bd96d81f298250a54113270fbf72963dc9bf4a611cd1ed363",
+      "examples/electric_supply/route/TERRTEX/grass.ace": "4c250c476252304c108de5ebd442e2100de60a9ee221252d48c6c80b0bcf744e",
+      "examples/electric_supply/route/TERRTEX/microtex.ace": "8c800ddc077bafc6aafa8ac7e2421ac031d74f07249066ba6162dc3b08b49d14",
+      "examples/electric_supply/route/TEXTURES/agua.ace": "227e3c1c5e42330a870a34cb29d080ed2074b955810f5788b774d48b8066bc4e",
+      "examples/electric_supply/route/TEXTURES/ribera.ace": "e47286b860c833f412adf5a258888a3b45241c26df0a8b7eb9f53247725e448e",
+      "examples/electric_supply/route/TEXTURES/yard.ace": "28d90e9a18b12703b55e4eab862c7c160ca5d58cf0033f17fbcb66f4d725be6e",
+      "examples/electric_supply/vehicles/ribera.ace": "e47286b860c833f412adf5a258888a3b45241c26df0a8b7eb9f53247725e448e",
+      "examples/electric_supply/vehicles/two_pantographs.s": "ba0587620acbfe324d609ae48995862f495091f8345cfd8d04a64aa148506e19"
+    }
+  },
+  {
+    "origin": "Bevy · tablas de color del motor. Ver vendor/bevy_core_pipeline/LICENSE-MIT y LICENSE-APACHE.",
+    "files": {
+      "vendor/bevy_core_pipeline/src/tonemapping/luts/AgX-default_contrast.ktx2": "02b6997abe327ae0fd9af9dbb1c1ef4c4e1eac81daf0fb9f5f2c35f2b2afcfcf",
+      "vendor/bevy_core_pipeline/src/tonemapping/luts/Blender_-11_12.ktx2": "793bd0e2b75c1eff50f9836c967f98e4e20ea2ff5c6cf5b5d0b2e7412387d3c6",
+      "vendor/bevy_core_pipeline/src/tonemapping/luts/tony_mc_mapface.ktx2": "0a680861d32a617095fad3ab5af9b7bdb80771d118b84a2483a12f9960e461fe"
+    }
+  }
+]

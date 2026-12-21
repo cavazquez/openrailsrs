@@ -858,12 +858,12 @@ mod tests {
     /// Verify that a real Chiltern ACE (SIMISA@F compressed, structured channels)
     /// decodes to the expected dimensions without panicking.
     #[test]
+    #[ignore = "requires OPENRAILSRS_PRIVATE_VISUALS with the original Pullman"]
     fn decode_chiltern_simisa_f_ace() {
-        let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("../../examples/chiltern/trains/RF_Blue_Pullman/TEXTURES/bp01.ace");
-        if !path.exists() {
-            return; // Skip in CI
-        }
+        let path = std::path::PathBuf::from(
+            std::env::var_os("OPENRAILSRS_PRIVATE_VISUALS").expect("private visual archive"),
+        )
+        .join("examples/chiltern/trains/RF_Blue_Pullman/TEXTURES/bp01.ace");
         let ace = read_ace(&path).expect("decode bp01.ace");
         assert_eq!(ace.width, 1024);
         assert_eq!(ace.height, 1024);

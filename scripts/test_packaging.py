@@ -11,6 +11,7 @@ import subprocess
 import unittest
 from unittest.mock import patch
 import package_linux
+import public_media
 import package_snap
 import release_snap
 import check_playable_bundle
@@ -21,6 +22,27 @@ audio_environment = runpy.run_path(str(DISPLAY_LAUNCHER))['audio_environment']
 
 
 class PackagingTests(unittest.TestCase):
+    def test_external_or_substituted_media_cannot_be_published(self):
+        root = Path(__file__).resolve().parents[1]
+        name = "examples/electric_supply/vehicles/ribera.ace"
+        digest = public_media.sha256(root/name)
+        public_media.check_hashes({name: digest})
+        for path in ["examples/Chiltern/model.S", "docs/unreviewed.PNG",
+                     "website/assets/extra.webp", "examples/stock/BP01.ACE", name]:
+            with self.subTest(path=path), self.assertRaisesRegex(ValueError, "sin revisar"):
+                public_media.check_hashes({path: "0"*64})
+        self.assertFalse(any("RF_Blue_Pullman/" in n for n in public_media.reviewed()))
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            (base/"packaging").mkdir()
+            (base/public_media.MANIFEST).write_text("[]")
+            (base/"examples").mkdir()
+            (base/"examples/unapproved.S").write_bytes(b"content")
+            (base/"packaging/resources.json").write_text('["examples/unapproved.S"]')
+            with patch.object(package_linux, "ROOT", base), self.assertRaisesRegex(ValueError, "sin revisar"):
+                package_linux.copy_resources(base/"bundle")
+            self.assertFalse((base/"bundle").exists())
+
     def test_snap_must_match_clean_commit_and_entire_source_inventory(self):
         files = {"Cargo.lock": "a"*64}
         receipt = dict(source_commit="b"*40, source_dirty=False,
@@ -303,6 +325,8 @@ class PackagingTests(unittest.TestCase):
                 path = root/relative; path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text('source')
             (root/'packaging/resources.json').write_text('["examples/new/model.s"]')
+            (root/public_media.MANIFEST).write_text(json.dumps([{"origin": "test", "files": {
+                "examples/new/model.s": public_media.sha256(root/"examples/new/model.s")}}]))
             tracked = b'Cargo.toml\0snap/snapcraft.yaml\0packaging/resources.json\0'
             other = b'crates/new/src/lib.rs\0private-note.txt\0tmp/download/private.dat\0'
             with patch.object(package_snap, 'ROOT', root), patch.object(package_snap.subprocess, 'check_output', side_effect=[tracked, other, 'a' * 40, b' M crates/new.rs']):

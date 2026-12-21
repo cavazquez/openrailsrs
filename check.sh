@@ -79,6 +79,7 @@ echo "==> tests"
 cargo test --locked --workspace --all-features --no-fail-fast -- --test-threads=1
 
 echo "==> playable services and default train in an empty packaged profile"
+python3 scripts/public_media.py
 python3 scripts/check_playable_bundle.py
 
 echo "==> bounded external-input mutations (owned seeds; no network/GPU)"

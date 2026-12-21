@@ -10,6 +10,9 @@ on:
       - "scripts/build_website.py"
       - "scripts/sync_website_to_docs.sh"
       - "scripts/test_website.py"
+      - "scripts/stage_website.py"
+      - "scripts/public_media.py"
+      - "packaging/public-media.json"
   workflow_dispatch:
 
 permissions:
@@ -38,10 +41,13 @@ jobs:
       - name: Validate Pages content and links
         run: python3 -m unittest discover -s scripts -p test_website.py
 
+      - name: Stage the public site without development fixtures
+        run: python3 scripts/stage_website.py --output "$RUNNER_TEMP/site"
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
-          path: docs
+          path: ${{ runner.temp }}/site
 
       - name: Deploy to GitHub Pages
         id: deployment

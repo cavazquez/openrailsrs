@@ -198,10 +198,13 @@ fn binary_shape_starts_after_jinx_padding() {
 }
 
 #[test]
+#[ignore = "requires OPENRAILSRS_PRIVATE_VISUALS with the original Pullman"]
 fn parse_compressed_binary_shape_from_open_rails_content() {
     let shape = ShapeFile::from_path(
-        PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("../../examples/chiltern/trains/RF_Blue_Pullman/SHAPES/RF_WP_DMBSA.s"),
+        std::path::PathBuf::from(
+            std::env::var_os("OPENRAILSRS_PRIVATE_VISUALS").expect("private visual archive"),
+        )
+        .join("examples/chiltern/trains/RF_Blue_Pullman/SHAPES/RF_WP_DMBSA.s"),
     )
     .expect("parse compressed binary Open Rails shape");
 
@@ -295,6 +298,7 @@ fn parse_compressed_binary_shape_from_open_rails_content() {
 }
 
 #[test]
+#[ignore = "requires OPENRAILSRS_PRIVATE_VISUALS with the original Pullman"]
 fn parse_current_chiltern_binary_shape_fixtures() {
     struct Expected {
         file_name: &'static str,
@@ -399,8 +403,10 @@ fn parse_current_chiltern_binary_shape_fixtures() {
         },
     ];
 
-    let base = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../examples/chiltern/trains/RF_Blue_Pullman/SHAPES");
+    let base = std::path::PathBuf::from(
+        std::env::var_os("OPENRAILSRS_PRIVATE_VISUALS").expect("private visual archive"),
+    )
+    .join("examples/chiltern/trains/RF_Blue_Pullman/SHAPES");
     for expected in cases {
         let shape = ShapeFile::from_path(base.join(expected.file_name))
             .expect("parse binary shape fixture");
@@ -529,6 +535,7 @@ fn parse_current_chiltern_binary_shape_fixtures() {
 }
 
 #[test]
+#[ignore = "requires OPENRAILSRS_PRIVATE_VISUALS with the original Pullman"]
 fn binary_shape_direct_payload_matches_from_path_chiltern_fixtures() {
     use openrailsrs_formats::{
         encoding::msts_latin_bytes, is_binary_shape_payload, msts_simisa::decode_simisa_container,
@@ -537,21 +544,20 @@ fn binary_shape_direct_payload_matches_from_path_chiltern_fixtures() {
 
     let cases = [
         "RF_WP_DMBSA.s",
-        "RF_WP_DMBSB.s",
-        "RF_WP_DMBSC.s",
-        "RF_WP_MS1.s",
-        "RF_WP_MS2.s",
-        "RF_WP_MS3.s",
+        "RF_WP_DMBSH.s",
+        "RF_BP_PCFfwd.s",
+        "RF_BP_PCFrear.s",
+        "RF_WP_KFC.s",
+        "RF_WP_KFF.s",
         "RF_WP_PSB.s",
         "RF_WP_PSG.s",
     ];
-    let base = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../examples/chiltern/trains/RF_Blue_Pullman/SHAPES");
+    let base = std::path::PathBuf::from(
+        std::env::var_os("OPENRAILSRS_PRIVATE_VISUALS").expect("private visual archive"),
+    )
+    .join("examples/chiltern/trains/RF_Blue_Pullman/SHAPES");
     for file_name in cases {
         let path = base.join(file_name);
-        if !path.is_file() {
-            continue;
-        }
         let bytes = std::fs::read(&path).expect("read shape");
         let from_path = ShapeFile::from_path(&path).expect("from_path");
         let raw = msts_latin_bytes(&bytes);

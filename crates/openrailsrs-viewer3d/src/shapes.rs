@@ -3408,14 +3408,39 @@ mod tests {
     }
 
     fn chiltern_shape_fixture(name: &str) -> PathBuf {
-        PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("../../examples/chiltern/trains/RF_Blue_Pullman/SHAPES")
-            .join(name)
+        std::path::PathBuf::from(
+            std::env::var_os("OPENRAILSRS_PRIVATE_VISUALS").expect("private visual archive"),
+        )
+        .join("examples/chiltern/trains/RF_Blue_Pullman/SHAPES")
+        .join(name)
     }
 
-    fn chiltern_route_dir() -> PathBuf {
-        PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("../../examples/chiltern/trains/RF_Blue_Pullman")
+    fn synthetic_trainset() -> tempfile::TempDir {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        std::fs::create_dir(root.join("SHAPES")).unwrap();
+        std::fs::create_dir(root.join("TEXTURES")).unwrap();
+        std::fs::copy(minimal_shape_fixture(), root.join("SHAPES/RF_WP_DMBSA.s")).unwrap();
+        std::fs::copy(ace_fixture(), root.join("TEXTURES/bp01.ace")).unwrap();
+        dir
+    }
+
+    // Two independent texture slots and triangles exercise the same grouping
+    // and handle creation even when the large binary model is unavailable.
+    fn two_material_shape() -> (tempfile::TempDir, PathBuf) {
+        let dir = tempfile::tempdir().unwrap();
+        let shape = dir.path().join("two.s");
+        let text = std::fs::read_to_string(minimal_shape_fixture()).unwrap()
+            .replace("( prim_states 1", "( prim_states 2")
+            .replace("( prim_state \"wagon_body\" 0 ( tex_idxs 1 0 ) )",
+                     "( prim_state \"body\" 0 ( tex_idxs 1 0 ) ) ( prim_state \"trim\" 0 ( tex_idxs 1 1 ) )")
+            .replacen("( primitives 1", "( primitives 2", 1)
+            .replace("( vertex_idxs 6 0 1 2 0 2 3 )", "( vertex_idxs 3 0 1 2 ) ) ( prim_state_idx 1 ) ( indexed_trilist ( vertex_idxs 3 0 2 3 )");
+        std::fs::write(&shape, text).unwrap();
+        for file in ["wagon.ace", "trim.ace"] {
+            std::fs::copy(ace_fixture(), dir.path().join(file)).unwrap();
+        }
+        (dir, shape)
     }
 
     #[test]
@@ -3523,6 +3548,7 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "requires OPENRAILSRS_PRIVATE_VISUALS with the original Pullman"]
     fn build_mesh_from_binary_shape_resolves_vertex_table() {
         let shape = ShapeFile::from_path(chiltern_shape_fixture("RF_WP_DMBSA.s"))
             .expect("parse binary shape");
@@ -3531,6 +3557,7 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "requires OPENRAILSRS_PRIVATE_VISUALS with the original Pullman"]
     fn build_mesh_parts_from_binary_shape_groups_by_prim_state() {
         let shape = ShapeFile::from_path(chiltern_shape_fixture("RF_WP_DMBSA.s"))
             .expect("parse binary shape");
@@ -3551,8 +3578,8 @@ mod tests {
 
     #[test]
     fn load_shape_parts_from_path_preserves_part_textures() {
-        let parts = load_shape_parts_from_path(&chiltern_shape_fixture("RF_WP_DMBSA.s"), None)
-            .expect("parts");
+        let (_tmp, path) = two_material_shape();
+        let parts = load_shape_parts_from_path(&path, None).expect("parts");
         assert!(parts.len() > 1);
         assert!(parts.iter().any(|part| part.texture_file.is_some()));
     }
@@ -3997,11 +4024,11 @@ mod tests {
         let mut images = Assets::<Image>::default();
         let mut materials = Assets::<StandardMaterial>::default();
         let mut texture_cache = HashMap::new();
-        let trainset_dir = chiltern_route_dir();
+        let (tmp, path) = two_material_shape();
 
         let asset = load_shape_render_asset_from_path(
-            &chiltern_shape_fixture("RF_WP_DMBSA.s"),
-            &[trainset_dir.as_path()],
+            &path,
+            &[tmp.path()],
             None,
             &mut meshes,
             &mut images,
@@ -4125,11 +4152,8 @@ mod tests {
     #[test]
     fn resolve_texture_path_in_dirs_finds_trainset_texture() {
         let fake_route_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")); // no TEXTURES here
-        let trainset_dir = chiltern_route_dir(); // .../RF_Blue_Pullman – has TEXTURES/
-
-        if !trainset_dir.join("TEXTURES/bp01.ace").exists() {
-            return; // Skip when Chiltern data is absent (CI)
-        }
+        let tmp = synthetic_trainset();
+        let trainset_dir = tmp.path().to_owned();
 
         // Route-only search should NOT find trainset textures.
         assert!(
@@ -4852,11 +4876,9 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "requires OPENRAILSRS_PRIVATE_VISUALS with the original Pullman"]
     fn chiltern_pullman_shape_bounds_are_vehicle_sized() {
         let path = chiltern_shape_fixture("RF_WP_DMBSA.s");
-        if !path.is_file() {
-            return;
-        }
         let shape = ShapeFile::from_path(path).expect("parse Pullman shape");
         let mesh = build_mesh_from_shape(&shape).expect("mesh");
         let (min, max) = mesh_aabb(&mesh).expect("mesh AABB");
@@ -5445,14 +5467,9 @@ mod tests {
     #[test]
     fn vehicle_texture_search_dirs_prefers_trainset_before_route() {
         let route = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/chiltern");
-        let trainset = chiltern_route_dir();
-        if !trainset.join("TEXTURES/bp01.ace").exists() {
-            return;
-        }
+        let tmp = synthetic_trainset();
+        let trainset = tmp.path().to_owned();
         let shape = trainset.join("SHAPES/RF_WP_DMBSA.s");
-        if !shape.is_file() {
-            return;
-        }
         let dirs = vehicle_texture_search_dirs(&shape, &route);
         assert!(
             dirs.first()

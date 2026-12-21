@@ -11,7 +11,7 @@ documentación canónica y muestran el alcance real de compatibilidad.
 - `site.json`: configuración, navegación y descripciones SEO.
 - `css/style.css`: diseño responsive y foco de teclado.
 - `js/site.js`: menú móvil, estaciones, galería y copiar comandos.
-- `assets/`: marca SVG y capturas reales WebP, con procedencia y hashes.
+- `assets/`: marca SVG y capturas PNG de Paseo de la Ribera, con procedencia y hashes.
 - Los siete HTML de la raíz son **generados**; no editarlos a mano.
 
 No necesita framework, Node, CDN ni fuentes externas. Páginas, enlaces y comandos
@@ -47,8 +47,7 @@ rechaza HTML desactualizado. Los tests verifican anclas, enlaces locales,
 recursos, textos alternativos y sincronización con `docs/`. El sync conserva la
 documentación y fixtures existentes.
 
-El workflow `.github/workflows/pages.yml` reconstruye, valida y publica `docs/`
-en GitHub Pages al cambiar la web, documentación o sus herramientas en `main`.
-Confirmar el workflow antes de anunciar la publicación. La copia generada
-versionada permite conservar también instalaciones Pages que publican `/docs`
-desde la rama.
+GitHub Pages arma un directorio nuevo con las siete páginas y sus recursos
+revisados. El despliegue excluye el resto de `docs/`. Consultá la
+[guía de recursos visuales](../docs/RECURSOS_VISUALES.md) antes de agregar
+una captura. La copia en `docs/` se mantiene para los enlaces anteriores.
