@@ -27,9 +27,9 @@
       <nav id="main-nav" aria-label="Navegación principal"><a href="index.html">Inicio</a><a href="experiencia.html">El juego</a><a href="empezar.html">Cómo empezar</a><a href="contenido.html">Rutas y trenes</a><a href="estado.html" aria-current="page">Qué falta</a><a class="nav-github" href="https://github.com/cavazquez/openrailsrs">Código <span aria-hidden="true">↗</span></a></nav>
     </div>
   </header>
-  <main id="contenido"><header class="page-intro wrap"><p class="eyebrow">Revisión al 23 de octubre de 2026</p><h1>Qué funciona<br>y qué falta.</h1><p class="lead">La alpha publicada incorpora física, maniobras, multijugador e importación por URL. Cada comprobación tiene su alcance: preparar una actividad, completar un viaje y compararlo con Open Rails son pruebas distintas.</p></header>
+  <main id="contenido"><header class="page-intro wrap"><p class="eyebrow">Revisión al 21 de diciembre de 2026</p><h1>Qué funciona<br>y qué falta.</h1><p class="lead">La alpha publicada incorpora física, maniobras, multijugador e importación por URL. Cada comprobación tiene su alcance: preparar una actividad, completar un viaje y compararlo con Open Rails son pruebas distintas.</p></header>
 <section class="section wrap" id="version">
-  <aside class="note"><strong>Versión publicada: 0.1.0-alpha.11 · revisión 10</strong>Disponible en Snap, canal <code>latest/edge</code>. La descarga se comparó byte por byte con el paquete probado. La revisión de esta web es del 23 de octubre de 2026; las pruebas enlazadas conservan sus fechas originales. <a href="https://github.com/cavazquez/openrailsrs/blob/main/docs/fixtures/compatibility/snap-alpha11-playable-20261023/release.json">Recibo de esta entrega</a>.</aside>
+  <aside class="note"><strong>Versión publicada: 0.1.0-alpha.11 · revisión 10</strong>Disponible en Snap, canal <code>latest/edge</code>. La descarga se comparó byte por byte con el paquete probado. La revisión de esta web es del 21 de diciembre de 2026; las pruebas enlazadas conservan sus fechas originales. <a href="https://github.com/cavazquez/openrailsrs/blob/main/docs/fixtures/compatibility/snap-alpha11-playable-20261023/release.json">Recibo de esta entrega</a>.</aside>
 </section>
 <section class="section wrap" id="disponible">
   <div class="section-heading"><div><h2>Lo que ya podés probar</h2></div><a class="text-link" href="experiencia.html">Partidas, maniobras y controles <span aria-hidden="true">→</span></a></div>
@@ -50,13 +50,13 @@
   </div>
 </section>
 <section class="section wrap" id="prioridades">
-  <div class="section-heading"><div><p class="eyebrow">Pendientes al 23 de octubre de 2026</p><h2>El trabajo que queda</h2></div><p>Separamos funciones aún incompletas, comprobaciones por ampliar y contenido que necesita sus archivos originales.</p></div>
+  <div class="section-heading"><div><p class="eyebrow">Pendientes al 21 de diciembre de 2026</p><h2>El trabajo que queda</h2></div><p>Separamos funciones aún incompletas, comprobaciones por ampliar y contenido que necesita sus archivos originales.</p></div>
   <h3 id="por-implementar">Implementación y compatibilidad</h3>
   <ol class="priorities">
     <li><strong>Completar la API y los hosts C#.</strong><span>Faltan miembros de señales genéricas y ETCS y los hosts de frenos y alimentación. Sólo se ejecutan scripts TCS elegidos expresamente y compatibles con el contrato disponible. <a href="https://github.com/cavazquez/openrailsrs/blob/main/docs/TCS_CSHARP_HOST.md">Detalle del contrato</a>.</span></li>
     <li><strong>Ampliar operaciones nativas.</strong><span>Quedan códigos PAT, ORTSTriggeringTrain, attach completo y variantes de horarios de la comunidad. Porciones, carga y patios ya tienen implementaciones y pruebas propias; eso no habilita cualquier actividad. <a href="https://github.com/cavazquez/openrailsrs/blob/main/docs/NATIVE_ACTIVITY_OPERATIONS.md">Condiciones admitidas</a> y <a href="https://github.com/cavazquez/openrailsrs/blob/main/docs/PORTIONS_AND_SERVICE_TRANSFERS.md">porciones nativas</a>.</span></li>
     <li><strong>Completar funciones de audio.</strong><span>Comandos SMS adicionales (<a href="https://github.com/cavazquez/openrailsrs/issues/236">#236</a>), respuesta a ventanas abiertas (<a href="https://github.com/cavazquez/openrailsrs/issues/237">#237</a>), reverberación (<a href="https://github.com/cavazquez/openrailsrs/issues/309">#309</a>), direccionalidad de bocinas y silbatos (<a href="https://github.com/cavazquez/openrailsrs/issues/310">#310</a>) y anuncios con paquetes autorizados (<a href="https://github.com/cavazquez/openrailsrs/issues/312">#312</a>).</span></li>
-    <li><strong>Idiomas y motor gráfico.</strong><span>Siguen abiertas la traducción a diez idiomas (<a href="https://github.com/cavazquez/openrailsrs/issues/411">#411</a>) y la migración a Bevy 0.20 (<a href="https://github.com/cavazquez/openrailsrs/issues/204">#204</a>). El proyecto usa Bevy 0.19.1.</span></li>
+    <li><strong>Idiomas y motor gráfico.</strong><span>El código en desarrollo usa Bevy 0.20.1. Podés seguir la validación del motor en <a href="https://github.com/cavazquez/openrailsrs/issues/204">#204</a>, la traducción a diez idiomas en <a href="https://github.com/cavazquez/openrailsrs/issues/411">#411</a> y la propuesta de oleaje y reflejos en <a href="https://github.com/cavazquez/openrailsrs/issues/442">#442</a>.</span></li>
   </ol>
   <h3 id="por-validar">Validación y rendimiento</h3>
   <ol class="priorities">
@@ -77,7 +77,7 @@
   <footer class="site-footer">
     <div class="footer-top"><a class="brand" href="index.html">openrails<span class="brand-end">rs</span></a><p>Simulador ferroviario de código abierto.</p></div>
     <div class="footer-links"><a href="empezar.html">Instalación y controles</a><a href="fisica.html">Cómo funciona</a><a href="paridad-or.html">Comparación con Open Rails</a><a href="https://github.com/cavazquez/openrailsrs/issues">Reportar un problema</a></div>
-    <div class="footer-bottom"><span>Rust · Bevy 0.19.1 · GPL-3.0</span><span>Proyecto independiente de Open Rails. Usamos 1.6.1 como referencia.</span><span>Actualizado: 23 de octubre de 2026</span></div>
+    <div class="footer-bottom"><span>En desarrollo · Rust · Bevy 0.20.1 · GPL-3.0</span><span>Proyecto independiente de Open Rails. Usamos 1.6.1 como referencia.</span><span>Actualizado: 21 de diciembre de 2026</span></div>
   </footer>
 </body>
 </html>

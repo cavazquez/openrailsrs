@@ -2,6 +2,7 @@
 from html.parser import HTMLParser
 from pathlib import Path
 import json
+import tomllib
 import unittest
 from urllib.parse import urlsplit, unquote
 from build_website import ROOT, SITE, render, content_catalogue
@@ -51,7 +52,10 @@ class WebsiteTests(unittest.TestCase):
         text=''.join(render().values())
         self.assertNotIn('{{',text)
         self.assertIn('1.6.1',text)
-        self.assertIn('0.19.1',text)
+        workspace = tomllib.loads((ROOT / 'Cargo.toml').read_text())['workspace']
+        bevy = workspace['dependencies']['bevy']['version'].lstrip('=')
+        self.assertIn(f'Bevy {bevy}',text)
+        self.assertIn(f"Rust {workspace['package']['rust-version']}",text)
         self.assertIn('Belgrano',text)
         self.assertNotIn('cdn.jsdelivr',text)
 
