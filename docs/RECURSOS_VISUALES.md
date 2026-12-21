@@ -39,6 +39,7 @@ de carpetas desde la raíz del proyecto dentro del archivo local.
 
 ```bash
 export OPENRAILSRS_PRIVATE_VISUALS="/ruta/a/archivo-visual"
+python3 scripts/run_oracles.py --verify-only
 python3 -m unittest discover -s scripts -p test_visual_goldens.py
 cargo test --locked --workspace --all-features --lib --test shapes_world -- \
   --ignored decode_chiltern_simisa_f_ace parse_chiltern_pullman_sd \
@@ -48,6 +49,11 @@ cargo test --locked --workspace --all-features --lib --test shapes_world -- \
   build_mesh_from_binary_shape_resolves_vertex_table build_mesh_parts_from_binary_shape_groups_by_prim_state \
   chiltern_pullman_shape_bounds_are_vehicle_sized
 ```
+
+El verificador de Open Rails comprueba los diez informes de cámara y que el
+hash declarado por cada uno coincida con la referencia fijada. Al configurar
+la carpeta privada exige también las diez imágenes y calcula el hash de cada
+una. Una referencia faltante o modificada en ese modo interrumpe la prueba.
 
 Las pruebas públicas usan geometría y texturas sintéticas, verifican las máscaras
 y comparan píxeles de la Ribera. Para actualizar las referencias del Pullman,

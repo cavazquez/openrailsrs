@@ -1,4 +1,10 @@
 import unittest
+import hashlib
+import json
+from pathlib import Path
+import tempfile
+
+from run_oracles import verify_files
 
 from run_scenery_oracle import differences
 
@@ -19,6 +25,41 @@ class SceneryOracleTests(unittest.TestCase):
 
     def test_extra_native_diagnostics_are_allowed(self):
         self.assertFalse(differences({"triangles": 38}, {"triangles": 38, "file": "house.s"}))
+
+
+class PrivateReferenceTests(unittest.TestCase):
+    def test_report_and_image_are_independently_pinned(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root, archive = Path(tmp)/"repo", Path(tmp)/"archive"
+            image = Path("docs/fixtures/visual/or_reference/chiltern_local/test.png")
+            sidecar = image.with_suffix(".json")
+            for base in (root, archive):
+                (base / image.parent).mkdir(parents=True)
+            pixels = b"private test sample"
+            digest = hashlib.sha256(pixels).hexdigest()
+            report = json.dumps({"image_sha256": digest}).encode()
+            (root/sidecar).write_bytes(report)
+            files = [{"path": str(image), "sha256": digest},
+                     {"path": str(sidecar), "sha256": hashlib.sha256(report).hexdigest()}]
+            verify_files(files, root)
+            with self.assertRaises(FileNotFoundError):
+                verify_files(files, root, archive)
+            (archive/image).write_bytes(pixels)
+            verify_files(files, root, archive)
+            (archive/image).write_bytes(b"changed")
+            with self.assertRaisesRegex(ValueError, "Reference changed"):
+                verify_files(files, root, archive)
+            with self.assertRaisesRegex(ValueError, "Camera evidence"):
+                verify_files(files[:1], root)
+            (root/sidecar).write_bytes(report+b" ")
+            with self.assertRaisesRegex(ValueError, "Reference changed"):
+                verify_files(files, root)
+
+    def test_unrelated_missing_files_still_fail(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name in ["docs/other.png", "examples/required.csv"]:
+                with self.assertRaises(FileNotFoundError):
+                    verify_files([{"path": name, "sha256": "0"*64}], Path(tmp))
 
 
 if __name__ == "__main__":

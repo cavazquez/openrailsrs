@@ -69,6 +69,18 @@ python3 scripts/check_water_render.py --software --out-dir tmp/agua-cpu
 python3 scripts/check_water_render.py --stream --out-dir tmp/agua-recorrido
 ```
 
+El visor del Snap se compila sin los contadores opcionales de desarrollo.
+Si `JUEGO` apunta a la carpeta del paquete extraído, este comando prueba
+las cinco escenas, el viento y la geometría del canal.
+
+```bash
+python3 scripts/check_water_render.py --viewer "$JUEGO/bin/openrailsrs-viewer3d" \
+  --out-dir tmp/agua-paquete --visual-only
+```
+
+Las mediciones de cuadros y tiempos de GPU, así como el viaje de ida y vuelta
+de la cámara con `--stream`, requieren un visor compilado con `dev-tools`.
+
 El control visual de 640 × 360 conserva el umbral de 16 por canal y el límite del 2 %. En la comparación con la versión anterior, 7.514 de los 8.043 píxeles distintos pertenecían al agua, 521 al contador de FPS y ocho a la vía. Al repetir con la referencia revisada se obtuvo un 0,070 % de diferencia. Tras ajustar la iluminación puntual de las estaciones, otra pasada registró un 0,092 %.
 
 La [prueba de ida y vuelta](fixtures/compatibility/alpha12-20261221/recorrido.json) coloca la unión del canal en el límite entre dos baldosas MSTS y crea un segundo canal lejano. La cámara recorrió 7.998 m de ida y volvió al tren. El visor mantuvo el reloj en pausa a las 12:00, desplazó el origen, cargó tres paños adicionales y liberó la baldosa lejana de CPU y GPU. Al volver, 27 de 921.600 píxeles superaron el umbral de 16 por canal (0,003 %), con las dos baldosas iniciales visibles.

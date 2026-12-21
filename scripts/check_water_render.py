@@ -53,11 +53,13 @@ def main():
     parser.add_argument("--viewer", type=Path, default=Path("target/debug/openrailsrs-viewer3d"))
     parser.add_argument("--out-dir", type=Path, required=True)
     parser.add_argument("--software", action="store_true")
+    parser.add_argument("--visual-only", action="store_true",
+                        help="Validate rendering on the packaged viewer without dev-tools timings")
     parser.add_argument("--stream", action="store_true",
                         help="Check a tile boundary, then travel out and back with the camera")
     args = parser.parse_args()
-    if args.stream and args.software:
-        parser.error("Use hardware for the long streaming journey")
+    if args.stream and (args.software or args.visual_only):
+        parser.error("--stream requires hardware and a viewer built with dev-tools")
     args.repo = Path(__file__).resolve().parents[1]
     args.viewer = args.viewer.resolve()
     args.out_dir = args.out_dir.resolve()
@@ -125,6 +127,8 @@ def main():
             patches = sum(map(int, re.findall(r"(\d+) water patch\(es\)", log)))
             if patches < 3:
                 raise RuntimeError("Faltan paños de agua en el render")
+            if args.stream and "camera_journey" not in data:
+                raise RuntimeError("El recorrido de cámara requiere compilar el visor con dev-tools")
             if args.stream and data["gpu_tiles"] < 2:
                 raise RuntimeError("Falta una de las dos baldosas visibles")
             if sky == "after" and (not data["camera_journey"]["complete"]
@@ -137,7 +141,7 @@ def main():
                 raise RuntimeError(f"Viento inesperado en {name} {measured}")
             perf = data["performance"]
             metrics = data.get("dev_diagnostics") or {}
-            if not args.software and metrics.get("samples", 0) < 30:
+            if not args.visual_only and not args.software and metrics.get("samples", 0) < 30:
                 raise RuntimeError("Faltan muestras posteriores al calentamiento")
             load = re.search(r"\[\s*(\d+(?:\.\d+)?)ms.*entering simulation", log)
             results[name] = dict(renderer=data["renderer"], peak_rss_mib=data["peak_rss_mib"],
@@ -150,6 +154,10 @@ def main():
                                  else dict(p50=perf["frame_p50_ms"], p95=perf["frame_p95_ms"]),
                                  station_lighting=data.get("station_lighting"),
                                  wind_mps=measured, capture_elapsed_s=data["elapsed_s"])
+            if args.visual_only:
+                for key in ("gpu_ms", "gpu_time_scope", "frame_ms", "measured_frames"):
+                    results[name].pop(key)
+                results[name]["visual_only"] = True
             if args.stream:
                 results[name].update(tiles=data["gpu_tiles"], patches_loaded=patches,
                                      journey=data["camera_journey"],

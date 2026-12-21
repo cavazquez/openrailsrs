@@ -61,6 +61,12 @@ def prepare(directory):
     archive = directory / "openrailsrs-source.tar.gz"
     epoch = int(git("show", "-s", "--format=%ct", commit))
     def normalize(info):
+        # The generated inventory and directories inherit the local umask.
+        # Match the build runner while preserving executable flags from Git.
+        if info.isdir():
+            info.mode = 0o755
+        elif info.name == "openrailsrs/" + META:
+            info.mode = 0o644
         info.mtime = epoch
         info.uid = info.gid = 0
         info.uname = info.gname = ""
