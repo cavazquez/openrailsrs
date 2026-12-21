@@ -88,7 +88,10 @@ impl OfficialPackage {
     }
     pub fn id(&self) -> String {
         if self.author_package() {
-            return format!("url-package-{}", hex::encode(Sha256::digest(self.url.as_bytes())));
+            return format!(
+                "url-package-{}",
+                hex::encode(Sha256::digest(self.url.as_bytes()))
+            );
         }
         if self.original_confirmed || self.requires_confirmation {
             return format!(
@@ -1397,7 +1400,10 @@ mod tests {
         assert_ne!(first.id(), second.id(), "URL paths are case-sensitive");
         assert_eq!(
             first.id(),
-            format!("url-package-{}", hex::encode(Sha256::digest(first.url.as_bytes())))
+            format!(
+                "url-package-{}",
+                hex::encode(Sha256::digest(first.url.as_bytes()))
+            )
         );
         assert!(first.automatic());
         assert!(!package(&first.url, false).automatic());

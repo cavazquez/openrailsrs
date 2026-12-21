@@ -1,26 +1,26 @@
 //! Resampled 0–30 s startup diagnostic: worst Δv samples and brake state.
 
-use std::path::PathBuf;
+mod fixtures;
 
 use openrailsrs_validate::{
     OrColumnMap, parse_openrailsrs_run_csv, parse_or_dump_csv, resample_traces,
 };
 
-fn chiltern_dir() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/chiltern")
-}
-
 #[test]
 fn chiltern_startup_worst_samples_0_30s() {
-    let chiltern = chiltern_dir();
+    let (_fixture, chiltern) = fixtures::chiltern();
     if !chiltern.join("track.toml").exists() {
         return;
     }
     let or_path = chiltern.join("../baselines/chiltern_birmingham/or_evaluation_speed.csv");
     let run_path = chiltern.join("run.csv");
-    if !run_path.exists() {
-        return;
-    }
+    let mut driver =
+        openrailsrs_sim::ScriptedDriver::from_csv(chiltern.join("driver_or.csv")).expect("driver");
+    openrailsrs_sim::run_from_scenario_file_with_driver(
+        &chiltern.join("scenario.toml"),
+        &mut driver,
+    )
+    .expect("full Chiltern trace");
 
     let or_trace = parse_or_dump_csv(&or_path, &OrColumnMap::default()).expect("OR");
     let rs_trace = parse_openrailsrs_run_csv(&run_path).expect("run");

@@ -1,6 +1,6 @@
 //! Experimento E — throttle 50 % constante 30 s (calibración aislada).
 
-use std::path::PathBuf;
+mod fixtures;
 
 use openrailsrs_scenarios::load_scenario;
 use openrailsrs_sim::{ScriptedDriver, run_from_scenario_file_with_driver};
@@ -8,8 +8,7 @@ use openrailsrs_validate::{OrColumnMap, compare_or_dump_with_run};
 
 #[test]
 fn chiltern_throttle50_sanity() {
-    let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    let chiltern = manifest.join("../../examples/chiltern");
+    let (_fixture, chiltern) = fixtures::chiltern();
     if !chiltern.join("track.toml").exists() {
         return;
     }
@@ -27,8 +26,7 @@ fn chiltern_throttle50_sanity() {
 
 #[test]
 fn chiltern_throttle50_validate_against_or_baseline() {
-    let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    let chiltern = manifest.join("../../examples/chiltern");
+    let (_fixture, chiltern) = fixtures::chiltern();
     if !chiltern.join("track.toml").exists() {
         return;
     }

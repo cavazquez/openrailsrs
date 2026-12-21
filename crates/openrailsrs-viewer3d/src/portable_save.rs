@@ -288,7 +288,7 @@ pub fn export(data: &Path, explicit: &[PathBuf]) -> Result<PathBuf, String> {
             schema: 2,
             application_version: env!("CARGO_PKG_VERSION").into(),
             open_rails_reference: "1.6.1".into(),
-            created_utc: chrono::Utc::now().timestamp(),
+            created_utc: jiff::Timestamp::now().as_second(),
             content: identities,
             saves,
         };
@@ -298,7 +298,7 @@ pub fn export(data: &Path, explicit: &[PathBuf]) -> Result<PathBuf, String> {
         }
         let file = data.join("backups").join(format!(
             "portable-{}.json",
-            chrono::Utc::now().timestamp_nanos_opt().unwrap_or_default()
+            jiff::Timestamp::now().as_nanosecond()
         ));
         crate::player_settings::atomic_write(&file, &bytes)?;
         Ok(file)

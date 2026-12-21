@@ -1,20 +1,24 @@
 //! OR-P13: Chiltern phase 40–65 s (second motor / acceleration window).
 
-use std::path::PathBuf;
+mod fixtures;
 
 use openrailsrs_validate::{OrColumnMap, compare_or_dump_phases, phase_report_passes};
 
 #[test]
 fn chiltern_phase_40_65s_within_or_threshold() {
-    let chiltern = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/chiltern");
+    let (_fixture, chiltern) = fixtures::chiltern();
     if !chiltern.join("track.toml").exists() {
         return;
     }
     let baseline = chiltern.join("../baselines/chiltern_birmingham/or_evaluation_speed.csv");
     let run_csv = chiltern.join("run.csv");
-    if !run_csv.exists() {
-        return;
-    }
+    let mut driver =
+        openrailsrs_sim::ScriptedDriver::from_csv(chiltern.join("driver_or.csv")).expect("driver");
+    openrailsrs_sim::run_from_scenario_file_with_driver(
+        &chiltern.join("scenario.toml"),
+        &mut driver,
+    )
+    .expect("full Chiltern trace");
 
     let phases = compare_or_dump_phases(
         &baseline,

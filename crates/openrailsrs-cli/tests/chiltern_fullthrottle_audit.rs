@@ -1,15 +1,13 @@
 //! Per-second full-throttle audit (Exp B, 0–30 s): OR vs sim velocity and traction.
 
-use std::path::{Path, PathBuf};
+mod fixtures;
+
+use std::path::Path;
 
 use openrailsrs_scenarios::load_scenario;
 use openrailsrs_sim::{ScriptedDriver, run_scenario_headless_with_driver};
 use openrailsrs_train::load_consist_with_asset_root;
 use openrailsrs_validate::{OrColumnMap, parse_or_dump_csv};
-
-fn chiltern_dir() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/chiltern")
-}
 
 fn or_velocity_at(or_samples: &[openrailsrs_validate::TraceSample], t: f64) -> Option<f64> {
     or_samples
@@ -36,7 +34,7 @@ fn sim_state_at(chiltern: &Path, t: f64) -> openrailsrs_sim::TrainSimState {
 
 #[test]
 fn chiltern_fullthrottle_audit_0_30s() {
-    let chiltern = chiltern_dir();
+    let (_fixture, chiltern) = fixtures::chiltern();
     if !chiltern.join("track.toml").exists() {
         return;
     }

@@ -1,6 +1,6 @@
 //! End-to-end Chiltern OR validation (skipped when `examples/chiltern/track.toml` is absent).
 
-use std::path::PathBuf;
+mod fixtures;
 
 use openrailsrs_scenarios::load_scenario;
 use openrailsrs_sim::{ScriptedDriver, run_from_scenario_file_with_driver};
@@ -10,8 +10,7 @@ use openrailsrs_validate::{
 
 #[test]
 fn chiltern_sim_validate_against_or_baseline() {
-    let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    let chiltern = manifest.join("../../examples/chiltern");
+    let (_fixture, chiltern) = fixtures::chiltern();
     let track = chiltern.join("track.toml");
     if !track.exists() {
         return;

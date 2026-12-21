@@ -385,7 +385,7 @@ impl CampaignPlay {
             def.bonus_threshold,
         );
         if let Some(result) = self.progress.results.completed.get_mut(&def.id) {
-            result.timestamp = chrono::Utc::now().to_rfc3339();
+            result.timestamp = jiff::Timestamp::now().to_string();
         }
         self.progress.schema = 1;
         self.progress.last_mission = Some(def.id.clone());

@@ -70,7 +70,7 @@ pub fn install(app: &mut App) {
         .join(format!(
             "soak-disk-{}-{}",
             std::process::id(),
-            chrono::Utc::now().timestamp_nanos_opt().unwrap_or(0)
+            jiff::Timestamp::now().as_nanosecond()
         ));
     if let Err(error) = std::fs::create_dir(&disk_dir) {
         eprintln!("Cannot create private soak save directory: {error}");

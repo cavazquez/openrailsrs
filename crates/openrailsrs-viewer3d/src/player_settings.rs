@@ -484,9 +484,9 @@ impl PlayerSettings {
         }
         if self
             .sky_date
-            .parse::<chrono::NaiveDate>()
+            .parse::<jiff::civil::Date>()
             .ok()
-            .is_none_or(|d| !(1900..=2100).contains(&chrono::Datelike::year(&d)))
+            .is_none_or(|d| !(1900..=2100).contains(&d.year()))
             || !self.view_distance_m.is_finite()
             || !(500.0..=4000.0).contains(&self.view_distance_m)
             || !self.cab_fov_deg.is_finite()

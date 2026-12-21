@@ -181,7 +181,7 @@ impl SavedGame {
             controlled_service: (live.session.service_id != "Jugador")
                 .then(|| live.session.service_id.clone()),
             version: 1,
-            created_utc: Some(chrono::Utc::now().timestamp()),
+            created_utc: Some(jiff::Timestamp::now().as_second()),
             train_name: live
                 .session
                 .formation
@@ -221,10 +221,7 @@ impl SavedGame {
         // archives are independent of downloaded route/vehicle content.
         if path.parent() == Some(player_data_dir().as_path()) {
             let history = player_data_dir().join("history");
-            let id = format!(
-                "{}.json",
-                chrono::Utc::now().timestamp_nanos_opt().unwrap_or(0)
-            );
+            let id = format!("{}.json", jiff::Timestamp::now().as_nanosecond());
             atomic_write(&history.join(id), &bytes)?;
         }
         Ok(())
@@ -312,9 +309,9 @@ impl SavedGame {
             !o.journey_setup.valid()
                 || !o.weather_track.valid()
                 || o.sky_date.as_ref().is_some_and(|d| {
-                    d.parse::<chrono::NaiveDate>()
+                    d.parse::<jiff::civil::Date>()
                         .ok()
-                        .is_none_or(|d| !(1900..=2100).contains(&chrono::Datelike::year(&d)))
+                        .is_none_or(|d| !(1900..=2100).contains(&d.year()))
                 })
                 || o.ambient_temperature_c
                     .is_some_and(|t| !t.is_finite() || !(-45.0..=45.0).contains(&t))

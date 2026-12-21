@@ -19,9 +19,10 @@ pub struct Entry {
 }
 impl Entry {
     pub fn label(&self) -> String {
-        let date = chrono::DateTime::from_timestamp(self.timestamp, 0)
+        let date = jiff::Timestamp::from_second(self.timestamp)
+            .ok()
             .map_or("Fecha desconocida".into(), |t| {
-                t.format("%d/%m/%Y %H:%M UTC").to_string()
+                t.strftime("%d/%m/%Y %H:%M UTC").to_string()
             });
         format!(
             "{} · {}\n{} · {:.2} km · {:.0} min · {} paradas",
@@ -305,9 +306,10 @@ mod tests {
         assert!(Filter::Compatible.matches(good, "smoke prueba"));
         assert!(!Filter::Incompatible.matches(good, ""));
         assert!(Filter::Progressed.matches(good, ""));
-        let year = chrono::DateTime::from_timestamp(good.timestamp, 0)
+        let year = jiff::Timestamp::from_second(good.timestamp)
+            .ok()
             .unwrap()
-            .format("%Y")
+            .strftime("%Y")
             .to_string();
         assert!(Filter::All.matches(good, &year));
         assert!(!Filter::All.matches(good, "otra-ruta"));

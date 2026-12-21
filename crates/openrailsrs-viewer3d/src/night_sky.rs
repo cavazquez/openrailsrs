@@ -149,7 +149,7 @@ pub fn update_stars(
                     })
                 },
                 |utc| {
-                    ((utc.timestamp() as f64).rem_euclid(86164.0) / 86164.0) as f32
+                    ((utc.timestamp().as_second() as f64).rem_euclid(86164.0) / 86164.0) as f32
                         * std::f32::consts::TAU
                 },
             );

@@ -98,7 +98,7 @@ pub fn prepare_route_textures(
                 .0
                 .is_some();
         let direction = if real {
-            crate::environment::real_solar_direction(sun.position, chrono::Utc::now())
+            crate::environment::real_solar_direction(sun.position, jiff::Timestamp::now())
         } else {
             sun.direction
         };
@@ -128,7 +128,7 @@ pub fn init_route_sun(
             .is_some()
     {
         state.direction =
-            crate::environment::real_solar_direction(state.position, chrono::Utc::now());
+            crate::environment::real_solar_direction(state.position, jiff::Timestamp::now());
         state.ambient_scale = ambient_scale(state.direction);
     }
     if let Some(direction) = capture_solar_direction() {
@@ -162,7 +162,7 @@ pub fn update_route_sun(
 ) {
     let Some(mut state) = state else { return };
     let real = environment.solar_utc(content.environment);
-    let clock = real.map_or_else(|| live.clock_time_s(), |t| t.timestamp() as f64);
+    let clock = real.map_or_else(|| live.clock_time_s(), |t| t.as_second() as f64);
     // A one-second simulation cadence bounds shadow invalidations; pause costs nothing.
     if state
         .last_clock_s

@@ -1,6 +1,6 @@
 //! Chiltern Birmingham with `multi_body = true` (sub-pasos acoplador, dt=1 s).
 
-use std::path::PathBuf;
+mod fixtures;
 
 use openrailsrs_scenarios::load_scenario;
 use openrailsrs_sim::{ScriptedDriver, run_from_scenario_file_with_driver};
@@ -8,7 +8,7 @@ use openrailsrs_validate::{OrColumnMap, compare_or_dump_phases, compare_or_dump_
 
 #[test]
 fn chiltern_multi_body_vs_or_baseline() {
-    let chiltern = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/chiltern");
+    let (_fixture, chiltern) = fixtures::chiltern();
     if !chiltern.join("track.toml").exists() {
         return;
     }

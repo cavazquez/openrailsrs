@@ -144,10 +144,7 @@ pub fn remove(data: &Path, path: &Path) -> Result<TrashEntry, String> {
         .ok_or("Copia sin nombre")?
         .to_string_lossy()
         .into_owned();
-    let directory = format!(
-        "content-{}",
-        chrono::Utc::now().timestamp_nanos_opt().unwrap_or_default()
-    );
+    let directory = format!("content-{}", jiff::Timestamp::now().as_nanosecond());
     let library = plan
         .path
         .parent()

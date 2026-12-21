@@ -112,10 +112,8 @@ impl Reports {
                 .ok()
                 .and_then(|p| openrailsrs_train::consist_audit::content_file_sha256(&p).ok());
             let result = (|| {
-                let directory = root.join(format!(
-                    "report-{}",
-                    chrono::Utc::now().timestamp_nanos_opt().unwrap_or_default()
-                ));
+                let directory =
+                    root.join(format!("report-{}", jiff::Timestamp::now().as_nanosecond()));
                 std::fs::create_dir_all(&directory).map_err(|e| e.to_string())?;
                 let json = serde_json::to_string_pretty(&diagnostic).map_err(|e| e.to_string())?;
                 let preview = format!(

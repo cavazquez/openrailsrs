@@ -1609,7 +1609,7 @@ fn handle_buttons(
                 SettingField::Difficulty(profile)=>profile.apply(&mut settings),
                 SettingField::Temperature=>settings.ambient_temperature_c=Some((settings.ambient_temperature_c.unwrap_or(20.0)+step).clamp(-45.0,45.0)),
                 SettingField::TemperatureAuto=>settings.ambient_temperature_c=None,
-                SettingField::SkyDate=>{if let Ok(date)=settings.sky_date.parse::<chrono::NaiveDate>() {let next=date+chrono::Duration::days(if *step<0. {-1}else{1}); if (1900..=2100).contains(&chrono::Datelike::year(&next)) {settings.sky_date=next.to_string();}}},
+                SettingField::SkyDate=>{if let Ok(date)=settings.sky_date.parse::<jiff::civil::Date>() {let next=if *step<0. {date.yesterday()}else{date.tomorrow()}; if let Ok(next)=next && (1900..=2100).contains(&next.year()) {settings.sky_date=next.to_string();}}},
                 SettingField::CabZone(zone)=>{ if let Some(path)=&cab.cvf_path {let profile=settings.cab_profile_mut(path);let value=match zone {0=>&mut profile.instrument_light,1=>&mut profile.console_light,_=>&mut profile.interior_light};*value=(*value+step).clamp(0.0,1.0);}},
                 SettingField::QuickStations=>settings.quick_station_practice= !settings.quick_station_practice,
                 SettingField::StrictService=>settings.strict_service= !settings.strict_service,

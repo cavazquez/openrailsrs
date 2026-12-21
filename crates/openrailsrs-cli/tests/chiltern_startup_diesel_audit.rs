@@ -4,17 +4,15 @@
 //! tractive force, and MSTS run-up fraction. OR limits ORTS lead via RPM → apparent
 //! throttle (not `RunUpTimeToMaxForce`).
 
+mod fixtures;
+
 use std::collections::HashMap;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use openrailsrs_scenarios::{apply_scenario_runtime_overlay_dir, load_scenario};
 use openrailsrs_sim::{ScriptedDriver, run_scenario_headless_with_driver};
 use openrailsrs_train::load_consist_with_asset_root;
 use openrailsrs_validate::{OrColumnMap, parse_or_dump_csv};
-
-fn chiltern_dir() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/chiltern")
-}
 
 #[derive(Debug, Clone)]
 struct DieselSample {
@@ -123,7 +121,7 @@ fn or_velocity_at(or_samples: &[openrailsrs_validate::TraceSample], t: f64) -> f
 
 #[test]
 fn chiltern_startup_diesel_audit_0_40s() {
-    let chiltern = chiltern_dir();
+    let (_fixture, chiltern) = fixtures::chiltern();
     if !chiltern.join("track.toml").exists() {
         return;
     }

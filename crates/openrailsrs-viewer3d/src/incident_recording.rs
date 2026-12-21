@@ -170,7 +170,7 @@ impl IncidentRecording {
         let dir = crate::player_settings::player_data_dir().join("incident-recordings");
         let path = dir.join(format!(
             "incident-{}.json",
-            chrono::Utc::now().timestamp_nanos_opt().unwrap_or_default()
+            jiff::Timestamp::now().as_nanosecond()
         ));
         let (tx, rx) = mpsc::channel();
         self.worker = Some(Mutex::new(rx));

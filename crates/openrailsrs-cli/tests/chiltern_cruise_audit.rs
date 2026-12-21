@@ -1,6 +1,6 @@
 //! Inspect diesel RPM / traction at cruise for Chiltern Birmingham calibration.
 
-use std::path::PathBuf;
+mod fixtures;
 
 use openrailsrs_scenarios::load_scenario;
 use openrailsrs_sim::{ScriptedDriver, run_scenario_headless_with_driver};
@@ -8,7 +8,7 @@ use openrailsrs_train::load_consist_with_asset_root;
 
 #[test]
 fn chiltern_cruise_state_at_61s() {
-    let chiltern = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/chiltern");
+    let (_fixture, chiltern) = fixtures::chiltern();
     if !chiltern.join("track.toml").exists() {
         return;
     }

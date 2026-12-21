@@ -1,6 +1,8 @@
 //! Per-second cruise audit (61–136 s): OR vs sim velocity and traction balance.
 
-use std::path::{Path, PathBuf};
+mod fixtures;
+
+use std::path::Path;
 
 use openrailsrs_scenarios::{apply_scenario_runtime_overlay_dir, load_scenario};
 use openrailsrs_sim::{ScriptedDriver, run_scenario_headless_with_driver};
@@ -9,10 +11,6 @@ use openrailsrs_validate::{
     OrColumnMap, compare_or_dump_phases, parse_openrailsrs_run_csv, parse_or_dump_csv,
     resample_traces,
 };
-
-fn chiltern_dir() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/chiltern")
-}
 
 fn or_sample_at(
     or_samples: &[openrailsrs_validate::TraceSample],
@@ -49,16 +47,20 @@ fn sim_state_at(chiltern: &Path, t: f64) -> openrailsrs_sim::TrainSimState {
 
 #[test]
 fn chiltern_cruise_phase_audit_61_136s() {
-    let chiltern = chiltern_dir();
+    let (_fixture, chiltern) = fixtures::chiltern();
     if !chiltern.join("track.toml").exists() {
         return;
     }
 
     let or_path = chiltern.join("../baselines/chiltern_birmingham/or_evaluation_speed.csv");
     let run_path = chiltern.join("run.csv");
-    if !run_path.exists() {
-        return;
-    }
+    let mut driver =
+        openrailsrs_sim::ScriptedDriver::from_csv(chiltern.join("driver_or.csv")).expect("driver");
+    openrailsrs_sim::run_from_scenario_file_with_driver(
+        &chiltern.join("scenario.toml"),
+        &mut driver,
+    )
+    .expect("full Chiltern trace");
 
     let or_trace = parse_or_dump_csv(&or_path, &OrColumnMap::default()).expect("OR");
     let rs_trace = parse_openrailsrs_run_csv(&run_path).expect("run");

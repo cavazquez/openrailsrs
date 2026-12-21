@@ -1,6 +1,6 @@
 //! Experimento C — throttle 75 % constante 60 s (equilibrio crucero, OR-P1).
 
-use std::path::PathBuf;
+mod fixtures;
 
 use openrailsrs_scenarios::load_scenario;
 use openrailsrs_sim::{ScriptedDriver, run_from_scenario_file_with_driver};
@@ -10,7 +10,7 @@ use openrailsrs_validate::{
 
 #[test]
 fn chiltern_throttle75_sanity() {
-    let chiltern = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/chiltern");
+    let (_fixture, chiltern) = fixtures::chiltern();
     if !chiltern.join("track.toml").exists() {
         return;
     }
@@ -28,7 +28,7 @@ fn chiltern_throttle75_sanity() {
 
 #[test]
 fn chiltern_throttle75_validate_against_or_baseline() {
-    let chiltern = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/chiltern");
+    let (_fixture, chiltern) = fixtures::chiltern();
     if !chiltern.join("track.toml").exists() {
         return;
     }

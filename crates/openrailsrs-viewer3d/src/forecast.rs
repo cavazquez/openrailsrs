@@ -77,16 +77,16 @@ pub fn text(
                     environment.network_status
                 );
             };
-            let now = environment.utc.map_or(sample.time, |t| t.timestamp());
+            let now = environment.utc.map_or(sample.time, |t| t.as_second());
             let mut out = format!(
                 "Open-Meteo · estimación del modelo · dato de hace {} min.\nLa probabilidad expresa incertidumbre; las condiciones reales pueden diferir.",
                 (now - sample.time).max(0) / 60
             );
             for point in sample.forecast.iter().filter(|p| p.time >= now).take(5) {
-                let date = chrono::DateTime::from_timestamp(point.time, 0).unwrap();
-                let time = environment.timezone.map_or_else(
-                    || date.format("%H:%M UTC").to_string(),
-                    |z| date.with_timezone(&z).format("%H:%M").to_string(),
+                let date = jiff::Timestamp::from_second(point.time).unwrap();
+                let time = environment.timezone.as_ref().map_or_else(
+                    || date.strftime("%H:%M UTC").to_string(),
+                    |z| z.to_datetime(date).strftime("%H:%M").to_string(),
                 );
                 out += &format!(
                     "\n{time}: {} · {:.1} °C · precipitación {:.0}% · viento {:.1} m/s",

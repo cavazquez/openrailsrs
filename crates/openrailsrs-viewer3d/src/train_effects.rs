@@ -1073,7 +1073,7 @@ mod tests {
         }))
         .unwrap();
         let mut environment = crate::environment::LiveEnvironment::default();
-        environment.utc = chrono::DateTime::from_timestamp(sample.time, 0);
+        environment.utc = jiff::Timestamp::from_second(sample.time).ok();
         environment.sample = Some(sample);
         let mut content = crate::player_launch::ActivePlayerContent::default();
         content.environment.weather = crate::environment::EnvironmentSource::LocalNow;

@@ -53,8 +53,7 @@ rayon.workspace = true
 serde = { workspace = true }
 serde_json = { workspace = true }
 toml = { workspace = true }
-chrono = { version = "0.4", default-features = false, features = ["clock", "serde"] }
-chrono-tz = "0.10.4"
+jiff = { version = "1.1.1", default-features = false, features = ["std", "tzdb-bundle-always", "serde"] }
 ureq = { version = "3.4.2", default-features = false, features = ["rustls"] }
 bevy = { workspace = true, features = ["bevy_gizmos", "bevy_ui_render", "bevy_ui_widgets", "ui_picking", "bevy_state"] }
 bevy_clipboard = { version = "0.20.1", features = ["system_clipboard"] }

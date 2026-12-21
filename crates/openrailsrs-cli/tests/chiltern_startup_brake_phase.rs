@@ -2,7 +2,7 @@
 //!
 //! Run-up diesel via RPM → apparent throttle (OR parity); no `RunUpTimeToMaxForce`.
 
-use std::path::PathBuf;
+mod fixtures;
 
 use openrailsrs_scenarios::load_scenario;
 use openrailsrs_sim::{ScriptedDriver, run_scenario_headless_with_driver};
@@ -10,7 +10,7 @@ use openrailsrs_validate::{OrColumnMap, compare_or_dump_phases, phase_report_pas
 
 #[test]
 fn chiltern_phase_0_40s_startup_brake_or_p6() {
-    let chiltern = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/chiltern");
+    let (_fixture, chiltern) = fixtures::chiltern();
     if !chiltern.join("track.toml").exists() {
         return;
     }

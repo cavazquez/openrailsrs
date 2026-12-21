@@ -1,7 +1,7 @@
 [workspace]
 resolver = "2"
 # Pinned upstream backports are dependencies, not workspace feature targets.
-exclude = ["vendor/bevy_render", "vendor/bevy_core_pipeline", "fuzz"]
+exclude = ["vendor/bevy_winit", "vendor/bevy_render", "vendor/bevy_core_pipeline", "fuzz"]
 members = [
     "crates/openrailsrs-core",
     "crates/openrailsrs-content",
@@ -78,3 +78,4 @@ image = { version = "0.25", default-features = false, features = ["dds"] }
 [patch.crates-io]
 bevy_render = { path = "vendor/bevy_render" }
 bevy_core_pipeline = { path = "vendor/bevy_core_pipeline" }
+bevy_winit = { path = "vendor/bevy_winit" }

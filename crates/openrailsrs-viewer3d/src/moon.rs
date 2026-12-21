@@ -5,7 +5,7 @@ use bevy::{
     render::render_resource::{AsBindGroup, ShaderType},
     shader::ShaderRef,
 };
-use chrono::{NaiveDate, TimeZone, Utc};
+use jiff::{SignedDuration, Timestamp, civil::Date, tz::TimeZone};
 use openrailsrs_formats::geography::GeographicPosition;
 
 #[derive(Clone, Copy, Debug)]
@@ -140,20 +140,23 @@ pub fn spawn(
 pub fn manual_utc(
     date: &str,
     clock: f64,
-    timezone: Option<chrono_tz::Tz>,
+    timezone: Option<&TimeZone>,
     longitude: f64,
-) -> Option<chrono::DateTime<Utc>> {
-    let local = date.parse::<NaiveDate>().ok()?.and_hms_opt(0, 0, 0)?
-        + chrono::Duration::seconds(clock.max(0.) as i64);
-    timezone
-        .and_then(|t| t.from_local_datetime(&local).earliest())
-        .map(|t| t.with_timezone(&Utc))
-        .or_else(|| {
-            Some(
-                (local - chrono::Duration::seconds((longitude.to_degrees() / 15. * 3600.) as i64))
-                    .and_utc(),
-            )
-        })
+) -> Option<Timestamp> {
+    let local = date
+        .parse::<Date>()
+        .ok()?
+        .at(0, 0, 0, 0)
+        .checked_add(SignedDuration::from_secs(clock.max(0.) as i64))
+        .ok()?;
+    if let Some(zone) = timezone {
+        // Select the first occurrence in a fold and advance across a spring gap.
+        return zone.to_timestamp(local).ok();
+    }
+    let offset = SignedDuration::from_secs((longitude.to_degrees() * 240.) as i64);
+    TimeZone::UTC
+        .to_timestamp(local.checked_sub(offset).ok()?)
+        .ok()
 }
 #[allow(clippy::type_complexity)]
 pub fn update(
@@ -198,14 +201,14 @@ pub fn update(
             manual_utc(
                 &settings.sky_date,
                 live.clock_time_s(),
-                env.as_ref().and_then(|e| e.timezone),
+                env.as_ref().and_then(|e| e.timezone.as_ref()),
                 sun.position.longitude,
             )
         });
     let Some(utc) = utc else {
         return;
     };
-    let lunar = position(utc.timestamp(), sun.position);
+    let lunar = position(utc.as_second(), sun.position);
     let clear = weather
         .as_ref()
         .map_or(1., |w| (1. - w.atmosphere.overcast).powi(2));
@@ -235,7 +238,7 @@ pub fn update(
     }
     state.illuminated = lunar.illuminated;
     state.altitude_deg = lunar.direction.y.asin().to_degrees();
-    state.date = utc.format("%Y-%m-%d %H:%M UTC").to_string();
+    state.date = utc.strftime("%Y-%m-%d %H:%M UTC").to_string();
     state.lux = lux;
 }
 #[cfg(test)]
@@ -248,17 +251,13 @@ mod tests {
             longitude: 0.,
         };
         // NASA phase tables: 2000-01-06 18:14 new; 2000-01-21 04:40 full.
-        let new = "2000-01-06T18:14:00Z"
-            .parse::<chrono::DateTime<Utc>>()
-            .unwrap();
-        let full = "2000-01-21T04:40:00Z"
-            .parse::<chrono::DateTime<Utc>>()
-            .unwrap();
-        assert!(position(new.timestamp(), geo).illuminated < 0.015);
-        assert!(position(full.timestamp(), geo).illuminated > 0.985);
-        let london = position(full.timestamp(), geo);
+        let new = "2000-01-06T18:14:00Z".parse::<Timestamp>().unwrap();
+        let full = "2000-01-21T04:40:00Z".parse::<Timestamp>().unwrap();
+        assert!(position(new.as_second(), geo).illuminated < 0.015);
+        assert!(position(full.as_second(), geo).illuminated > 0.985);
+        let london = position(full.as_second(), geo);
         let argentina = position(
-            full.timestamp(),
+            full.as_second(),
             GeographicPosition {
                 latitude: -34.6_f64.to_radians(),
                 longitude: -58.4_f64.to_radians(),
@@ -266,7 +265,12 @@ mod tests {
         );
         assert!(london.direction.distance(argentina.direction) > 0.5);
         assert!((london.direction.length() - 1.).abs() < 1e-5);
-        assert_eq!(manual_utc("2026-10-11", 3600., None, 0.).unwrap().hour(), 1);
+        assert_eq!(
+            manual_utc("2026-10-11", 3600., None, 0.)
+                .unwrap()
+                .as_second()
+                .rem_euclid(86400),
+            3600
+        );
     }
-    use chrono::Timelike;
 }

@@ -743,8 +743,8 @@ impl CaptureScene<'_, '_> {
         {
             report["environment"] = serde_json::json!({
                 "selection": content.environment, "effective_weather": content.weather,
-                "location": environment.location, "timezone": environment.timezone.map(|tz| tz.name()),
-                "utc": environment.utc, "local_clock": environment.real_clock(content.environment).map(|t|t.to_rfc3339()),
+                "location": environment.location, "timezone": environment.timezone.as_ref().and_then(|tz| tz.iana_name()),
+                "utc": environment.utc, "local_clock": environment.real_clock(content.environment).map(|t|t.strftime("%Y-%m-%dT%H:%M:%S%:z").to_string()),
                 "sample": environment.current_sample(content.environment), "status":environment.network_status,
             });
         }

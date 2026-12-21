@@ -995,8 +995,12 @@ fn capture_environment(world: &World, live: &LiveDrive) -> serde_json::Value {
         start_clock_s: live.start_clock_s,
         season: live.season.clone(),
         live: environment.map(|env| NetworkLocalEnvironment {
-            utc: env.utc.map(|utc| utc.timestamp()),
-            timezone: env.timezone.map(|zone| zone.to_string()),
+            utc: env.utc.map(|utc| utc.as_second()),
+            timezone: env
+                .timezone
+                .as_ref()
+                .and_then(|zone| zone.iana_name())
+                .map(str::to_owned),
             location: env.location,
             sample: env.sample.clone(),
             status: env.network_status.chars().take(512).collect()
@@ -1015,11 +1019,11 @@ fn validate_environment(value: serde_json::Value) -> Result<NetworkEnvironment, 
     if let Some(env) = &value.live
         && (env
             .utc
-            .is_some_and(|utc| chrono::DateTime::from_timestamp(utc, 0).is_none())
+            .is_some_and(|utc| jiff::Timestamp::from_second(utc).ok().is_none())
             || env
                 .timezone
                 .as_ref()
-                .is_some_and(|zone| zone.parse::<chrono_tz::Tz>().is_err())
+                .is_some_and(|zone| jiff::tz::TimeZone::get(zone).is_err())
             || env.location.is_some_and(|location| !location.valid())
             || env.sample.as_ref().is_some_and(|sample| !sample.valid())
             || env.status.len() > 2048)
@@ -1052,8 +1056,10 @@ fn apply_environment(
     if let Some(env) = value.live {
         environment.utc = env
             .utc
-            .and_then(|utc| chrono::DateTime::from_timestamp(utc, 0));
-        environment.timezone = env.timezone.and_then(|zone| zone.parse().ok());
+            .and_then(|utc| jiff::Timestamp::from_second(utc).ok());
+        environment.timezone = env
+            .timezone
+            .and_then(|zone| jiff::tz::TimeZone::get(&zone).ok());
         environment.location = env.location;
         environment.sample = env.sample;
         environment.network_status = format!("Servidor · {}", env.status);

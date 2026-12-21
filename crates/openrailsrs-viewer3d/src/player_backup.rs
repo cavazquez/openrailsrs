@@ -160,7 +160,7 @@ pub fn export(data: &Path) -> Result<PathBuf, String> {
     }
     let backup = Backup {
         schema: 1,
-        created_utc: chrono::Utc::now().timestamp(),
+        created_utc: jiff::Timestamp::now().as_second(),
         settings,
         saves,
         content: references(data),

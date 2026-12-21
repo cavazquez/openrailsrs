@@ -1,6 +1,6 @@
 //! OR-P3: Chiltern startup must not overshoot OR velocity by >2 m/s (0–30 s).
 
-use std::path::PathBuf;
+mod fixtures;
 
 use openrailsrs_scenarios::{apply_scenario_runtime_overlay_dir, load_scenario};
 use openrailsrs_sim::{ScriptedDriver, run_scenario_headless_with_driver};
@@ -20,7 +20,7 @@ fn or_velocity_at(or_samples: &[openrailsrs_validate::TraceSample], t: f64) -> O
 
 #[test]
 fn chiltern_startup_no_velocity_overshoot_vs_or() {
-    let chiltern = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/chiltern");
+    let (_fixture, chiltern) = fixtures::chiltern();
     if !chiltern.join("track.toml").exists() {
         return;
     }

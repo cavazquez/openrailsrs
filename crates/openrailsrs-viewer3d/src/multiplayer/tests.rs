@@ -327,8 +327,8 @@ fn viewer_checkpoint_preserves_world_and_revokes_old_authority_on_restore() {
     })).unwrap();
     server.insert_resource(checkpoint.restore(0.));
     let mut environment = crate::environment::LiveEnvironment::default();
-    environment.utc = chrono::DateTime::from_timestamp(1_791_936_000, 0);
-    environment.timezone = Some(chrono_tz::Europe::London);
+    environment.utc = jiff::Timestamp::from_second(1_791_936_000).ok();
+    environment.timezone = Some(jiff::tz::TimeZone::get("Europe/London").unwrap());
     environment.location = Some(crate::environment::RouteLocation {
         latitude: 51.5,
         longitude: -0.1,
@@ -468,7 +468,7 @@ fn viewer_checkpoint_preserves_world_and_revokes_old_authority_on_restore() {
             .resource::<crate::environment::LiveEnvironment>()
             .utc
             .unwrap()
-            .timestamp(),
+            .as_second(),
         1_791_936_000
     );
     assert_eq!(
@@ -476,7 +476,7 @@ fn viewer_checkpoint_preserves_world_and_revokes_old_authority_on_restore() {
             .world()
             .resource::<crate::environment::LiveEnvironment>()
             .timezone,
-        Some(chrono_tz::Europe::London)
+        Some(jiff::tz::TimeZone::get("Europe/London").unwrap())
     );
     drop(apps);
 }

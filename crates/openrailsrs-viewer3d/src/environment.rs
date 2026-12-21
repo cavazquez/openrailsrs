@@ -7,8 +7,7 @@ use std::{
 };
 
 use bevy::prelude::*;
-use chrono::{DateTime, Datelike, Timelike, Utc};
-use chrono_tz::Tz;
+use jiff::{Timestamp, ZonedDateTime, tz::TimeZone as Tz};
 use openrailsrs_formats::geography::GeographicPosition;
 use serde::{Deserialize, Serialize};
 
@@ -119,7 +118,7 @@ impl WeatherSample {
         (-900..=MAX_WEATHER_AGE_S).contains(&(now.saturating_sub(self.time)))
     }
     pub(crate) fn valid(&self) -> bool {
-        DateTime::from_timestamp(self.time, 0).is_some()
+        jiff::Timestamp::from_second(self.time).ok().is_some()
             && self.forecast.len() <= 72
             && self
                 .forecast
@@ -127,7 +126,7 @@ impl WeatherSample {
                 .all(|p| p.valid() && (-7200..=259200).contains(&p.time.saturating_sub(self.time)))
             && self.forecast.windows(2).all(|w| w[0].time < w[1].time)
             && self.weather().is_some()
-            && self.timezone.parse::<Tz>().is_ok()
+            && Tz::get(&self.timezone).is_ok()
             && self.temperature_2m.is_finite()
             && (-100.0..=65.0).contains(&self.temperature_2m)
             && (0.0..=100.0).contains(&self.cloud_cover)
@@ -145,7 +144,7 @@ impl WeatherSample {
 
 impl WeatherForecast {
     fn valid(&self) -> bool {
-        DateTime::from_timestamp(self.time, 0).is_some()
+        jiff::Timestamp::from_second(self.time).ok().is_some()
             && weather_for_code(self.weather_code).is_some()
             && (-100.0..=65.0).contains(&self.temperature_c)
             && (0.0..=1000.0).contains(&self.precipitation)
@@ -319,7 +318,7 @@ fn fetch_weather(location: RouteLocation) -> Result<WeatherSample, String> {
         .limit(MAX_BODY_BYTES)
         .read_to_vec()
         .map_err(|_| "No se pudo leer Open-Meteo (límite 64 KiB / 10 s)".to_string())?;
-    let sample = parse_weather(&bytes, location, Utc::now().timestamp())?;
+    let sample = parse_weather(&bytes, location, Timestamp::now().as_second())?;
     if let Ok(bytes) = serde_json::to_vec(&CachedWeather {
         location,
         sample: sample.clone(),
@@ -339,7 +338,7 @@ pub struct LiveEnvironment {
     pub timezone: Option<Tz>,
     pub sample: Option<WeatherSample>,
     pub network_status: String,
-    pub utc: Option<DateTime<Utc>>,
+    pub utc: Option<Timestamp>,
     request: Option<WeatherRequest>,
     next_request_s: f64,
     next_tick_s: f64,
@@ -347,20 +346,20 @@ pub struct LiveEnvironment {
     last_selection: Option<EnvironmentSelection>,
 }
 impl LiveEnvironment {
-    pub fn solar_utc(&self, selection: EnvironmentSelection) -> Option<DateTime<Utc>> {
+    pub fn solar_utc(&self, selection: EnvironmentSelection) -> Option<Timestamp> {
         if selection.time != EnvironmentSource::LocalNow || self.location.is_none() {
             return None;
         }
         self.utc
     }
-    pub fn real_clock(&self, selection: EnvironmentSelection) -> Option<DateTime<Tz>> {
+    pub fn real_clock(&self, selection: EnvironmentSelection) -> Option<ZonedDateTime> {
         if selection.time != EnvironmentSource::LocalNow {
             return None;
         }
-        Some(self.utc?.with_timezone(&self.timezone?))
+        Some(self.utc?.to_zoned_datetime(self.timezone.clone()?))
     }
     pub fn current_sample(&self, selection: EnvironmentSelection) -> Option<&WeatherSample> {
-        let now = self.utc?.timestamp();
+        let now = self.utc?.as_second();
         self.sample
             .as_ref()
             .filter(|s| selection.weather == EnvironmentSource::LocalNow && s.fresh(now))
@@ -381,8 +380,8 @@ impl LiveEnvironment {
             |local| {
                 format!(
                     "Hora real: {} · {}",
-                    local.format("%d/%m/%Y %H:%M:%S"),
-                    local.timezone()
+                    local.strftime("%d/%m/%Y %H:%M:%S"),
+                    local.time_zone().iana_name().unwrap_or("UTC")
                 )
             },
         );
@@ -397,10 +396,11 @@ impl LiveEnvironment {
                 sample.temperature_2m,
                 sample.cloud_cover,
                 sample.wind_speed_10m,
-                DateTime::from_timestamp(sample.time, 0)
+                jiff::Timestamp::from_second(sample.time)
+                    .ok()
                     .unwrap()
-                    .format("%H:%M"),
-                (self.utc.unwrap().timestamp() - sample.time).max(0) / 60
+                    .strftime("%H:%M"),
+                (self.utc.unwrap().as_second() - sample.time).max(0) / 60
             );
         }
         if !self.network_status.is_empty() {
@@ -428,7 +428,7 @@ pub(crate) fn location_for_route(
     let explicit_timezone = metadata
         .as_ref()
         .and_then(|m| m.timezone.as_ref())
-        .and_then(|name| name.parse::<Tz>().ok());
+        .and_then(|name| Tz::get(name).ok());
     let location = metadata
         .map(|m| m.location)
         .filter(|p| p.valid())
@@ -469,7 +469,7 @@ pub fn init(
     if let Some(location) = location
         && let Some(sample) = read_cache(location, &location.cache_path())
     {
-        environment.timezone = sample.timezone.parse().ok();
+        environment.timezone = Tz::get(&sample.timezone).ok();
         environment.sample = Some(sample);
         environment.network_status = "Último dato guardado; comprobando conexión".into();
     }
@@ -504,7 +504,13 @@ pub fn update_badge(
                     "Hora del servicio".to_string()
                 }
             },
-            |t| format!("{} · {}", t.format("%H:%M:%S"), t.timezone()),
+            |t| {
+                format!(
+                    "{} · {}",
+                    t.strftime("%H:%M:%S"),
+                    t.time_zone().iana_name().unwrap_or("UTC")
+                )
+            },
         );
         let source = if selection.weather == EnvironmentSource::LocalNow {
             if environment.current_sample(selection).is_some() {
@@ -555,7 +561,7 @@ pub fn update(
         return;
     }
     environment.next_tick_s = elapsed + 0.25;
-    environment.utc = Some(Utc::now());
+    environment.utc = Some(Timestamp::now());
     if changed {
         environment.last_selection = Some(selection);
     }
@@ -576,7 +582,7 @@ pub fn update(
         if environment.location == Some(location) && needed {
             match result {
                 Ok(sample) => {
-                    environment.timezone = sample.timezone.parse().ok();
+                    environment.timezone = Tz::get(&sample.timezone).ok();
                     environment.sample = Some(sample);
                     environment.failures = 0;
                     environment.network_status =
@@ -630,14 +636,18 @@ pub fn update(
         && environment
             .sample
             .as_ref()
-            .is_some_and(|s| !s.fresh(environment.utc.unwrap().timestamp()))
+            .is_some_and(|s| !s.fresh(environment.utc.unwrap().as_second()))
     {
         environment.network_status =
             "Dato meteorológico vencido (>2 h): clima manual; reintentando conexión".into();
     }
     if selection.time == EnvironmentSource::LocalNow
         && selection.weather == EnvironmentSource::Manual
-        && let Some(zone) = environment.timezone
+        && let Some(zone) = environment
+            .timezone
+            .as_ref()
+            .and_then(Tz::iana_name)
+            .map(str::to_owned)
     {
         environment.network_status = format!("Zona horaria: {zone} · clima elegido por el jugador");
     }
@@ -665,15 +675,12 @@ pub fn update(
 
 /// NOAA solar equation with UTC and the actual date. Local civil time (including
 /// DST) is for display; route .env's representative seasonal sunrise is manual only.
-pub fn real_solar_direction(position: GeographicPosition, utc: DateTime<Utc>) -> Vec3 {
-    let seconds = f64::from(utc.num_seconds_from_midnight());
-    let year_days = if utc.date_naive().leap_year() {
-        366.0
-    } else {
-        365.0
-    };
+pub fn real_solar_direction(position: GeographicPosition, utc: Timestamp) -> Vec3 {
+    let seconds = utc.as_second().rem_euclid(86_400) as f64;
+    let date = Tz::UTC.to_datetime(utc).date();
+    let year_days = f64::from(date.days_in_year());
     let gamma = std::f64::consts::TAU / year_days
-        * (f64::from(utc.ordinal()) - 1.0 + seconds / 86400.0 - 0.5);
+        * (f64::from(date.day_of_year()) - 1.0 + seconds / 86400.0 - 0.5);
     let decl = 0.006918 - 0.399912 * gamma.cos() + 0.070257 * gamma.sin()
         - 0.006758 * (2.0 * gamma).cos()
         + 0.000907 * (2.0 * gamma).sin()
@@ -699,7 +706,7 @@ pub fn real_solar_direction(position: GeographicPosition, utc: DateTime<Utc>) ->
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chrono::TimeZone;
+
     fn location() -> RouteLocation {
         RouteLocation {
             latitude: 51.55,
@@ -753,15 +760,15 @@ mod tests {
     }
     #[test]
     fn local_clock_follows_london_dst_and_argentina_date_rollover() {
-        let summer = Utc.with_ymd_and_hms(2026, 7, 1, 12, 0, 0).unwrap();
-        let winter = Utc.with_ymd_and_hms(2026, 12, 1, 12, 0, 0).unwrap();
-        assert_eq!(summer.with_timezone(&chrono_tz::Europe::London).hour(), 13);
-        assert_eq!(winter.with_timezone(&chrono_tz::Europe::London).hour(), 12);
-        let utc = Utc.with_ymd_and_hms(2026, 10, 5, 1, 0, 0).unwrap();
-        let arg = utc.with_timezone(&chrono_tz::America::Argentina::Buenos_Aires);
+        let summer = "2026-07-01T12:00:00Z".parse::<Timestamp>().unwrap();
+        let winter = "2026-12-01T12:00:00Z".parse::<Timestamp>().unwrap();
+        assert_eq!(summer.in_tz("Europe/London").unwrap().hour(), 13);
+        assert_eq!(winter.in_tz("Europe/London").unwrap().hour(), 12);
+        let utc = "2026-10-05T01:00:00Z".parse::<Timestamp>().unwrap();
+        let arg = utc.in_tz("America/Argentina/Buenos_Aires").unwrap();
         assert_eq!((arg.day(), arg.hour()), (4, 22));
-        let before = Utc.with_ymd_and_hms(2026, 10, 25, 0, 59, 59).unwrap();
-        let after = before + chrono::Duration::seconds(2);
+        let before = "2026-10-25T00:59:59Z".parse::<Timestamp>().unwrap();
+        let after = before + jiff::SignedDuration::from_secs(2);
         assert!(
             real_solar_direction(location().geographic(), before)
                 .distance(real_solar_direction(location().geographic(), after))
@@ -775,9 +782,11 @@ mod tests {
             longitude: -58.4,
         }
         .geographic();
-        let noon = Utc.with_ymd_and_hms(2026, 12, 21, 16, 0, 0).unwrap();
+        let noon = "2026-12-21T16:00:00Z".parse::<Timestamp>().unwrap();
         assert!(real_solar_direction(argentina, noon).y > 0.9);
-        assert!(real_solar_direction(argentina, noon + chrono::Duration::hours(12)).y < 0.0);
+        assert!(
+            real_solar_direction(argentina, noon + jiff::SignedDuration::from_secs(43200)).y < 0.0
+        );
         assert!(real_solar_direction(location().geographic(), noon).is_finite());
     }
     #[test]
@@ -790,8 +799,8 @@ mod tests {
         .unwrap();
         let mut environment = LiveEnvironment {
             sample: Some(sample),
-            utc: DateTime::from_timestamp(1791100900, 0),
-            timezone: Some(chrono_tz::Europe::London),
+            utc: jiff::Timestamp::from_second(1791100900).ok(),
+            timezone: Some(jiff::tz::TimeZone::get("Europe/London").unwrap()),
             ..default()
         };
         let mut selection = EnvironmentSelection {
@@ -804,7 +813,7 @@ mod tests {
         selection.weather = EnvironmentSource::LocalNow;
         assert!(environment.real_clock(selection).is_none());
         assert!(environment.current_sample(selection).is_some());
-        environment.utc = DateTime::from_timestamp(1791100800 + MAX_WEATHER_AGE_S + 1, 0);
+        environment.utc = jiff::Timestamp::from_second(1791100800 + MAX_WEATHER_AGE_S + 1).ok();
         assert!(environment.current_sample(selection).is_none());
     }
     #[test]
@@ -837,14 +846,14 @@ mod tests {
             .is_none()
         );
         let cached = read_cache(location(), &path).unwrap();
-        assert!(cached.timezone.parse::<Tz>().is_ok());
+        assert!(Tz::get(&cached.timezone).is_ok());
         assert!(!cached.fresh(1791200900));
     }
     #[test]
     fn ecs_manual_mode_never_requests_weather_and_ignores_late_results() {
         let (tx, rx) = mpsc::sync_channel(1);
         let mut value = response();
-        let now = Utc::now().timestamp();
+        let now = Timestamp::now().as_second();
         value["current"]["time"] = now.into();
         let sample = parse_weather(&serde_json::to_vec(&value).unwrap(), location(), now).unwrap();
         tx.send(Ok(sample)).unwrap();
@@ -878,7 +887,7 @@ mod tests {
     }
     #[test]
     fn offline_update_keeps_valid_weather_and_cached_timezone_then_expires_weather() {
-        let now = Utc::now().timestamp();
+        let now = Timestamp::now().as_second();
         let mut value = response();
         value["current"]["time"] = (now - 600).into();
         let sample = parse_weather(&serde_json::to_vec(&value).unwrap(), location(), now).unwrap();
@@ -888,7 +897,7 @@ mod tests {
         app.init_resource::<Time<Real>>()
             .insert_resource(LiveEnvironment {
                 location: Some(location()),
-                timezone: Some(chrono_tz::Europe::London),
+                timezone: Some(jiff::tz::TimeZone::get("Europe/London").unwrap()),
                 sample: Some(sample),
                 request: Some(WeatherRequest {
                     location: location(),

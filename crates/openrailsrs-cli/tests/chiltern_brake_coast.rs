@@ -1,5 +1,7 @@
 //! Experimento A — acelerar, frenada fuerte breve, soltar freno y costa libre (OR-P6).
 
+mod fixtures;
+
 use std::path::PathBuf;
 
 use openrailsrs_scenarios::load_scenario;
@@ -10,7 +12,7 @@ use openrailsrs_validate::{
 
 #[test]
 fn chiltern_brake_coast_sanity() {
-    let chiltern = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/chiltern");
+    let (_fixture, chiltern) = fixtures::chiltern();
     if !chiltern.join("track.toml").exists() {
         return;
     }
@@ -50,7 +52,7 @@ fn chiltern_brake_coast_sanity() {
 
 #[test]
 fn chiltern_brake_coast_validate_against_or_baseline() {
-    let chiltern = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/chiltern");
+    let (_fixture, chiltern) = fixtures::chiltern();
     if !chiltern.join("track.toml").exists() {
         return;
     }
@@ -134,7 +136,7 @@ fn chiltern_brake_coast_validate_against_or_baseline() {
 
 #[test]
 fn chiltern_brake_coast_train_air_lags_head_during_apply() {
-    let chiltern = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/chiltern");
+    let (_fixture, chiltern) = fixtures::chiltern();
     if !chiltern.join("track.toml").exists() {
         return;
     }
@@ -178,7 +180,7 @@ fn chiltern_brake_coast_train_air_lags_head_during_apply() {
 
 #[test]
 fn chiltern_brake_coast_a1_script_passes() {
-    let chiltern = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/chiltern");
+    let (_fixture, chiltern) = fixtures::chiltern();
     if !chiltern.join("track.toml").exists() {
         return;
     }
