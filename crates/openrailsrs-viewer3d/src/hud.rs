@@ -410,7 +410,7 @@ pub(crate) struct HudTrains;
 #[derive(Component)]
 pub(crate) struct HudControls;
 
-pub(crate) fn spawn_hud(mut commands: Commands) {
+pub(crate) fn spawn_hud(mut commands: Commands, live: Option<Res<LiveDrive>>) {
     commands
         .spawn((
             HudRoot,
@@ -495,9 +495,32 @@ pub(crate) fn spawn_hud(mut commands: Commands) {
                     font_size: FontSize::Px(FONT_SIZE_HINT),
                     ..default()
                 },
-                TextColor(COL_HUD_MUTED),
+                TextColor(if live.is_some() {
+                    COL_HUD_TEXT
+                } else {
+                    COL_HUD_MUTED
+                }),
             ));
         });
+}
+
+fn live_controls(settings: Option<&crate::player_settings::PlayerSettings>) -> String {
+    use crate::player_settings::PlayerAction::*;
+    let defaults;
+    let keys = match settings {
+        Some(current) => current,
+        None => {
+            defaults = crate::player_settings::PlayerSettings::default();
+            &defaults
+        }
+    };
+    format!(
+        "{} cerrar diagnóstico   {} ayuda y controles   {} servicio   {} ajustes   Esc pausa",
+        keys.key_label(DebugHud),
+        keys.key_label(Help),
+        keys.key_label(Notebook),
+        keys.key_label(Settings)
+    )
 }
 
 #[allow(clippy::type_complexity, clippy::too_many_arguments)]
@@ -566,19 +589,7 @@ pub fn build_hud_content_live(
             gp.destination, gp.accrued_penalty
         )
     };
-    let controls = if follow == CameraFollowMode::DriverCam {
-        "A/D:thr  ;/':brk  W/S:dir  Space:horn  V:wiper  Bksp:emerg  RMB:mirar  Home:centrar  Alt+1:2D/3D  C:panel  2:chase  5:pasajero  Esc:quit"
-            .to_string()
-    } else if follow.is_cab2d() {
-        "A/D:thr  ;/':brk  ←/→:vista  Space:horn  V:wiper  Alt+1:3D  2:chase  5:pasajero  Esc:quit"
-            .to_string()
-    } else if follow.is_passenger() {
-        "A/D:thr  ;/':brk  RMB:mirar  5:sig.vagon  Ctrl+Shift+5:asiento  1:cab  2:chase  Esc:quit"
-            .to_string()
-    } else {
-        "A/D:thr  ;/':brk  W/S:dir  Q:puertas  Space:horn  V:wiper  1:cab  Alt+1:2D/3D  2:chase  3:orbit  5:pasajero  8:fly  flechas:pan  PgUp/PgDn:altura  Pause:pausa  Esc:quit"
-            .to_string()
-    };
+    let controls = live_controls(settings);
     let mut row2 = format!(
         "{coords}    t={:.1}s  {:.0} {unit}  lim {:.0} {unit}  thr={:.0}%  br={:.0}%  sim={:.1}x",
         live.session.time_s(),
@@ -774,6 +785,18 @@ mod tests {
     use crate::train::{CsvRow, TrainTrack};
     use openrailsrs_core::{EdgeId, NodeId};
     use openrailsrs_track::{Edge, Node, NodeKind, TrackGraph};
+
+    #[test]
+    fn debug_shortcuts_follow_custom_keys() {
+        use crate::player_settings::{PlayerAction, PlayerSettings};
+        let mut keys = PlayerSettings::default();
+        assert!(live_controls(None).contains("F3 cerrar diagnóstico"));
+        keys.rebind(PlayerAction::Help, KeyCode::KeyY).unwrap();
+        let controls = live_controls(Some(&keys));
+        assert!(controls.contains("Y ayuda y controles"));
+        assert!(controls.contains("Esc pausa"));
+        assert!(!controls.contains("F6"));
+    }
 
     fn line_graph() -> TrackGraph {
         let mut g = TrackGraph::new();

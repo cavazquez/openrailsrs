@@ -139,6 +139,10 @@ impl Plugin for PlayerUiPlugin {
                 activate_resource_links.run_if(resource_changed::<PlayerSettings>),
             )
             .add_systems(Update, target_screen_hud_camera)
+            .add_systems(
+                Update,
+                align_diagnostics_above_toolbar.run_if(in_state(ViewerAppState::Playing)),
+            )
             .add_systems(Update, prepare_capture_editor.before(previews::update))
             .add_systems(
                 OnEnter(ViewerAppState::Menu),
@@ -850,6 +854,23 @@ fn prepare_capture_editor(
     }
 }
 
+const TOOLBAR_BOTTOM: f32 = 8.0;
+
+/// Use the measured height, including any wrapped rows, in logical UI pixels.
+fn align_diagnostics_above_toolbar(
+    toolbar: Query<&ComputedNode, With<PlayerToolbar>>,
+    mut roots: Query<&mut Node, With<crate::hud::HudRoot>>,
+) {
+    let bottom = toolbar.single().map_or(0.0, |bar| {
+        TOOLBAR_BOTTOM + bar.size().y * bar.inverse_scale_factor() + 6.0
+    });
+    for mut root in &mut roots {
+        if root.bottom != Val::Px(bottom) {
+            root.bottom = Val::Px(bottom);
+        }
+    }
+}
+
 fn spawn_toolbar(
     mut commands: Commands,
     mut ui: ResMut<PlayerUiState>,
@@ -873,7 +894,7 @@ fn spawn_toolbar(
             Node {
                 position_type: PositionType::Absolute,
                 left: Val::Px(12.0),
-                bottom: Val::Px(8.0),
+                bottom: Val::Px(TOOLBAR_BOTTOM),
                 column_gap: Val::Px(6.0),
                 row_gap: Val::Px(6.0),
                 max_width: Val::Percent(90.0),
@@ -2060,6 +2081,8 @@ fn build_panel(
                 if ui.notice.is_empty() {
                     if panel == PlayerPanel::MissingResources {
                         "Después de copiar archivos, pulsá Reauditar esta formación para actualizar el diagnóstico."
+                    } else if panel == PlayerPanel::Help && !ui.in_start_menu {
+                        "Partida en pausa · Usá la rueda para ver todos los controles"
                     } else if ui.in_start_menu {
                         ""
                     } else {
@@ -4639,8 +4662,8 @@ fn help_text(s: &PlayerSettings, live: Option<&LiveDrive>) -> String {
     out += &format!(
         "PRIMER VIAJE\n{} abre el servicio. Revisá la parada, la señal y la hora de salida.\n\
         {} abre o cierra las puertas. Esperá la autorización de salida.\n\
-        {} y {} mueven el inversor. {} libera el freno del tren.\n\
-        {} aumenta el regulador y {} lo reduce. Para frenar, bajalo y usá {}.\n\
+        {} y {} mueven el inversor. Soltá el freno del tren con [{}].\n\
+        {} aumenta el regulador y {} lo reduce. Para frenar, bajalo y usá [{}].\n\
         {} cambia a cabina y {} muestra el tren desde afuera.\n\
         {} muestra FPS y memoria. {} abre los ajustes. Esc cierra la ayuda.\n\nCONTROLES ACTUALES\n\n",
         key(Notebook),
@@ -6454,6 +6477,35 @@ mod tests {
                 .time,
             crate::environment::EnvironmentSource::LocalNow
         );
+    }
+
+    #[test]
+    fn debug_hud_clears_wrapped_toolbar_and_returns_to_bottom_without_it() {
+        let mut app = App::new();
+        app.add_systems(Update, align_diagnostics_above_toolbar);
+        let hud = app
+            .world_mut()
+            .spawn((crate::hud::HudRoot, Node::default()))
+            .id();
+        let bar = app
+            .world_mut()
+            .spawn((
+                PlayerToolbar,
+                ComputedNode {
+                    size: Vec2::new(800.0, 140.0),
+                    inverse_scale_factor: 0.5,
+                    ..default()
+                },
+            ))
+            .id();
+        app.update();
+        assert_eq!(app.world().get::<Node>(hud).unwrap().bottom, Val::Px(84.0));
+        app.world_mut().get_mut::<ComputedNode>(bar).unwrap().size.y = 64.0;
+        app.update();
+        assert_eq!(app.world().get::<Node>(hud).unwrap().bottom, Val::Px(46.0));
+        app.world_mut().despawn(bar);
+        app.update();
+        assert_eq!(app.world().get::<Node>(hud).unwrap().bottom, Val::Px(0.0));
     }
 
     #[test]
