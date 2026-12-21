@@ -86,7 +86,8 @@ python3 scripts/fuzz_content.py --runs 64 --seed 1612026 --out "$fuzz_check_outp
 
 # Excluded vendor crates retain their own features; select only CPU regression modules.
 echo "==> pinned Bevy lifecycle regressions (no GPU)"
-cargo test --locked -p bevy_pbr -p bevy_core_pipeline --lib regressions -- --test-threads=1
+cargo test --locked --manifest-path vendor/bevy_render/Cargo.toml --target-dir target --lib regressions -- --test-threads=1
+cargo test --locked -p bevy_core_pipeline --lib regressions -- --test-threads=1
 
 echo "==> native service capture integrity and replay regressions"
 python3 -m unittest discover -s scripts -p test_service_capture.py

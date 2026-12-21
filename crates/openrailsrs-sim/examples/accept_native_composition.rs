@@ -9,10 +9,9 @@ use openrailsrs_sim::{LiveDriveSession, LiveTraffic};
 use sha2::{Digest, Sha256};
 
 fn sha(path: &Path) -> Result<String, String> {
-    Ok(format!(
-        "{:x}",
-        Sha256::digest(std::fs::read(path).map_err(|e| e.to_string())?)
-    ))
+    Ok(hex::encode(Sha256::digest(
+        std::fs::read(path).map_err(|e| e.to_string())?,
+    )))
 }
 fn write(path: &Path, value: &impl serde::Serialize) -> Result<(), String> {
     std::fs::write(

@@ -10,6 +10,7 @@ pub const OR_VSM_ATLAS_LAYERS: u32 = 4;
 
 /// Runtime VSM debug state (F4–F9 in render3d).
 #[derive(Resource, Clone, Debug, ExtractResource)]
+#[extract_app(bevy::render::RenderApp)]
 pub struct OrVsmDebugSettings {
     pub mode: OrVsmMode,
     pub cascade_tint: bool,

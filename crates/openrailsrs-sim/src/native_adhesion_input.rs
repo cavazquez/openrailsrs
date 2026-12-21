@@ -151,7 +151,7 @@ pub fn load(
         );
     }
     let bytes = std::fs::read(path).map_err(|e| e.to_string())?;
-    let sha = format!("{:x}", Sha256::digest(&bytes));
+    let sha = hex::encode(Sha256::digest(&bytes));
     let mut reader = csv::ReaderBuilder::new()
         .trim(csv::Trim::All)
         .from_reader(bytes.as_slice());

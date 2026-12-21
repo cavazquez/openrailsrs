@@ -645,7 +645,10 @@ fn validate_statements(
 impl SignalProgram {
     pub fn compile_cached(source: &str) -> Result<Self, String> {
         use sha2::{Digest, Sha256};
-        let key = format!("sigscript:{:x}", Sha256::digest(source.as_bytes()));
+        let key = format!(
+            "sigscript:{}",
+            hex::encode(Sha256::digest(source.as_bytes()))
+        );
         let compiler = env!("OPENRAILSRS_SIGNAL_COMPILER");
         if let Some(program) = openrailsrs_content::source_cache::get(&key, compiler) {
             return Ok(program);

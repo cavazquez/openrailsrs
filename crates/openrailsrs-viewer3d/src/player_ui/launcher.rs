@@ -77,6 +77,7 @@ pub(super) fn build_home(p: &mut ChildSpawnerCommands<'_>) {
     ] {
         p.spawn((
             Button,
+            Hovered::default(),
             Node {
                 padding: UiRect::axes(
                     Val::Px(20.0),

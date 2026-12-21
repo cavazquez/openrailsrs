@@ -80,7 +80,7 @@ def main():
         if name=='snow-curve':o.capture_delay_s=15
         r=run_checkpoint(o,name,35 if moving else 0,pause=moving)
         r['binary_sha256']=hashlib.sha256(a.viewer.read_bytes()).hexdigest()
-        r['runtime_asset_sha256']={str(p.relative_to(a.repo)):hashlib.sha256(p.read_bytes()).hexdigest() for p in (a.repo/'crates/openrailsrs-bevy-scenery/assets/shaders').glob('*.wgsl')}
+        r['runtime_asset_sha256']={str(p.relative_to(a.repo)):hashlib.sha256(p.read_bytes()).hexdigest() for p in (a.repo/'crates/openrailsrs-bevy-scenery/assets/shaders').glob('*.w[ge]sl')}
         r['fixture_sha256']={str(p.relative_to(a.repo)):hashlib.sha256(p.read_bytes()).hexdigest() for p in (a.repo/'examples/player_lab').rglob('*') if p.is_file() and p.suffix.lower() in ['.s','.eng','.wag','.con','.ace','.toml','.w']}
 
         if actions:

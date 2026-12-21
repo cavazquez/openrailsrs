@@ -2404,7 +2404,7 @@ fn append_shape_spawn_entries_for_transforms(
                         })
                         .collect();
                     let count = instances.len() as u32;
-                    let local_aabb = meshes.get(&part.mesh).and_then(MeshAabb::compute_aabb);
+                    let local_aabb = meshes.get(&part.mesh).and_then(MeshAabb::get_aabb);
                     let aabb = instances_aabb(&instances, local_aabb.as_ref());
                     let appearance: WorldInstanceAppearance =
                         appearance_from_standard_material(materials, &material);

@@ -587,7 +587,7 @@ pub struct ShapePartAsset {
     pub cab_matrix_idx: Option<usize>,
     pub mesh: Handle<Mesh>,
     pub material: Handle<StandardMaterial>,
-    /// Open Rails cab shader (`or_cab.wgsl`); preferred in cab spawn when set.
+    /// Open Rails cab shader (`or_cab.wesl`); preferred in cab spawn when set.
     pub or_cab_material: Option<Handle<crate::or_cab_material::OrCabMaterial>>,
     pub has_texture: bool,
     pub is_transparent: bool,

@@ -11,7 +11,7 @@ use bevy::shader::ShaderRef;
 /// Open Rails `ForestMaterial.ReferenceAlpha = 200` (0–255).
 pub const FOREST_REFERENCE_ALPHA: f32 = 200.0 / 255.0;
 
-pub const OR_FOREST_SHADER_PATH: &str = "shaders/or_forest.wgsl";
+pub const OR_FOREST_SHADER_PATH: &str = "shaders/or_forest.wesl";
 
 #[derive(Clone, Copy, Debug, ShaderType)]
 pub struct OrForestGpuParams {

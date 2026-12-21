@@ -12,7 +12,7 @@ use openrailsrs_or_shader::{
     resolve_or_material_kind,
 };
 
-/// Debug fragment path for `or_cab.wgsl` (`OPENRAILSRS_CAB_DEBUG`).
+/// Debug fragment path for `or_cab.wesl` (`OPENRAILSRS_CAB_DEBUG`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 enum CabDebugView {
     #[default]
@@ -46,7 +46,7 @@ fn cab_debug_view() -> CabDebugView {
     }
 }
 
-pub const OR_CAB_SHADER_PATH: &str = "shaders/or_cab.wgsl";
+pub const OR_CAB_SHADER_PATH: &str = "shaders/or_cab.wesl";
 
 const OR_FLAG_LIT: f32 = 1.0;
 const OR_FLAG_BLEND: f32 = 2.0;

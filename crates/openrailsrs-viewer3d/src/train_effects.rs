@@ -73,7 +73,7 @@ impl TrainEffects {
         serde_json::json!({"enabled":!self.disabled,"render_layers":[0],"native_emitters":self.emitters.iter().filter(|e|e.data.name!="sander_contact").count(),"sander_contact_emitters":self.emitters.iter().filter(|e|e.data.name=="sander_contact").count(),"live_particles":(!has_gpu).then_some(self.particles.len()),"particle_limit":MAX_PARTICLES,
             "cpu_obstacle_hits":self.cpu_collisions,"nearby_opaque_bounds":self.obstacle_count,"gpu_bounds_per_emitter":8,"steam_pulses_follow_wheels":true,
             "wind_mps":self.wind.to_array(),"temperature_c":self.temperature_c,"inherits_vehicle_velocity":true,
-            "requested":self.requested,"execution":self.execution,"gpu_backend":self.emitters.iter().any(|e|e.gpu.is_some()).then_some("bevy_hanabi 0.19.0"),
+            "requested":self.requested,"execution":self.execution,"gpu_backend":self.emitters.iter().any(|e|e.gpu.is_some()).then_some("bevy_hanabi 0.20.0"),
             "fallback_reason":self.fallback_reason,
             "gpu_emitters":self.emitters.iter().filter(|e|e.gpu.is_some()).count(),
             "gpu_capacity":self.emitters.iter().filter_map(|e|e.gpu.as_ref()).map(|e|e.capacity).sum::<usize>(),

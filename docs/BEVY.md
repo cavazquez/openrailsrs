@@ -1,8 +1,8 @@
 # Bevy — arquitectura 3D
 
-Presentación 3D separada del núcleo headless. Versión **Bevy 0.19.1** (`Cargo.lock`), con Rust mínimo 1.95 por el requisito de Bevy.
+Presentación 3D separada del núcleo headless. Versión **Bevy 0.20.1** (`Cargo.lock`), con Rust mínimo 1.97.1 para el workspace.
 
-Las dependencias `bevy_core_pipeline` y `bevy_pbr` conservan la versión 0.19.1
+Las dependencias `bevy_core_pipeline` y `bevy_render` conservan la versión 0.20.1
 con dos correcciones locales en [`vendor`](../vendor/README.md): reutilización
 de pipelines de transparencias al volver a una cámara/configuración anterior,
 y cómputo correcto de recursos compartidos entre bindings de un material.
@@ -39,8 +39,8 @@ Pausa, reinicio y multiplicador de tiempo mantienen ambos movimientos juntos.
 Las partes comparten el `ShapeFile` inmutable mediante `Arc`; las poses de
 puertas y pantógrafos sólo se recalculan cuando cambia su clave.
 
-El humo y vapor usan [bevy_hanabi 0.19.0](https://docs.rs/bevy_hanabi/0.19.0/bevy_hanabi/),
-compatible con Bevy 0.19. Los emisores ENG, estado del motor/caldera y velocidad
+El humo y vapor usan [bevy_hanabi 0.20.0](https://docs.rs/bevy_hanabi/0.20.0/bevy_hanabi/),
+compatible con Bevy 0.20. Los emisores ENG, estado del motor/caldera y velocidad
 de cada coche alimentan propiedades por emisor; Hanabi conserva posiciones,
 velocidades y envejecimiento en buffers GPU. La alternativa CPU utiliza la
 misma emisión y solución analítica de arrastre. No se leen partículas de GPU
@@ -66,7 +66,7 @@ respaldo CPU conserva el mismo campo, siluetas y mapa de techos. Sus instancias
 usan `SimulationSpace::Global`; los vértices ya se calculan en el marco del
 visor y se excluyen del desplazamiento de raíces del origen flotante.
 
-Los materiales sólo exponen propiedades de Hanabi a vértices en 0.19.0. La
+Los materiales sólo exponen propiedades de Hanabi a vértices en 0.20.0. La
 iluminación y extinción se calculan allí; las coordenadas del mapa de techos
 se conservan en un atributo por partícula para el fragmento. No se modifica
 la dependencia para ampliar la visibilidad de sus bindings.
@@ -115,7 +115,7 @@ Present mode del viewer: default `AutoVsync` (`Fifo`). Override: `OPENRAILSRS_PR
 | Crate | Rol |
 |-------|-----|
 | `openrailsrs-or-shader` | Clasificación shaders MSTS (sin Bevy) |
-| `openrailsrs-bevy-scenery` | Materiales OR/WGSL, ACE, spawn, VSM, `MstsAssetPlugin` |
+| `openrailsrs-bevy-scenery` | Materiales OR/WESL, ACE, spawn, VSM, `MstsAssetPlugin` |
 | `openrailsrs-viewer3d` | App jugable (`--live`, cabina, HUD) |
 | `openrailsrs-render3d` | Validación visual OR (tiles + VSM) |
 
@@ -127,7 +127,15 @@ flowchart LR
   scenery --> render[render3d]
 ```
 
-**Reglas:** headless no depende de Bevy; `bevy-scenery` no depende de las apps; WGSL del proyecto en `bevy-scenery/assets/shaders/`. Hanabi genera sus propios shaders a partir de modificadores y expresiones tipadas.
+El núcleo headless se compila sin Bevy y `bevy-scenery` es independiente de las aplicaciones.
+Los materiales usan módulos WESL en `crates/openrailsrs-bevy-scenery/assets/shaders/`.
+El visor incorpora `world_instancing.wesl` al compilar y carga los módulos de iluminación y nieve desde esos recursos.
+El descarte de objetos por cómputo y el fragmento de Hanabi siguen en WGSL.
+Al agregar archivos de materiales, actualizá también `packaging/resources.json` y probá el paquete fuera del árbol de fuentes.
+
+Al cambiar de ruta, el visor conserva la malla que Bevy usa para enlazar los metadatos de geometría.
+El plugin guarda su identificador antes de que el renderizado pase a su propio hilo.
+Las mallas de las vistas previas del menú y de la ruta anterior se liberan en cada transición.
 
 ## Apps
 

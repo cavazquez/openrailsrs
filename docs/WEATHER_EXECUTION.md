@@ -1,7 +1,7 @@
 # Nieve, cálculo de efectos y memoria
 
 `F10` permite elegir **Auto, GPU, CPU o Mixto** para la precipitación. El modo
-predeterminado usa **bevy_hanabi 0.19.0**: inicializa semillas persistentes en
+predeterminado usa **bevy_hanabi 0.20.0**: inicializa semillas persistentes en
 GPU y calcula viento, caída y oscilación sin subir posiciones cada cuadro. CPU actualiza
 una malla combinada limitada. Mixto reparte ambas cargas. En Auto, presión de VRAM
 o cuadros lentos sostenidos reducen el presupuesto; la recuperación usa histéresis.
@@ -17,7 +17,7 @@ Nubes: ruido direccional 3D, sin la proyección plana que producía bandas verti
 ## Elegir cálculo y renderizado
 
 El humo y vapor tienen un ajuste separado: **F10 → Imagen y cabina → Humo y vapor**.
-Hanabi 0.19.0 ejecuta su movimiento en GPU; CPU usa la malla combinada existente
+Hanabi 0.20.0 ejecuta su movimiento en GPU; CPU usa la malla combinada existente
 y Mixto reparte los nacimientos 75/25. Auto conserva esa alternativa cuando
 no hay cómputo GPU utilizable. Todos toman los mismos emisores originales,
 motor/caldera, viento y reloj ferroviario. El presupuesto total es de hasta
@@ -63,7 +63,7 @@ densa se evita aplicar dos veces la misma extinción, mientras la niebla por
 distancia completa el fondo. Hanabi atenúa e ilumina sus partículas según
 ese ambiente; la precipitación recibe luz de los faros del jugador.
 
-Se corrige en el asset embebido de **Bevy 0.19.1** la distancia usada para
+Se corrige en el asset embebido de **Bevy 0.20.1** la distancia usada para
 atenuar luces puntuales en el volumen: distancia luz–muestra, en lugar del
 radio de toda la caja. También se aplica a esas luces la fase normalizada
 Henyey–Greenstein que ya usa la rama direccional: sin ella el haz sobreexpone

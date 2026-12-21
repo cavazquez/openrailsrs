@@ -137,7 +137,7 @@ impl ScriptTcsHost {
         if bytes.len() > 1024 * 1024 {
             return Err("TCS source exceeds 1 MiB".into());
         }
-        let source_sha256 = format!("{:x}", Sha256::digest(&bytes));
+        let source_sha256 = hex::encode(Sha256::digest(&bytes));
         let mut child = Command::new(&config.executable)
             .args(&config.arguments)
             .args([

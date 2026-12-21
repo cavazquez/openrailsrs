@@ -85,8 +85,8 @@ impl OfficialPackage {
     pub fn id(&self) -> String {
         if self.original_confirmed || self.requires_confirmation {
             return format!(
-                "url-github-{:x}",
-                Sha256::digest(self.url.to_ascii_lowercase().as_bytes())
+                "url-github-{}",
+                hex::encode(Sha256::digest(self.url.to_ascii_lowercase().as_bytes()))
             );
         }
         self.name
@@ -1279,7 +1279,10 @@ mod tests {
         assert_eq!(user_origin("https://github.com/A-B/C.git").id(), ids[1]);
         assert_eq!(
             ids[1],
-            format!("url-github-{:x}", Sha256::digest(urls[1].as_bytes()))
+            format!(
+                "url-github-{}",
+                hex::encode(Sha256::digest(urls[1].as_bytes()))
+            )
         );
     }
 

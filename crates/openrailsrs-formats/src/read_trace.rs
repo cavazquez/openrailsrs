@@ -60,7 +60,7 @@ pub fn record_bytes(path: &Path, bytes: &[u8]) {
     {
         return;
     }
-    record_hash(path, Some(format!("{:x}", Sha256::digest(bytes))));
+    record_hash(path, Some(hex::encode(Sha256::digest(bytes))));
 }
 fn record_hash(path: &Path, digest: Option<String>) {
     let mut traces = traces().lock().unwrap_or_else(|e| e.into_inner());

@@ -27,7 +27,7 @@ def prepare(destination, refresh=False):
     # Include newly authored source files before the first commit, while keeping
     # ignored downloads and arbitrary untracked private data out of the tree.
     untracked = subprocess.check_output(["git", "ls-files", "--others", "--exclude-standard", "-z"], cwd=ROOT).decode().split("\0")
-    additions = {p for p in untracked if p.startswith("crates/") and Path(p).suffix in (".rs", ".wgsl")}
+    additions = {p for p in untracked if p.startswith("crates/") and Path(p).suffix in (".rs", ".wgsl", ".wesl")}
     manifest = ROOT / "packaging/resources.json"
     if manifest.is_file():
         additions.update(json.loads(manifest.read_text()))

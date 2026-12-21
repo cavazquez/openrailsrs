@@ -229,6 +229,7 @@ pub fn system_stages_report() -> serde_json::Value {
 }
 
 #[derive(Resource, Clone, Default, bevy::render::extract_resource::ExtractResource)]
+#[extract_app(bevy::render::RenderApp)]
 pub struct ScenePipelineStatus {
     counts: Arc<AtomicU64>,
     uploads: Arc<AtomicU64>,
@@ -625,9 +626,9 @@ pub fn update_pipeline_status(
     meshes: Res<bevy::render::render_asset::RenderAssets<bevy::render::mesh::RenderMesh>>,
     images: Res<bevy::render::render_asset::RenderAssets<bevy::render::texture::GpuImage>>,
     allocator: Res<bevy::render::mesh::allocator::MeshAllocator>,
-    material_allocators: Res<bevy::pbr::MaterialBindGroupAllocators>,
+    material_allocators: Res<bevy::render::material_bind_groups::MaterialBindGroupAllocators>,
     material_owners: (
-        Option<Res<bevy::pbr::RenderMaterialBindings>>,
+        Option<Res<bevy::render::material_bind_groups::RenderMaterialBindings>>,
         Option<
             Res<bevy::render::erased_render_asset::ErasedRenderAssets<bevy::pbr::PreparedMaterial>>,
         >,
@@ -780,7 +781,7 @@ pub fn update_pipeline_status(
                 .values()
                 .map(|a| a.allocations())
                 .sum(),
-            bindless_material_allocations_scope: "Raw PBR allocated_resource_count with the local 0.19.1 aliased-binding fix; occupied slots are distinct from material owner maps and GPU bytes.",
+            bindless_material_allocations_scope: "Raw renderer allocated_resource_count with the local 0.20.1 aliased-binding fix; occupied slots are distinct from material owner maps and GPU bytes.",
             material_owners: MaterialOwnershipReport {
                 bindings: material_owner_counts(
                     material_owners.0.as_ref().map(|m| m.keys().copied()),

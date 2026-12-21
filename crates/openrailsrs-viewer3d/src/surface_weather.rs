@@ -17,13 +17,13 @@ pub struct SnowSurface {
 }
 impl MaterialExtension for SnowSurface {
     fn vertex_shader() -> ShaderRef {
-        "shaders/snow_vertex.wgsl".into()
+        "shaders/snow_vertex.wesl".into()
     }
     fn fragment_shader() -> ShaderRef {
-        "shaders/surface_weather.wgsl".into()
+        "shaders/surface_weather.wesl".into()
     }
     fn deferred_fragment_shader() -> ShaderRef {
-        "shaders/surface_weather.wgsl".into()
+        "shaders/surface_weather.wesl".into()
     }
 }
 pub type SnowMaterial = ExtendedMaterial<StandardMaterial, SnowSurface>;

@@ -264,7 +264,7 @@ pub fn update(
         // Reusing it for every instance would turn a whole station into a wall.
         let mesh_bounds = instances
             .and_then(|_| scene.meshes.get(&mesh.0))
-            .and_then(MeshAabb::compute_aabb);
+            .and_then(MeshAabb::get_aabb);
         let bounds = mesh_bounds.as_ref().unwrap_or(bounds);
         let mut insert = |matrix: Mat4| {
             let point = matrix.transform_point3(bounds.center.into());

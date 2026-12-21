@@ -231,6 +231,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "735eaa21a6a5ffb2e84362faaeb90c05ba8e19797ca30428478cb6ea3a4921bc"
 
 [[package]]
+name = "hex"
+version = "0.4.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7f24254aa9a54b5c858eaee2f5bccdb46aaf0e486a595ed5fd8f86ba55232a70"
+
+[[package]]
 name = "hybrid-array"
 version = "0.4.16"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -365,6 +371,7 @@ dependencies = [
 name = "openrailsrs-content"
 version = "0.1.0"
 dependencies = [
+ "hex",
  "serde",
  "serde_json",
  "sha2",
@@ -383,6 +390,7 @@ version = "0.1.0"
 dependencies = [
  "encoding_rs",
  "flate2",
+ "hex",
  "openrailsrs-core",
  "serde",
  "sha2",
@@ -393,6 +401,7 @@ dependencies = [
 name = "openrailsrs-fuzz"
 version = "0.1.0"
 dependencies = [
+ "hex",
  "openrailsrs-ace",
  "openrailsrs-formats",
  "openrailsrs-game",
@@ -449,6 +458,7 @@ name = "openrailsrs-sim"
 version = "0.1.0"
 dependencies = [
  "csv",
+ "hex",
  "openrailsrs-core",
  "openrailsrs-formats",
  "openrailsrs-route",
@@ -468,6 +478,7 @@ dependencies = [
 name = "openrailsrs-track"
 version = "0.1.0"
 dependencies = [
+ "hex",
  "indexmap",
  "openrailsrs-content",
  "openrailsrs-core",
@@ -481,6 +492,7 @@ dependencies = [
 name = "openrailsrs-train"
 version = "0.1.0"
 dependencies = [
+ "hex",
  "openrailsrs-core",
  "openrailsrs-formats",
  "serde",

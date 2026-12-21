@@ -15,5 +15,8 @@ pub fn emit(variable: &str, files: &[&str]) {
         digest.update((bytes.len() as u64).to_le_bytes());
         digest.update(bytes);
     }
-    println!("cargo::rustc-env={variable}={:x}", digest.finalize());
+    println!(
+        "cargo::rustc-env={variable}={}",
+        hex::encode(digest.finalize())
+    );
 }

@@ -12,4 +12,5 @@ openrailsrs-ace = { path = "../openrailsrs-ace" }
 openrailsrs-track = { path = "../openrailsrs-track" }
 openrailsrs-game = { path = "../openrailsrs-game" }
 serde_json.workspace = true
-sha2 = "0.11"
+sha2.workspace = true
+hex.workspace = true

@@ -121,7 +121,7 @@ pub struct RailwaySkyMaterial {
 }
 impl bevy::pbr::Material for RailwaySkyMaterial {
     fn fragment_shader() -> bevy::shader::ShaderRef {
-        "shaders/railway_sky.wgsl".into()
+        "shaders/railway_sky.wesl".into()
     }
     fn specialize(
         _pipeline: &bevy::pbr::MaterialPipeline,

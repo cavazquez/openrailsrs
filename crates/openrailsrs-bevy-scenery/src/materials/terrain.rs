@@ -2,7 +2,7 @@
 //!
 //! Pipeline: [`crate::materials::TerrainPipelineFlags::VIEWER`] — lit, fog,
 //! no night/VSM uniforms. Weather has its own uniform binding; shared CPU keys/UV/sanitize live
-//! in [`crate::terrain`]; fragment lighting shares `terrain_common.wgsl` (#121).
+//! in [`crate::terrain`]; fragment lighting shares `terrain_common.wesl` (#121).
 
 use bevy::mesh::MeshVertexBufferLayoutRef;
 use bevy::pbr::{MaterialPipeline, MaterialPipelineKey};
@@ -13,7 +13,7 @@ use bevy::shader::ShaderRef;
 
 use super::TerrainPipelineFlags;
 
-pub const TERRAIN_SHADER_PATH: &str = "shaders/terrain.wgsl";
+pub const TERRAIN_SHADER_PATH: &str = "shaders/terrain.wesl";
 
 /// OR-style terrain: base TERRTEX layer + micro-detail overlay (viewer pipeline).
 #[derive(Asset, TypePath, AsBindGroup, Debug, Clone)]
@@ -45,7 +45,7 @@ impl TerrainMaterial {
 
 impl Material for TerrainMaterial {
     fn vertex_shader() -> ShaderRef {
-        "shaders/terrain_snow_vertex.wgsl".into()
+        "shaders/terrain_snow_vertex.wesl".into()
     }
     fn fragment_shader() -> ShaderRef {
         TERRAIN_SHADER_PATH.into()

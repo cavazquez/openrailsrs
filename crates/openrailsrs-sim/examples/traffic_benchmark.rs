@@ -43,8 +43,8 @@ fn main() {
     let chiltern_runs = measure(chiltern_path.parent().unwrap(), &chiltern);
     println!(
         "{}",
-        serde_json::json!({"schema":2,"graph_sha256":format!("{:x}",Sha256::digest(graph)),"formation_sha256":format!("{:x}",Sha256::digest(std::fs::read(&scenario.train.consist).unwrap())),"reference":"same binary, serial worker as algorithmic reference","camera":"headless","seed":42,"runs":runs,
-            "corridor":{"scenario":"examples/chiltern_extended/scenario.toml","scenario_sha256":format!("{:x}",Sha256::digest(std::fs::read(&chiltern_path).unwrap())),"runs":chiltern_runs,"scope":"repository corridor physics, switches and signalling; native rendering/content audit remains separate"}})
+        serde_json::json!({"schema":2,"graph_sha256":hex::encode(Sha256::digest(graph)),"formation_sha256":hex::encode(Sha256::digest(std::fs::read(&scenario.train.consist).unwrap())),"reference":"same binary, serial worker as algorithmic reference","camera":"headless","seed":42,"runs":runs,
+            "corridor":{"scenario":"examples/chiltern_extended/scenario.toml","scenario_sha256":hex::encode(Sha256::digest(std::fs::read(&chiltern_path).unwrap())),"runs":chiltern_runs,"scope":"repository corridor physics, switches and signalling; native rendering/content audit remains separate"}})
     );
 }
 
@@ -69,7 +69,7 @@ fn measure(
             serde_json::to_value((player.snapshot(), traffic.snapshot())).unwrap();
         final_value.sort_all_objects();
         let final_state = serde_json::to_vec(&final_value).unwrap();
-        let hash = format!("{:x}", Sha256::digest(final_state));
+        let hash = hex::encode(Sha256::digest(final_state));
         assert_eq!(
             digest.get_or_insert_with(|| hash.clone()),
             &hash,

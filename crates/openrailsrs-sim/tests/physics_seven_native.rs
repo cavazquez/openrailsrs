@@ -40,7 +40,7 @@ fn capture() -> (PathBuf, Value, Value, Value) {
         );
     }
     for (name, hash) in manifest["files"].as_object().unwrap() {
-        let digest = format!("{:x}", Sha256::digest(fs::read(dir.join(name)).unwrap()));
+        let digest = hex::encode(Sha256::digest(fs::read(dir.join(name)).unwrap()));
         assert_eq!(digest, hash.as_str().unwrap(), "provenance changed: {name}");
     }
     let input = read("inputs.json");

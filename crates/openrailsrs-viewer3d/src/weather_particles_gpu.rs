@@ -153,8 +153,8 @@ impl Modifier for WeatherMotion {
             ModifierContext::Update
         }
     }
-    fn attributes(&self) -> &[Attribute] {
-        ATTRIBUTES
+    fn attributes(&self) -> std::borrow::Cow<'_, [Attribute]> {
+        std::borrow::Cow::Borrowed(ATTRIBUTES)
     }
     fn boxed_clone(&self) -> BoxedModifier {
         Box::new(self.clone())
@@ -204,8 +204,8 @@ impl Modifier for WeatherRender {
     fn context(&self) -> ModifierContext {
         ModifierContext::Render
     }
-    fn attributes(&self) -> &[Attribute] {
-        ATTRIBUTES
+    fn attributes(&self) -> std::borrow::Cow<'_, [Attribute]> {
+        std::borrow::Cow::Borrowed(ATTRIBUTES)
     }
     fn boxed_clone(&self) -> BoxedModifier {
         Box::new(self.clone())
@@ -294,7 +294,7 @@ fn weather_asset(snow: bool, count: u32) -> EffectAsset {
     writer.add_property("light", 1.0_f32.into());
     writer.add_property("visible_count", count.into());
     let mut module = writer.finish();
-    module.add_texture_slot("shelter");
+    module.add_texture_slot("shelter", bevy_hanabi::SlotDimension::D2);
     EffectAsset::new(count, SpawnerSettings::rate(0.0.into()), module)
         .with_name(if snow {
             "native weather snow"

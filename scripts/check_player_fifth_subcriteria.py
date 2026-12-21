@@ -72,7 +72,7 @@ def main():
     identity = {"viewer_sha256": digest(a.viewer), "viewer_bytes": a.viewer.stat().st_size,
                 "qa_helper_sha256": digest(Path(__file__)),
                 "shaders": {str(x.relative_to(a.repo)): digest(x) for x in
-                            (a.repo / "crates/openrailsrs-bevy-scenery/assets/shaders").glob("*.wgsl")},
+                            (a.repo / "crates/openrailsrs-bevy-scenery/assets/shaders").glob("*.w[ge]sl")},
                 "fixtures": {str(x.relative_to(a.repo)): digest(x) for x in
                              (a.repo / "examples/player_lab").rglob("*") if x.is_file()},
                 "scope": "Owned fixtures; actual pause/restore, camera changes and observed origin shift. No OR pixel parity or exclusive FPS claim."}

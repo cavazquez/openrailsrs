@@ -4,6 +4,7 @@ use bevy::input::{
     keyboard::{Key, KeyboardInput},
     mouse::{MouseScrollUnit, MouseWheel},
 };
+use bevy::{ui::Pressed, ui_widgets::Button};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Field {
@@ -281,7 +282,7 @@ pub fn keyboard(
     }
 }
 pub fn buttons(
-    interactions: Query<(&Interaction, &Action), Changed<Interaction>>,
+    interactions: Query<&Action, Added<Pressed>>,
     mut state: ResMut<MultiplayerState>,
     mut wheel: MessageReader<MouseWheel>,
     mut scroll: Query<&mut ScrollPosition, With<Scroll>>,
@@ -303,10 +304,7 @@ pub fn buttons(
             }
         }
     }
-    for (interaction, action) in &interactions {
-        if *interaction != Interaction::Pressed {
-            continue;
-        }
+    for action in &interactions {
         match action {
             Action::Close => {
                 state.open = false;

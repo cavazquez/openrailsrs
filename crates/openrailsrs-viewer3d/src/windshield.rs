@@ -20,7 +20,7 @@ use bevy::{
             *,
         },
         renderer::{RenderContext, RenderDevice, ViewQuery},
-        view::{ViewDepthTexture, ViewTarget},
+        view::{ViewDepthStencilTexture, ViewTarget},
     },
 };
 
@@ -49,6 +49,7 @@ impl Plugin for WindshieldPlugin {
 }
 
 #[derive(Component, Default, Clone, Copy, ExtractComponent, ShaderType)]
+#[extract_app(bevy::render::RenderApp)]
 pub struct WindshieldSettings {
     pub time_s: f32,
     pub rain: f32,
@@ -297,7 +298,7 @@ fn init_pipeline(
         layout: vec![layout.clone()],
         vertex: fullscreen.to_vertex_state(),
         fragment: Some(FragmentState {
-            shader: assets.load("shaders/windshield.wgsl"),
+            shader: assets.load("shaders/windshield.wesl"),
             targets: vec![Some(ColorTargetState {
                 format: TextureFormat::Rgba8UnormSrgb,
                 blend: None,
@@ -317,7 +318,7 @@ fn init_pipeline(
 fn draw_windshield(
     view: ViewQuery<(
         &ViewTarget,
-        &ViewDepthTexture,
+        &ViewDepthStencilTexture,
         &WindshieldSettings,
         &DynamicUniformIndex<WindshieldSettings>,
     )>,
@@ -337,11 +338,14 @@ fn draw_windshield(
     let Some(binding) = uniforms.uniforms().binding() else {
         return;
     };
+    let Some(depth_view) = depth.attachment.depth_stencil_views().depth_only_view() else {
+        return;
+    };
     let output = target.post_process_write();
     let group = ctx.render_device().create_bind_group(
         "windshield-bindings",
         &cache.get_bind_group_layout(&pipeline.layout),
-        &BindGroupEntries::sequential((output.source, &pipeline.sampler, binding, depth.view())),
+        &BindGroupEntries::sequential((output.source, &pipeline.sampler, binding, depth_view)),
     );
     let mut pass = ctx
         .command_encoder()

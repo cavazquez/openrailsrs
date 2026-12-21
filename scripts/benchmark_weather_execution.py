@@ -28,7 +28,7 @@ def validate_mode(name, report, budget):
     if (particles.get("gpu_particles"), particles.get("cpu_particles")) != expected:
         raise ValueError(f"{name}: different particle budget: {particles}")
     if name in ("gpu", "hybrid"):
-        if particles.get("gpu_backend") != "bevy_hanabi 0.19.0" or particles.get("gpu_seed_initializations") != 1:
+        if particles.get("gpu_backend") != "bevy_hanabi 0.20.0" or particles.get("gpu_seed_initializations") != 1:
             raise ValueError("Hanabi persistent seeds were not initialized exactly once")
         if particles.get("gpu_mesh_updates") != 0:
             raise ValueError("GPU seeds were uploaded repeatedly; rebuild the viewer")

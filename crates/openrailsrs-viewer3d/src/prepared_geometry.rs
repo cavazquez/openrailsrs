@@ -70,7 +70,7 @@ fn identity(path: &Path) -> Option<String> {
     }
     h.update(compiler().as_bytes());
     h.update(SCHEMA.to_le_bytes());
-    Some(format!("{h:x}", h = h.finalize()))
+    Some(hex::encode(h.finalize()))
 }
 pub fn source_identity(path: &Path) -> Option<String> {
     identity(path)

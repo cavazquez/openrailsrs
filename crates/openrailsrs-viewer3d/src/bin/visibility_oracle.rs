@@ -138,7 +138,7 @@ fn setup(
         ..default()
     });
     let mask_mesh = Mesh::from(Rectangle::new(16., 10.));
-    let mask_bounds = mask_mesh.compute_aabb();
+    let mask_bounds = mask_mesh.get_aabb();
     let mask_mesh = meshes.add(mask_mesh);
     let mut mask_pixels = vec![];
     for y in 0..8 {
@@ -167,13 +167,13 @@ fn setup(
     let wall = meshes.add(Cuboid::new(24., 14., 0.5));
     let floor = meshes.add(Cuboid::new(120., 0.2, 180.));
     let small = Mesh::from(Cuboid::new(0.5, 0.5, 0.5));
-    let bounds = small.compute_aabb();
+    let bounds = small.get_aabb();
     let small = meshes.add(small);
     let sphere = Mesh::from(Sphere::new(0.35));
-    let sphere_bounds = sphere.compute_aabb();
+    let sphere_bounds = sphere.get_aabb();
     let sphere = meshes.add(sphere);
     let big = Mesh::from(Cuboid::new(7., 7., 2.));
-    let big_bounds = big.compute_aabb();
+    let big_bounds = big.get_aabb();
     let big = meshes.add(big);
     commands
         .spawn((SceneRoot, Transform::default(), Visibility::default()))

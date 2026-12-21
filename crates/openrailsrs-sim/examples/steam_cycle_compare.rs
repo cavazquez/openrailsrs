@@ -13,7 +13,7 @@ use std::{
 };
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
 fn digest(p: &Path) -> Result<String> {
-    Ok(format!("{:x}", Sha256::digest(fs::read(p)?)))
+    Ok(hex::encode(Sha256::digest(fs::read(p)?)))
 }
 fn read(p: &Path) -> Result<Value> {
     Ok(serde_json::from_slice(&fs::read(p)?)?)

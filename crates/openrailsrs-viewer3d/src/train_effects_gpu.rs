@@ -293,9 +293,8 @@ fn particle_asset(steam: bool, sand: bool, capacity: u32) -> EffectAsset {
         (Attribute::HDR_COLOR, init_color),
     ];
     let previous_position = writer.attr(Attribute::POSITION).expr();
-    let texture_slot = writer.lit(0_u32).expr();
     let mut module = writer.finish();
-    module.add_texture_slot("plume");
+    module.add_texture_slot("plume", bevy_hanabi::SlotDimension::D2);
     let mut effect = EffectAsset::new(capacity, SpawnerSettings::rate(0.0.into()), module)
         .with_name(if sand {
             "physical sand"
@@ -330,7 +329,7 @@ fn particle_asset(steam: bool, sand: bool, capacity: u32) -> EffectAsset {
         .render(OrientModifier::default())
         .render(PlumeAtmosphere)
         .render(ParticleTextureModifier {
-            texture_slot,
+            texture_slot: 0,
             sample_mapping: ImageSampleMapping::Modulate,
         })
 }
@@ -349,14 +348,14 @@ impl Modifier for PlumeContact {
             ModifierContext::Update
         }
     }
-    fn attributes(&self) -> &[Attribute] {
-        &[
+    fn attributes(&self) -> std::borrow::Cow<'_, [Attribute]> {
+        std::borrow::Cow::Borrowed(&[
             Attribute::POSITION,
             Attribute::F32X3_0,
             Attribute::U32_0,
             Attribute::AGE,
             Attribute::LIFETIME,
-        ]
+        ])
     }
     fn boxed_clone(&self) -> BoxedModifier {
         Box::new(self.clone())
@@ -402,8 +401,8 @@ impl Modifier for PlumeAtmosphere {
     fn context(&self) -> ModifierContext {
         ModifierContext::Render
     }
-    fn attributes(&self) -> &[Attribute] {
-        &[Attribute::POSITION, Attribute::U32_0, Attribute::F32_3]
+    fn attributes(&self) -> std::borrow::Cow<'_, [Attribute]> {
+        std::borrow::Cow::Borrowed(&[Attribute::POSITION, Attribute::U32_0, Attribute::F32_3])
     }
     fn boxed_clone(&self) -> BoxedModifier {
         Box::new(self.clone())

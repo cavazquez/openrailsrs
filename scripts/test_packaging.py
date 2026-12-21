@@ -227,7 +227,7 @@ class PackagingTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         resources = set(json.loads((root/'packaging/resources.json').read_text()))
         shaders = root/'crates/openrailsrs-bevy-scenery/assets/shaders'
-        self.assertTrue(all(str(p.relative_to(root)) in resources for p in shaders.glob('*.wgsl')))
+        self.assertTrue(all(str(p.relative_to(root)) in resources for p in shaders.glob('*.w[ge]sl')))
         for relative in ('docs/licenses/Bevy-LICENSE-APACHE',
                          'docs/licenses/Bevy-LICENSE-MIT',
                          'examples/electric_supply/scenario.toml',

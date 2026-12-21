@@ -46,13 +46,13 @@ pub(crate) struct FogShaderFix {
 pub fn prepare_shader_fix(mut commands: Commands, server: Option<Res<AssetServer>>) {
     if let Some(server) = server {
         commands.insert_resource(FogShaderFix {
-            handle: server.load("embedded://bevy_pbr/volumetric_fog/volumetric_fog.wgsl"),
+            handle: server.load("embedded://bevy_pbr/volumetric_fog/volumetric_fog.wesl"),
             done: false,
         });
     }
 }
 
-/// Bevy 0.19.1 charges punctual lights the entire fog-volume radius and omits
+/// Bevy 0.20.1 charges punctual lights the entire fog-volume radius and omits
 /// their normalized scattering phase. Correct that loop only; keep directional
 /// lighting. Otherwise distant lamps disappear, then the repaired beam clips
 /// white when viewed from the cab.
@@ -103,7 +103,7 @@ pub(crate) fn apply_shader_fix(
     let Some(mut shader) = shaders.get_mut(&fix.handle) else {
         return;
     };
-    if let bevy::shader::Source::Wgsl(source) = &mut shader.source {
+    if let bevy::shader::Source::Wesl(source) = &mut shader.source {
         if let Some(corrected) = corrected_shader(source) {
             *source = corrected.into();
             diagnostics.shader_fix_applied = true;

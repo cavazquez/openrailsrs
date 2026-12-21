@@ -176,7 +176,7 @@ fn setup(
         } else {
             let aabb = instances_aabb(
                 &placements,
-                meshes.get(&mesh).and_then(MeshAabb::compute_aabb).as_ref(),
+                meshes.get(&mesh).and_then(MeshAabb::get_aabb).as_ref(),
             );
             commands.spawn((
                 Mesh3d(mesh),

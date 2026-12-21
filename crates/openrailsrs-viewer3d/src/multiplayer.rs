@@ -292,7 +292,7 @@ fn content_id(live: &LiveDrive) -> String {
         hash.update(id.as_bytes());
         hash.update(signature.as_bytes());
     }
-    format!("{:x}", hash.finalize())
+    hex::encode(hash.finalize())
 }
 fn ensure_network_ready(live: &LiveDrive) -> Result<(), String> {
     if live.session.uses_script_tcs()

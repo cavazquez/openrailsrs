@@ -66,7 +66,7 @@ pub const WORLD_INSTANCING_MIN: usize = 2;
 /// under the outdoor HDR sun.
 const WORLD_INSTANCING_MAX_METALLIC: f32 = 0.1;
 
-const SHADER_WGSL: &str = include_str!("world_instancing.wgsl");
+const SHADER_WESL: &str = include_str!("world_instancing.wesl");
 
 /// Opt-out: `OPENRAILSRS_WORLD_INSTANCING=0`.
 pub fn world_instancing_enabled() -> bool {
@@ -136,11 +136,11 @@ impl WorldInstanceData {
 #[derive(Component, Clone, Debug, Deref)]
 pub struct WorldInstanceBuffer(pub Arc<[WorldInstanceData]>);
 
-impl SyncComponent for WorldInstanceBuffer {
+impl SyncComponent<RenderApp> for WorldInstanceBuffer {
     type Target = Self;
 }
 
-impl ExtractComponent for WorldInstanceBuffer {
+impl ExtractComponent<RenderApp> for WorldInstanceBuffer {
     type QueryData = &'static WorldInstanceBuffer;
     type QueryFilter = ();
     type Out = Self;
@@ -177,11 +177,11 @@ pub struct WorldInstanceAppearance {
     pub vegetation_view: Vec2,
 }
 
-impl SyncComponent for WorldInstanceAppearance {
+impl SyncComponent<RenderApp> for WorldInstanceAppearance {
     type Target = Self;
 }
 
-impl ExtractComponent for WorldInstanceAppearance {
+impl ExtractComponent<RenderApp> for WorldInstanceAppearance {
     type QueryData = (&'static WorldInstanceAppearance, &'static GlobalTransform);
     type QueryFilter = ();
     type Out = Self;
@@ -213,10 +213,12 @@ pub struct WorldInstancedGroup {
 /// Never use pure white here: WHITE × 1×1 white is exactly the “solid white buildings”
 /// failure mode when `base_color_texture` is missing on the instanced path.
 #[derive(Resource, Clone, ExtractResource, Default)]
+#[extract_app(bevy::render::RenderApp)]
 pub struct WorldInstancingFallbackImage(pub Handle<Image>);
 
 /// Actual submissions by this custom pipeline; PBR, UI and Hanabi are excluded.
 #[derive(Resource, Clone, ExtractResource, Default)]
+#[extract_app(bevy::render::RenderApp)]
 pub struct WorldDrawCounters(pub Arc<DrawCounts>);
 #[derive(Default)]
 pub struct DrawCounts {
@@ -585,7 +587,7 @@ fn init_world_instancing_pipeline(
 ) {
     // Bevy 0.19: `Assets<Shader>` lives in the main world, not RenderApp.
     // Register via AssetServer (same approach as `init_mesh_pipeline`).
-    let source = Shader::from_wgsl(SHADER_WGSL, "world_instancing.wgsl");
+    let source = Shader::from_wesl(SHADER_WESL, "world_instancing.wesl");
     // AssetServer::add has no file LoadContext to fetch imports for this embedded
     // shader. Retain every file dependency, even in apps with no terrain materials.
     let imported_shaders = source
@@ -593,7 +595,15 @@ fn init_world_instancing_pipeline(
         .iter()
         .filter_map(|import| match import {
             bevy::shader::ShaderImport::AssetPath(path) => {
-                Some(asset_server.load::<Shader>(path.clone()))
+                // WESL reports both module and item paths. Retain only the
+                // two real shared modules used by this embedded shader.
+                match path.as_str() {
+                    "/shaders/railway_lighting" | "/shaders/snow_surface" => Some(
+                        asset_server
+                            .load::<Shader>(format!("{}.wesl", path.trim_start_matches('/'))),
+                    ),
+                    _ => None,
+                }
             }
             _ => None,
         })
@@ -1103,7 +1113,7 @@ fn visible_main_entities(
 /// Resolve Bevy's CPU-culling table for one shadow subview.
 ///
 /// Directional lights have one retained view per cascade. Point and spot
-/// lights share placeholder auxiliary entities, matching Bevy's own PBR
+/// lights have no auxiliary entity, matching Bevy's own PBR
 /// shadow queue.
 fn shadow_visible_meshes<'w, 's: 'w>(
     query: &'w Query<'w, 's, &'_ RenderShadowMapVisibleEntities>,
@@ -1122,7 +1132,7 @@ fn shadow_visible_meshes<'w, 's: 'w>(
         } => {
             let retained = RetainedViewEntity {
                 main_entity: view.retained_view_entity.main_entity,
-                auxiliary_entity: MainEntity::from(Entity::PLACEHOLDER),
+                auxiliary_entity: None,
                 subview_index: *face_index as u32,
             };
             query.get(*light_entity).ok()?.subviews.get(&retained)?
@@ -1130,13 +1140,13 @@ fn shadow_visible_meshes<'w, 's: 'w>(
         LightEntity::Spot { light_entity } => {
             let retained = RetainedViewEntity {
                 main_entity: view.retained_view_entity.main_entity,
-                auxiliary_entity: MainEntity::from(Entity::PLACEHOLDER),
+                auxiliary_entity: None,
                 subview_index: 0,
             };
             query.get(*light_entity).ok()?.subviews.get(&retained)?
         }
     };
-    visible.get::<Mesh3d>()
+    visible.1.get::<Mesh3d>()
 }
 
 type DrawWorldInstanced = (
@@ -1513,7 +1523,7 @@ pub fn update_world_instanced_lod(
             &instances,
             meshes
                 .get(&part.mesh)
-                .and_then(bevy::camera::primitives::MeshAabb::compute_aabb)
+                .and_then(bevy::camera::primitives::MeshAabb::get_aabb)
                 .as_ref(),
         );
         appearance.lod_fade = 0.001;
@@ -1652,7 +1662,7 @@ mod tests {
             app.world()
                 .resource::<Assets<Mesh>>()
                 .get(&mesh)
-                .and_then(MeshAabb::compute_aabb)
+                .and_then(MeshAabb::get_aabb)
                 .as_ref(),
         );
         let group = app
@@ -1952,7 +1962,7 @@ mod tests {
     fn instancing_shader_uses_scene_light_and_fog() {
         // #76: physical scene light must use camera exposure + diffuse BRDF
         // normalization; fog uses Bevy DISTANCE_FOG.
-        let src = include_str!("world_instancing.wgsl");
+        let src = include_str!("world_instancing.wesl");
         assert!(
             src.contains("directional_lights"),
             "shader must sample scene directional light"
@@ -1986,7 +1996,7 @@ mod tests {
     #[test]
     fn instancing_shader_receives_directional_shadows() {
         // #72 receive: sample Bevy cascade shadow map.
-        let src = include_str!("world_instancing.wgsl");
+        let src = include_str!("world_instancing.wesl");
         assert!(
             src.contains("fetch_directional_shadow"),
             "shader must receive directional shadows"
@@ -2001,7 +2011,7 @@ mod tests {
     fn instancing_shader_casts_directional_shadows() {
         // #72 cast: depth-only entry points used by Shadow phase.
         // Opaque specialize must set entry_point = "vertex"/"fragment" (multi-EP module).
-        let src = include_str!("world_instancing.wgsl");
+        let src = include_str!("world_instancing.wesl");
         assert!(
             src.contains("fn vertex(")
                 && src.contains("fn fragment(")

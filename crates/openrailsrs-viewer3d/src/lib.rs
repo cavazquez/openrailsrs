@@ -212,6 +212,10 @@ fn install_ui_font(mut fonts: ResMut<Assets<Font>>) {
 }
 
 impl Plugin for ViewerPlugin {
+    fn finish(&self, app: &mut App) {
+        scene_cleanup::remember_renderer_mesh(app);
+    }
+
     fn build(&self, app: &mut App) {
         scene_cleanup::install(app);
         render_retirement::install(app);

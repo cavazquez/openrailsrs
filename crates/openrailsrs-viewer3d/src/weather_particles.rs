@@ -56,10 +56,10 @@ pub struct ParticleExtension {
 }
 impl MaterialExtension for ParticleExtension {
     fn vertex_shader() -> ShaderRef {
-        "shaders/weather_particles.wgsl".into()
+        "shaders/weather_particles.wesl".into()
     }
     fn fragment_shader() -> ShaderRef {
-        "shaders/weather_particles.wgsl".into()
+        "shaders/weather_particles.wesl".into()
     }
 }
 pub type ParticleMaterial = ExtendedMaterial<StandardMaterial, ParticleExtension>;
@@ -125,7 +125,7 @@ impl WeatherParticles {
             "cpu_particles":self.cpu_particles,"quality_level":self.adaptive.level,
             "shelter_refreshes":self.shelter_refreshes,"seed_upload_capacity":self.hanabi.configuration.map_or(0,|(_,n)|n)+CPU_CAPACITY,
             "gpu_mesh_updates":self.gpu_mesh_updates,"cpu_mesh_updates":self.cpu_mesh_updates,
-            "gpu_backend":self.hanabi.entity.map(|_|"bevy_hanabi 0.19.0"),
+            "gpu_backend":self.hanabi.entity.map(|_|"bevy_hanabi 0.20.0"),
             "gpu_capacity":self.hanabi.configuration.map_or(0,|(_,n)|n),
             "gpu_seed_initializations":self.hanabi.seed_initializations,
             "shelter_image_ids":[format!("{:?}",self.shelter.id()),format!("{:?}",self.shelter_gpu.id())],

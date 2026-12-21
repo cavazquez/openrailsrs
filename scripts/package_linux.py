@@ -99,7 +99,7 @@ case "${1:-}" in
     if ! command -v python3 >/dev/null 2>&1; then
       echo "Falta Python 3 para preparar y descargar el contenido original." >&2; failed=1
     fi
-    if [ ! -f "$OPENRAILSRS_BUNDLE_DIR/share/openrailsrs/assets/shaders/or_cab.wgsl" ] ||
+    if [ ! -f "$OPENRAILSRS_BUNDLE_DIR/share/openrailsrs/assets/shaders/or_cab.wesl" ] ||
        [ ! -f "$OPENRAILSRS_BUNDLE_DIR/share/openrailsrs/examples/smoke/scenario.toml" ]; then
       echo "Faltan recursos del paquete. Volvé a extraer el archivo completo." >&2; failed=1
     fi

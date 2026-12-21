@@ -18,7 +18,7 @@ use std::{
 
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
 fn hash(path: &Path) -> Result<String> {
-    Ok(format!("{:x}", Sha256::digest(fs::read(path)?)))
+    Ok(hex::encode(Sha256::digest(fs::read(path)?)))
 }
 fn write_json(path: &Path, value: &Value) -> Result<()> {
     fs::write(path, serde_json::to_string_pretty(value)? + "\n")?;

@@ -281,6 +281,7 @@ pub(super) fn build(
         let id = p
             .spawn((
                 Button,
+                Hovered::default(),
                 Node {
                     padding: UiRect::axes(Val::Px(10.0), Val::Px(7.0)),
                     flex_direction: FlexDirection::Column,

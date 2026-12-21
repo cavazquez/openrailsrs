@@ -88,7 +88,10 @@ fn identity_secret_at(directory: &Path, identity: &str) -> Result<Secret, String
         return Err("Elegí un nombre de jugador válido".into());
     }
     std::fs::create_dir_all(directory).map_err(|e| e.to_string())?;
-    let path = directory.join(format!("{:x}.key", Sha256::digest(identity.as_bytes())));
+    let path = directory.join(format!(
+        "{}.key",
+        hex::encode(Sha256::digest(identity.as_bytes()))
+    ));
     let read = || -> Result<Secret, String> {
         if std::fs::metadata(&path).map_err(|e| e.to_string())?.len() > 256 {
             return Err("Identidad local inválida".into());
@@ -153,7 +156,7 @@ mod tests {
         use sha2::{Digest, Sha256};
         let first_path = directory
             .path()
-            .join(format!("{:x}.key", Sha256::digest(b"first")));
+            .join(format!("{}.key", hex::encode(Sha256::digest(b"first"))));
         std::fs::write(&first_path, []).unwrap();
         assert!(identity_secret_at(directory.path(), "first").is_err());
         assert!(std::fs::read(&first_path).unwrap().is_empty());

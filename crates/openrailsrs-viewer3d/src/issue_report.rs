@@ -48,7 +48,7 @@ impl Diagnostic {
             application: "openrailsrs",
             version: env!("CARGO_PKG_VERSION"),
             binary_sha256: None,
-            bevy: "0.19.1",
+            bevy: "0.20.1",
             openrails_reference: "1.6.1",
             renderer: settings.renderer.label().into(),
             view_distance_m: settings.view_distance_m,

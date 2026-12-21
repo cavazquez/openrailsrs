@@ -15,7 +15,7 @@ use crate::shapes::{
 };
 use crate::viewer_log;
 
-/// Debug fragment path for [`or_cab.wgsl`].
+/// Debug fragment path for [`or_cab.wesl`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum CabDebugView {
     #[default]

@@ -135,7 +135,7 @@ struct WorldPosition {
     location_z: f64,
 }
 fn digest(bytes: &[u8]) -> String {
-    format!("{:x}", Sha256::digest(bytes))
+    hex::encode(Sha256::digest(bytes))
 }
 fn number(v: &Value, name: &str) -> f64 {
     v[name].as_f64().filter(|x| x.is_finite()).expect(name)

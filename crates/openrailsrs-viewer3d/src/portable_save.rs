@@ -173,7 +173,7 @@ pub fn identify(root: &Path) -> Result<ContentIdentity, String> {
     Ok(ContentIdentity {
         id,
         version,
-        sha256: format!("{:x}", h.finalize()),
+        sha256: hex::encode(h.finalize()),
         token: String::new(),
         files: files.len() as u32,
     })

@@ -28,9 +28,9 @@ use crate::vsm::debug_settings::OrVsmDebugSettings;
 
 const MOMENT_ATLAS_SIZE: u32 = 2048;
 const MOMENT_CASCADE_COUNT: u32 = 4;
-const PACK_SHADER: &str = "shaders/or_moment_pack.wgsl";
-const BLUR_SHADER: &str = "shaders/or_moment_blur.wgsl";
-const PREVIEW_SHADER: &str = "shaders/or_moment_preview.wgsl";
+const PACK_SHADER: &str = "shaders/or_moment_pack.wesl";
+const BLUR_SHADER: &str = "shaders/or_moment_blur.wesl";
+const PREVIEW_SHADER: &str = "shaders/or_moment_preview.wesl";
 const PREVIEW_SIZE: u32 = 320;
 
 fn extent_pixel_count(extent: Extent3d) -> usize {
@@ -39,18 +39,22 @@ fn extent_pixel_count(extent: Extent3d) -> usize {
 
 /// Handle compartido del atlas Rg32 de momentos (main + render world).
 #[derive(Clone, Resource, ExtractResource, Default)]
+#[extract_app(bevy::render::RenderApp)]
 pub struct OrMomentAtlasImage(pub Handle<Image>);
 
 /// Textura ping-pong para blur separable.
 #[derive(Clone, Resource, ExtractResource, Default)]
+#[extract_app(bevy::render::RenderApp)]
 pub struct OrMomentBlurTempImage(pub Handle<Image>);
 
 /// RGBA8 para UI de depuracion (capa del atlas de momentos).
 #[derive(Clone, Resource, ExtractResource, Default)]
+#[extract_app(bevy::render::RenderApp)]
 pub struct OrMomentPreviewImage(pub Handle<Image>);
 
 /// Marca camaras que deben ejecutar el pass VSM (modo `exact`).
 #[derive(Component, Clone, Copy, ExtractComponent, Debug)]
+#[extract_app(bevy::render::RenderApp)]
 pub struct OrVsmRenderSettings {
     pub enabled: bool,
 }
@@ -284,6 +288,7 @@ fn init_or_vsm_pipelines(
             shader: pack_shader,
             entry_point: Some("fragment".into()),
             shader_defs: vec![],
+            constants: default(),
             targets: vec![Some(ColorTargetState {
                 format: TextureFormat::Rg32Float,
                 blend: None,
@@ -301,6 +306,7 @@ fn init_or_vsm_pipelines(
             shader: blur_shader,
             entry_point: Some("fragment".into()),
             shader_defs: vec![],
+            constants: default(),
             targets: vec![Some(ColorTargetState {
                 format: TextureFormat::Rg32Float,
                 blend: None,
@@ -338,6 +344,7 @@ fn init_or_vsm_pipelines(
             shader: preview_shader,
             entry_point: Some("fragment".into()),
             shader_defs: vec![],
+            constants: default(),
             targets: vec![Some(ColorTargetState {
                 format: TextureFormat::Rgba8UnormSrgb,
                 blend: None,

@@ -2,7 +2,7 @@
 //!
 //! Pipeline: [`crate::materials::TerrainPipelineFlags::RENDER3D_LIT`] (lit/night
 //! via uniforms; `vsm=true` documented for the render3d stack). Shares
-//! `terrain_common.wgsl` half-Lambert with viewer [`super::TerrainMaterial`].
+//! `terrain_common.wesl` half-Lambert with viewer [`super::TerrainMaterial`].
 //! Overlay blend remains OR `*2` multiply — TODO(#121) unify with viewer mix.
 
 use bevy::mesh::MeshVertexBufferLayoutRef;
@@ -15,7 +15,7 @@ use bevy::shader::ShaderRef;
 
 use super::TerrainPipelineFlags;
 
-pub const OR_TERRAIN_SHADER_PATH: &str = "shaders/or_terrain.wgsl";
+pub const OR_TERRAIN_SHADER_PATH: &str = "shaders/or_terrain.wesl";
 pub const DEFAULT_MICROTEX: &str = "microtex.ace";
 
 pub use crate::terrain::set_terrain_repeat_sampler;

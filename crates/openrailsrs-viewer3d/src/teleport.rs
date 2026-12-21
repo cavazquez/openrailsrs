@@ -1,6 +1,7 @@
 //! Coordinate teleport dialog (`G`): type x,y,z and jump the camera there.
 
 use bevy::prelude::*;
+use bevy::{ui::Pressed, ui_widgets::Button};
 
 use crate::camera::{CameraMode, OrbitState, camera_transform_from_orbit_state};
 
@@ -446,23 +447,19 @@ pub(crate) fn teleport_button_system(
             Without<crate::train::TrainMarker>,
         ),
     >,
-    go: Query<&Interaction, (Changed<Interaction>, With<TeleportGoButton>)>,
-    cancel: Query<&Interaction, (Changed<Interaction>, With<TeleportCancelButton>)>,
+    go: Query<(), (Added<Pressed>, With<TeleportGoButton>)>,
+    cancel: Query<(), (Added<Pressed>, With<TeleportCancelButton>)>,
 ) {
     if !dialog.open {
         return;
     }
 
-    for interaction in &go {
-        if *interaction == Interaction::Pressed {
-            try_submit_teleport(&mut dialog, *mode, &mut camera);
-        }
+    if !go.is_empty() {
+        try_submit_teleport(&mut dialog, *mode, &mut camera);
     }
 
-    for interaction in &cancel {
-        if *interaction == Interaction::Pressed {
-            close_teleport_dialog(&mut dialog);
-        }
+    if !cancel.is_empty() {
+        close_teleport_dialog(&mut dialog);
     }
 }
 

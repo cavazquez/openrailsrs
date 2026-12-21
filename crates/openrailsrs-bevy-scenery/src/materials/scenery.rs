@@ -10,7 +10,7 @@ use bevy::shader::{ShaderDefVal, ShaderRef};
 use crate::vsm::OrVsmMode;
 use openrailsrs_or_shader::{OrShaderKind, resolve_or_material_kind};
 
-pub const OR_SCENERY_SHADER_PATH: &str = "shaders/or_scenery.wgsl";
+pub const OR_SCENERY_SHADER_PATH: &str = "shaders/or_scenery.wesl";
 
 #[derive(Clone, Copy, Debug, Default, ShaderType)]
 pub struct OrSceneryGpuParams {
@@ -180,7 +180,7 @@ pub struct OrSceneryMaterial {
 
 impl Material for OrSceneryMaterial {
     fn prepass_fragment_shader() -> ShaderRef {
-        "shaders/or_scenery_prepass.wgsl".into()
+        "shaders/or_scenery_prepass.wesl".into()
     }
     fn fragment_shader() -> ShaderRef {
         OR_SCENERY_SHADER_PATH.into()

@@ -27,7 +27,7 @@ fn digest(path: &Path) -> Option<String> {
     if path.metadata().ok()?.len() > 128 * 1024 * 1024 {
         return None;
     }
-    Some(format!("{:x}", Sha256::digest(std::fs::read(path).ok()?)))
+    Some(hex::encode(Sha256::digest(std::fs::read(path).ok()?)))
 }
 fn namespace(path: &Path) -> Option<String> {
     let mut names = Vec::new();
@@ -44,12 +44,13 @@ fn namespace(path: &Path) -> Option<String> {
         ));
     }
     names.sort();
-    Some(format!("{:x}", Sha256::digest(names.join("\n").as_bytes())))
+    Some(hex::encode(Sha256::digest(names.join("\n").as_bytes())))
 }
 fn path(key: &str) -> PathBuf {
-    crate::data_dir()
-        .join("cache/source")
-        .join(format!("{:x}.json", Sha256::digest(key.as_bytes())))
+    crate::data_dir().join("cache/source").join(format!(
+        "{}.json",
+        hex::encode(Sha256::digest(key.as_bytes()))
+    ))
 }
 pub fn get<T: DeserializeOwned>(key: &str, compiler: &str) -> Option<T> {
     if disabled() {

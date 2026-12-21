@@ -20,5 +20,6 @@ openrailsrs-msts = { path = "../openrailsrs-msts" }
 openrailsrs-scenarios = { path = "../openrailsrs-scenarios" }
 openrailsrs-route = { path = "../openrailsrs-route" }
 openrailsrs-track = { path = "../openrailsrs-track" }
-sha2 = "0.11.1"
+sha2.workspace = true
+hex.workspace = true
 toml.workspace = true

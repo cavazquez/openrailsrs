@@ -40,10 +40,7 @@ fn original_dll_lateral_risk_matches_all_48_prescribed_states() {
         ("scripts/oracle_wine.py", "wine_isolation_helper_sha256"),
     ] {
         assert_eq!(
-            format!(
-                "{:x}",
-                Sha256::digest(std::fs::read(root.join(path)).unwrap())
-            ),
+            hex::encode(Sha256::digest(std::fs::read(root.join(path)).unwrap())),
             manifest[key].as_str().unwrap()
         );
     }
@@ -59,10 +56,9 @@ fn original_dll_lateral_risk_matches_all_48_prescribed_states() {
     assert_eq!(release["remaining_processes"], serde_json::json!([]));
     assert_eq!(release["forbidden_drivers_seen"], serde_json::json!([]));
     assert_eq!(
-        format!(
-            "{:x}",
-            Sha256::digest(std::fs::read(dir.join("wine-isolation/release.json")).unwrap())
-        ),
+        hex::encode(Sha256::digest(
+            std::fs::read(dir.join("wine-isolation/release.json")).unwrap()
+        )),
         manifest["wine_isolation_release_sha256"].as_str().unwrap()
     );
     for (file, key) in [
@@ -71,10 +67,7 @@ fn original_dll_lateral_risk_matches_all_48_prescribed_states() {
         ("protocol.json", "protocol_sha256"),
     ] {
         assert_eq!(
-            format!(
-                "{:x}",
-                Sha256::digest(std::fs::read(dir.join(file)).unwrap())
-            ),
+            hex::encode(Sha256::digest(std::fs::read(dir.join(file)).unwrap())),
             manifest[key].as_str().unwrap()
         );
     }

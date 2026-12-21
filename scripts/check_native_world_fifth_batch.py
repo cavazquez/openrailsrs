@@ -159,7 +159,7 @@ def main():
         result["binary_sha256"] = hashlib.sha256(args.viewer.read_bytes()).hexdigest()
         result["runtime_asset_sha256"] = {
             str(path.relative_to(args.repo)): hashlib.sha256(path.read_bytes()).hexdigest()
-            for path in (args.repo / "crates/openrailsrs-bevy-scenery/assets/shaders").glob("*.wgsl")}
+            for path in (args.repo / "crates/openrailsrs-bevy-scenery/assets/shaders").glob("*.w[ge]sl")}
         reports[name] = result
         report_path.write_text(json.dumps(reports, indent=2) + "\n")
         print("PASS " + name, flush=True)

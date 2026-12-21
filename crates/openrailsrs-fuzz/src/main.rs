@@ -58,7 +58,7 @@ fn record(
     std::fs::write(
         out.join("last-case.json"),
         serde_json::to_vec_pretty(
-            &serde_json::json!({"target":target,"run":run,"seed":seed,"input_sha256":format!("{:x}",Sha256::digest(bytes)),"max_input":MAX_INPUT,"package_version":env!("CARGO_PKG_VERSION")}),
+            &serde_json::json!({"target":target,"run":run,"seed":seed,"input_sha256":hex::encode(Sha256::digest(bytes)),"max_input":MAX_INPUT,"package_version":env!("CARGO_PKG_VERSION")}),
         )?,
     )?;
     Ok(())

@@ -3,6 +3,7 @@
 //! Active only in [`CameraFollowMode::Cab2d`]. Never composites onto the 3D cab
 //! (`DriverCam`) — matching Open Rails `Camera.Styles.Cab` vs `ThreeDimCab` (#151).
 
+use bevy::{ui::Pressed, ui_widgets::Button};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
@@ -1173,7 +1174,7 @@ pub(crate) fn handle_cab2d_mouse_controls(
     widgets: Query<
         (
             &CabCvfOverlayWidget,
-            &Interaction,
+            Has<Pressed>,
             Option<&RelativeCursorPosition>,
         ),
         (With<Button>, With<CabCvfOverlayWidget>),
@@ -1183,7 +1184,7 @@ pub(crate) fn handle_cab2d_mouse_controls(
         return;
     }
 
-    for (widget, interaction, relative) in &widgets {
+    for (widget, pressed, relative) in &widgets {
         let mouse_ok = match &widget.kind {
             CabCvfOverlayKind::Lever { mouse_control, .. }
             | CabCvfOverlayKind::TwoState { mouse_control, .. }
@@ -1202,7 +1203,7 @@ pub(crate) fn handle_cab2d_mouse_controls(
 
         match &widget.kind {
             CabCvfOverlayKind::Lever { frames, .. } => {
-                if *interaction != Interaction::Pressed {
+                if !pressed {
                     continue;
                 }
                 let Some(rel) = relative.and_then(|r| r.normalized) else {
@@ -1226,20 +1227,17 @@ pub(crate) fn handle_cab2d_mouse_controls(
                     &widget.control_type,
                     ControlType::Generic(n) if n.eq_ignore_ascii_case("HORN")
                 );
-                if (style == "WHILE_PRESSED" || style == "PRESSED")
-                    && is_horn
-                    && *interaction == Interaction::Pressed
-                {
+                if (style == "WHILE_PRESSED" || style == "PRESSED") && is_horn && pressed {
                     live.session.trigger_horn(0.2);
                 } else if (style == "ONOFF" || style.is_empty())
                     && mouse_buttons.just_pressed(MouseButton::Left)
-                    && *interaction == Interaction::Pressed
+                    && pressed
                 {
                     crate::cab_mouse::apply_cab_control(&mut live, &widget.control_type, 1.0);
                 }
             }
             CabCvfOverlayKind::TriState { frames, .. } => {
-                if *interaction != Interaction::Pressed {
+                if !pressed {
                     continue;
                 }
                 let Some(rel) = relative.and_then(|r| r.normalized) else {

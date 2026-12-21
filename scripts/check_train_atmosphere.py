@@ -75,7 +75,7 @@ def main():
         args.weather = weather
         r = run_checkpoint(args, weather, 0, True)
         particles = r.get("weather_particles") or {}
-        if particles.get("gpu_backend") != "bevy_hanabi 0.19.0" or particles.get("gpu_seed_initializations") != 1 or particles.get("gpu_mesh_updates") != 0 or particles.get("gpu_simulation_delta_s") != 0:
+        if particles.get("gpu_backend") != "bevy_hanabi 0.20.0" or particles.get("gpu_seed_initializations") != 1 or particles.get("gpu_mesh_updates") != 0 or particles.get("gpu_simulation_delta_s") != 0:
             raise ValueError(f"Persistent precipitation or pause is unverified: {particles}")
         reports[weather] = r
     original = args.scenario.read_text()

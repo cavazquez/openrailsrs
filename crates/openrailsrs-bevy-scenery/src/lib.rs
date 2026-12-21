@@ -137,23 +137,23 @@ mod shader_tests {
     fn material_file_imports_resolve_without_duplicate_dependencies() {
         for (path, source) in [
             (
-                "terrain.wgsl",
-                include_str!("../assets/shaders/terrain.wgsl"),
+                "terrain.wesl",
+                include_str!("../assets/shaders/terrain.wesl"),
             ),
             (
-                "or_terrain.wgsl",
-                include_str!("../assets/shaders/or_terrain.wgsl"),
+                "or_terrain.wesl",
+                include_str!("../assets/shaders/or_terrain.wesl"),
             ),
             (
-                "or_scenery.wgsl",
-                include_str!("../assets/shaders/or_scenery.wgsl"),
+                "or_scenery.wesl",
+                include_str!("../assets/shaders/or_scenery.wesl"),
             ),
             (
-                "or_forest.wgsl",
-                include_str!("../assets/shaders/or_forest.wgsl"),
+                "or_forest.wesl",
+                include_str!("../assets/shaders/or_forest.wesl"),
             ),
         ] {
-            let shader = Shader::from_wgsl(source, path);
+            let shader = Shader::from_wesl(source, path);
             let imports: Vec<_> = shader
                 .imports
                 .iter()

@@ -90,7 +90,7 @@ pub struct MoonParameters {
 }
 impl bevy::pbr::Material for MoonMaterial {
     fn fragment_shader() -> ShaderRef {
-        "shaders/moon.wgsl".into()
+        "shaders/moon.wesl".into()
     }
     fn alpha_mode(&self) -> AlphaMode {
         AlphaMode::Blend

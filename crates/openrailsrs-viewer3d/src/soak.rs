@@ -175,7 +175,7 @@ fn saved_game_round_trip(
     Ok((
         camera,
         bytes.len() as u64,
-        format!("{:x}", Sha256::digest(&bytes)),
+        hex::encode(Sha256::digest(&bytes)),
     ))
 }
 fn sample(world: &mut World) {

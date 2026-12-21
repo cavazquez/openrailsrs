@@ -310,7 +310,7 @@ pub(crate) fn apply(
         }
     }
     let trainset = content_root(route)?;
-    let tag = format!("{:x}", Sha256::digest(std::fs::read(act)?));
+    let tag = hex::encode(Sha256::digest(std::fs::read(act)?));
     let generated = cache.join("native-activity").join(&tag[..16]);
     if !activity.static_trains.is_empty() {
         std::fs::create_dir_all(&generated)?;

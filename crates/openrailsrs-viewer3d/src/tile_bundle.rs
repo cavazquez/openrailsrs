@@ -110,10 +110,7 @@ pub fn request_route_tile_bundle(
     let canonical = route_dir
         .canonicalize()
         .unwrap_or_else(|_| route_dir.to_path_buf());
-    let identity = format!(
-        "{:x}",
-        Sha256::digest(canonical.to_string_lossy().as_bytes())
-    );
+    let identity = hex::encode(Sha256::digest(canonical.to_string_lossy().as_bytes()));
     let out_dir = openrailsrs_content::data_dir()
         .join("cache/tilebundles")
         .join(identity);

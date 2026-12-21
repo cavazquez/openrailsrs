@@ -5,6 +5,7 @@ use bevy::camera::primitives::{Aabb, MeshAabb};
 use bevy::mesh::VertexAttributeValues;
 
 #[derive(Resource, Clone, ExtractResource)]
+#[extract_app(bevy::render::RenderApp)]
 pub(super) struct VisibilityOptions {
     pub gpu: bool,
     pub force_gpu: bool,
@@ -23,6 +24,7 @@ impl Default for VisibilityOptions {
     }
 }
 #[derive(Component, Clone, ExtractComponent)]
+#[extract_app(bevy::render::RenderApp)]
 pub(super) struct InstanceBounds {
     pub center: Vec4,
     pub half: Vec4,
@@ -36,6 +38,7 @@ pub(super) struct Triangle {
     points: [Vec3; 3],
 }
 #[derive(Resource, Clone, Default, ExtractResource)]
+#[extract_app(bevy::render::RenderApp)]
 pub(super) struct OcclusionGeometry(pub Arc<[Triangle]>);
 #[derive(Component)]
 pub struct WorldOccluder;
@@ -57,7 +60,7 @@ pub(super) fn update_bounds(
         if existing.is_some_and(|b| b.mesh == mesh.id() && Arc::ptr_eq(&b.source, &data.0)) {
             continue;
         }
-        let Some(local) = meshes.get(mesh).and_then(MeshAabb::compute_aabb) else {
+        let Some(local) = meshes.get(mesh).and_then(MeshAabb::get_aabb) else {
             commands.entity(entity).remove::<InstanceBounds>();
             continue;
         };
@@ -316,7 +319,7 @@ mod tests {
 
     #[test]
     fn occlusion_requires_full_coverage_front_depth_and_valid_projection() {
-        let projection = Mat4::perspective_infinite_reverse_rh(1.0, 1., 0.1);
+        let projection = bevy::math::proj::perspective_infinite_reverse(1.0, 1., 0.1);
         let wall = ProjectedTriangle::new(
             [Vec2::new(-2., -2.), Vec2::new(2., -2.), Vec2::new(0., 2.)],
             2.,

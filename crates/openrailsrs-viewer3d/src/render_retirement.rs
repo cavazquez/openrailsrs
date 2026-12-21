@@ -1,6 +1,6 @@
-//! Retire Bevy 0.19 bin-unpacking bindings when their view/phase buffers retire.
+//! Retire Bevy 0.20 bin-unpacking bindings when their view/phase buffers retire.
 //!
-//! Bevy prunes `BinUnpackingBuffers::view_phase_buffers`, but its
+//! Bevy prunes `SceneUnpackingBuffers::view_phase_buffers`, but its
 //! `BinUnpackingBindGroups` cache only inserts/replaces keys. A retired bind
 //! group still owns its metadata, instance, work-item, and bin-offset buffers.
 //! Use the public source map as the authority; do not reset instance history or
@@ -11,7 +11,7 @@ use bevy::{
     prelude::*,
     render::{
         Render, RenderApp, RenderSystems,
-        batching::gpu_preprocessing::{BinUnpackingBuffers, BinUnpackingBuffersKey},
+        batching::gpu_preprocessing::{SceneUnpackingBuffers, SceneUnpackingBuffersKey},
     },
 };
 
@@ -35,8 +35,8 @@ pub fn install(app: &mut App) {
 }
 
 fn retain_source_keys<V>(
-    cached: &mut HashMap<BinUnpackingBuffersKey, V>,
-    sources: &BinUnpackingBuffers,
+    cached: &mut HashMap<SceneUnpackingBuffersKey, V>,
+    sources: &SceneUnpackingBuffers,
 ) -> usize {
     let before = cached.len();
     cached.retain(|key, _| sources.view_phase_buffers.contains_key(key));
@@ -44,7 +44,7 @@ fn retain_source_keys<V>(
 }
 
 fn retire_bin_unpacking_bind_groups(
-    sources: Option<Res<BinUnpackingBuffers>>,
+    sources: Option<Res<SceneUnpackingBuffers>>,
     cached: Option<ResMut<BinUnpackingBindGroups>>,
     mut stats: ResMut<BinGroupCleanupStats>,
 ) {
@@ -81,8 +81,8 @@ mod tests {
         entity: Entity,
         camera: Option<Entity>,
         subview_index: u32,
-    ) -> BinUnpackingBuffersKey {
-        BinUnpackingBuffersKey {
+    ) -> SceneUnpackingBuffersKey {
+        SceneUnpackingBuffersKey {
             phase: TypeId::of::<T>(),
             view: RetainedViewEntity::new(entity.into(), camera.map(Into::into), subview_index),
         }
@@ -101,7 +101,7 @@ mod tests {
             key::<OpaquePhase>(sun, Some(camera), 1),
             key::<OpaquePhase>(mirror, None, 0),
         ];
-        let mut sources = BinUnpackingBuffers::default();
+        let mut sources = SceneUnpackingBuffers::default();
         let mut cached = HashMap::default();
         let buffers = || {
             let buffers: [Arc<()>; 4] = std::array::from_fn(|_| Arc::new(()));
@@ -194,7 +194,7 @@ mod tests {
             0
         );
         // A menu/empty frame can still have the public resources, with no jobs.
-        app.init_resource::<BinUnpackingBuffers>()
+        app.init_resource::<SceneUnpackingBuffers>()
             .init_resource::<BinUnpackingBindGroups>();
         app.update();
         assert_eq!(

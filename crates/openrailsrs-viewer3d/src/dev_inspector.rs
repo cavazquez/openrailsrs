@@ -401,7 +401,7 @@ fn picking_targets(
         }
     }
 }
-fn select(click: On<Pointer<Click>>, meshes: Query<&Mesh3d>, mut state: ResMut<InspectorState>) {
+fn select(click: On<PointerClick>, meshes: Query<&Mesh3d>, mut state: ResMut<InspectorState>) {
     if state.enabled && meshes.contains(click.entity) {
         state.selected = Some(click.entity);
     }

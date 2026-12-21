@@ -242,7 +242,7 @@ pub fn source_fingerprint(path: &Path) -> Result<String, FormatError> {
             offset: 0,
             message: e.to_string(),
         })?;
-        let digest = format!("{:x}", Sha256::digest(data));
+        let digest = hex::encode(Sha256::digest(data));
         if hashes
             .insert(name, digest.clone())
             .is_some_and(|previous| previous != digest)
@@ -259,7 +259,7 @@ pub fn source_fingerprint(path: &Path) -> Result<String, FormatError> {
         hasher.update(name.as_bytes());
         hasher.update(hash.as_bytes());
     }
-    Ok(format!("{:x}", hasher.finalize()))
+    Ok(hex::encode(hasher.finalize()))
 }
 
 /// Streaming identity for author resources, without decoding models/audio or
@@ -279,7 +279,7 @@ pub fn content_file_sha256(path: &Path) -> Result<String, std::io::Error> {
         }
         hash.update(&buffer[..n]);
     }
-    Ok(format!("{:x}", hash.finalize()))
+    Ok(hex::encode(hash.finalize()))
 }
 
 #[derive(Clone, Debug)]
@@ -370,7 +370,7 @@ impl FileMark {
                     }
                     hash.update(&buffer[..n]);
                 }
-                Ok(format!("{:x}", hash.finalize()))
+                Ok(hex::encode(hash.finalize()))
             };
             calculate().ok()
         } else {

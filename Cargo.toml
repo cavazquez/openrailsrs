@@ -1,7 +1,7 @@
 [workspace]
 resolver = "2"
 # Pinned upstream backports are dependencies, not workspace feature targets.
-exclude = ["vendor/bevy_pbr", "vendor/bevy_core_pipeline", "fuzz"]
+exclude = ["vendor/bevy_render", "vendor/bevy_core_pipeline", "fuzz"]
 members = [
     "crates/openrailsrs-core",
     "crates/openrailsrs-content",
@@ -32,9 +32,11 @@ members = [
 version = "0.1.0"
 edition = "2024"
 license = "GPL-3.0-only"
-rust-version = "1.95"
+rust-version = "1.97.1"
 
 [workspace.dependencies]
+sha2 = "0.11.3"
+hex = "0.4.3"
 serde = { version = "1.0", features = ["derive"] }
 # Preserve exact floating-point physics state when saving/restoring JSON.
 serde_json = { version = "1.0", features = ["float_roundtrip"] }
@@ -74,5 +76,5 @@ image = { version = "0.25", default-features = false, features = ["dds"] }
 # Keep Bevy/Hanabi versions pinned while fixing measured lifecycle defects.
 # Sources, licenses and the small patches are documented inside each crate.
 [patch.crates-io]
-bevy_pbr = { path = "vendor/bevy_pbr" }
+bevy_render = { path = "vendor/bevy_render" }
 bevy_core_pipeline = { path = "vendor/bevy_core_pipeline" }

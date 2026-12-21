@@ -241,7 +241,7 @@ pub(super) fn build(
                     for &index in entries.iter().skip(page * PAGE_SIZE).take(PAGE_SIZE) {
                         let status = assess(menu, index, railway);
                         let selected = menu.consist == index;
-                        p.spawn((Button, Node {
+                        p.spawn((Button, Hovered::default(), Node {
                             flex_direction: FlexDirection::Column, row_gap: Val::Px(3.),
                             padding: UiRect::all(Val::Px(8.)), flex_shrink: 0.,
                             min_width: Val::Px(0.), border: UiRect::left(Val::Px(3.)), ..default()

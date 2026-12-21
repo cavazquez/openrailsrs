@@ -1,7 +1,7 @@
 # OIT pipeline reuse
 
-Base: published `bevy_core_pipeline 0.19.1`, upstream Bevy commit
-`b56fc29d3016e641754765244b5ba3f9cc504671`. Original license files are retained.
+Base: published `bevy_core_pipeline 0.20.1`, upstream Bevy commit
+`a0577b5c6a7b208719dd761c5c6a7a539e472a97`. Original license files are retained.
 Only `src/oit/resolve/mod.rs` changes executable code.
 
 The upstream system remembered only the last key/ID per camera entity. Returning

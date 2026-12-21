@@ -80,6 +80,7 @@ pub(super) fn build(
                 let yy = ((*y - bounds.1) / (bounds.3 - bounds.1).max(1.) * 90. + 2.) as f32;
                 p.spawn((
                     Button,
+                    Hovered::default(),
                     Node {
                         position_type: PositionType::Absolute,
                         left: percent(xx),

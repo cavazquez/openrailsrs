@@ -10,6 +10,7 @@ use std::{
 #[derive(Resource, Default)]
 pub struct SceneCleanup {
     initialized: bool,
+    renderer_mesh: Option<AssetId<Mesh>>,
     scene_started: Option<Instant>,
     global_entities: HashSet<Entity>,
     global_assets: HashMap<TypeId, HashSet<UntypedAssetId>>,
@@ -28,6 +29,20 @@ pub fn install(app: &mut App) {
         OnEnter(crate::ViewerAppState::Loading),
         begin_loading.before(crate::route_bootstrap::setup_viewer_loading_ui),
     );
+}
+// Bevy creates this indexed mesh in MeshRenderAssetPlugin::finish and holds
+// its only handle in the render world. Capture the ID before pipelined rendering
+// moves that world to its thread. Menu preview meshes still belong to the scene.
+pub fn remember_renderer_mesh(app: &mut App) {
+    let id = app
+        .get_sub_app(bevy::render::RenderApp)
+        .and_then(|render| {
+            render
+                .world()
+                .get_resource::<bevy::render::mesh::MeshMetadataFallbackMesh>()
+        })
+        .map(|mesh| mesh.0.id());
+    app.world_mut().resource_mut::<SceneCleanup>().renderer_mesh = id;
 }
 fn remember<T: Asset>(world: &World, cleanup: &mut SceneCleanup) {
     if let Some(assets) = world.get_resource::<Assets<T>>() {
@@ -174,6 +189,9 @@ pub fn begin_loading(world: &mut World) {
                 .map(|texture| texture.handle.id().untyped()),
         );
     }
+    if let Some(id) = cleanup.renderer_mesh {
+        fonts.insert(id.untyped());
+    }
     if let Some(mesh) = world.get_resource::<bevy_hanabi::DefaultMesh>() {
         fonts.insert(mesh.0.id().untyped());
     }
@@ -245,6 +263,27 @@ mod tests {
         assert!(age.is_finite() && age >= 0.0);
         assert_eq!(report["cycles"], 1);
         assert!(world.resource::<SceneCleanup>().scene_started.is_some());
+    }
+
+    #[test]
+    fn renderer_mesh_survives_loading_but_preview_meshes_are_retired() {
+        let mut app = App::new();
+        app.init_resource::<Assets<Mesh>>()
+            .init_resource::<SceneCleanup>();
+        let mut meshes = app.world_mut().resource_mut::<Assets<Mesh>>();
+        let fallback = meshes.add(Cuboid::default());
+        let preview = meshes.add(Cuboid::default());
+        let id = fallback.id();
+        let mut render = bevy::app::SubApp::new();
+        render.insert_resource(bevy::render::mesh::MeshMetadataFallbackMesh(fallback));
+        app.insert_sub_app(bevy::render::RenderApp, render);
+        remember_renderer_mesh(&mut app);
+        for _ in 0..2 {
+            begin_loading(app.world_mut());
+            let meshes = app.world().resource::<Assets<Mesh>>();
+            assert!(meshes.contains(id));
+            assert!(!meshes.contains(preview.id()));
+        }
     }
 
     #[test]

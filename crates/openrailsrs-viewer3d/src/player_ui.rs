@@ -4,6 +4,7 @@ use bevy::input::ButtonState;
 use bevy::input::keyboard::{Key, KeyboardInput};
 use bevy::input::mouse::{MouseScrollUnit, MouseWheel};
 use bevy::prelude::*;
+use bevy::{picking::hover::Hovered, ui::Pressed, ui_widgets::Button};
 use openrailsrs_sim::{CarOperation, LiveDriveSession, ServicePhase};
 use openrailsrs_track::{NodeKind, SignalAspect};
 
@@ -682,6 +683,7 @@ fn button_node(
 ) -> Entity {
     p.spawn((
         Button,
+        Hovered::default(),
         Node {
             width: if wrapped {
                 Val::Percent(100.0)
@@ -1159,7 +1161,7 @@ struct MenuOptions<'w> {
 }
 fn handle_buttons(
     mut commands: Commands,
-    buttons: Query<(&Interaction, &UiCommand), Changed<Interaction>>,
+    buttons: Query<&UiCommand, Added<Pressed>>,
     mut ui: ResMut<PlayerUiState>,
     mut live: Option<ResMut<LiveDrive>>,
     mut menu: ResMut<PlayerLaunchMenu>,
@@ -1188,8 +1190,8 @@ fn handle_buttons(
         mut campaigns,
         mut recording,
     } = options;
-    for (interaction, command) in &buttons {
-        if *interaction != Interaction::Pressed || !mouse.just_pressed(MouseButton::Left) {
+    for command in &buttons {
+        if !mouse.just_pressed(MouseButton::Left) {
             continue;
         }
         if let Some(reason) = crate::multiplayer::deny_local_mutation(network.as_deref())
@@ -1699,20 +1701,27 @@ fn network_read_only_command(command: &UiCommand) -> bool {
     )
 }
 fn capture_ui_pointer(
-    buttons: Query<&Interaction, With<Button>>,
+    buttons: Query<(&Hovered, Has<Pressed>), With<Button>>,
     mut pointer: ResMut<UiPointerCapture>,
-    mut colors: Query<(&Interaction, &UiCommand, &mut BackgroundColor)>,
+    mut colors: Query<(&Hovered, Has<Pressed>, &UiCommand, &mut BackgroundColor)>,
 ) {
-    pointer.0 = buttons.iter().any(|i| *i != Interaction::None);
-    for (i, command, mut c) in &mut colors {
+    pointer.0 = buttons
+        .iter()
+        .any(|(hovered, pressed)| hovered.0 || pressed);
+    for (hovered, pressed, command, mut color) in &mut colors {
         if matches!(command, UiCommand::MapPick(_)) {
             continue;
         }
-        c.0 = match i {
-            Interaction::Pressed => ACCENT,
-            Interaction::Hovered => Color::srgb(0.18, 0.30, 0.40),
-            Interaction::None => FIELD,
+        let next = if pressed {
+            ACCENT
+        } else if hovered.0 {
+            Color::srgb(0.18, 0.30, 0.40)
+        } else {
+            FIELD
         };
+        if color.0 != next {
+            color.0 = next;
+        }
     }
 }
 
@@ -3581,7 +3590,7 @@ fn map_marker(
         ZIndex(2),
     ));
     if let Some(command) = command {
-        entity.insert((Button, command));
+        entity.insert((Button, Hovered::default(), command));
     }
     entity.with_children(|p| {
         label(p, value, 11.0, TEXT);
@@ -4907,10 +4916,11 @@ mod tests {
         app.world_mut()
             .resource_mut::<ButtonInput<MouseButton>>()
             .press(MouseButton::Left);
-        app.world_mut()
-            .entity_mut(entity)
-            .insert(Interaction::Pressed);
+        app.world_mut().entity_mut(entity).insert(Pressed);
         app.update();
+        if let Ok(mut button) = app.world_mut().get_entity_mut(entity) {
+            button.remove::<Pressed>();
+        }
         app.world_mut()
             .resource_mut::<ButtonInput<MouseButton>>()
             .reset_all();
@@ -5186,7 +5196,7 @@ mod tests {
         // A stale/externally queued Start must use the same restriction as the lists.
         let fake = app
             .world_mut()
-            .spawn((UiCommand::Start, Interaction::None))
+            .spawn((UiCommand::Start, Hovered::default()))
             .id();
         click(&mut app, |cmd| matches!(cmd, UiCommand::Start));
         assert!(app.world().resource::<PlayerLaunchQueue>().0.is_none());
@@ -5238,7 +5248,7 @@ mod tests {
         app.update();
         let stale = app
             .world_mut()
-            .spawn((UiCommand::TrainChoicePage(1, 1), Interaction::None))
+            .spawn((UiCommand::TrainChoicePage(1, 1), Hovered::default()))
             .id();
         click(&mut app, |cmd| {
             matches!(cmd, UiCommand::TrainChoicePage(1, 1))
@@ -5369,7 +5379,7 @@ mod tests {
             .world_mut()
             .spawn((
                 UiCommand::SelectCountry(menu_country::COUNTRIES.len()),
-                Interaction::None,
+                Hovered::default(),
             ))
             .id();
         click(
@@ -5917,8 +5927,7 @@ mod tests {
             app.world_mut()
                 .resource_mut::<ButtonInput<MouseButton>>()
                 .press(MouseButton::Left);
-            app.world_mut()
-                .spawn((Interaction::Pressed, UiCommand::DieselEngine(1)));
+            app.world_mut().spawn((Pressed, UiCommand::DieselEngine(1)));
             app.update();
             let l = app.world().resource::<LiveDrive>();
             assert!(!l.session.state.diesel.cars[1].command_running);
@@ -5932,8 +5941,7 @@ mod tests {
                 .profile
                 .sander
                 .capacity_m3;
-            app.world_mut()
-                .spawn((Interaction::Pressed, UiCommand::Sander));
+            app.world_mut().spawn((Pressed, UiCommand::Sander));
             app.update();
             let l = app.world().resource::<LiveDrive>();
             let rail = l.session.state.rail_adhesion.as_ref().unwrap();
@@ -6129,7 +6137,7 @@ mod tests {
                 .resource_mut::<ButtonInput<MouseButton>>()
                 .press(MouseButton::Left);
             app.world_mut().spawn((
-                Interaction::Pressed,
+                Pressed,
                 UiCommand::Setting(SettingField::ManualWeather, 0.0),
             ));
             app.update();
@@ -6372,9 +6380,7 @@ mod tests {
         app.world_mut()
             .resource_mut::<ButtonInput<MouseButton>>()
             .press(MouseButton::Left);
-        app.world_mut()
-            .entity_mut(button)
-            .insert(Interaction::Pressed);
+        app.world_mut().entity_mut(button).insert(Pressed);
         app.update();
         let settings = app.world().resource::<PlayerSettings>();
         assert!(!settings.mph);

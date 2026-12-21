@@ -43,8 +43,19 @@ class CouplingReferenceTests(unittest.TestCase):
         self.assertEqual(hashlib.sha256(historical).hexdigest(), manifest["rust_capture"]["rust_output_sha256"])
         self.assertEqual(replay["rust_output_byte_identical_to_historical32"],
                          self.rust_path.read_bytes() == historical)
-        for path, expected in replay["runtime_source_files"].items():
-            self.assertEqual(hashlib.sha256((ROOT / path).read_bytes()).hexdigest(), expected, path)
+        # The replay describes the build that produced these outputs. Verify
+        # its complete recorded input set against that immutable snapshot.
+        snapshot_path = (ROOT / replay["raw_receipt_file"]).with_name("source-inputs.json")
+        snapshot = snapshot_path.read_bytes()
+        self.assertEqual(hashlib.sha256(snapshot).hexdigest(), replay["source_snapshot_sha256"])
+        recorded = dict(replay["runtime_source_files"])
+        recorded["tools/openrails-reference/CouplingCompare.rs"] = replay["coupling_helper_sha256"]
+        recorded["tools/openrails-reference/DepotStateCompare.rs"] = replay["depot_helper_sha256"]
+        self.assertEqual(recorded, json.loads(snapshot))
+        # Keep watching the live coupling and brake code identified by the
+        # original capture. A change here requires new simulation evidence.
+        for path in manifest["runtime_source_files"]:
+            self.assertEqual(hashlib.sha256((ROOT / path).read_bytes()).hexdigest(), recorded[path], path)
         for key, path in (("capture_script_sha256", "scripts/capture_coupling_comparison.py"),
                           ("coupling_helper_sha256", "tools/openrails-reference/CouplingCompare.rs"),
                           ("depot_helper_sha256", "tools/openrails-reference/DepotStateCompare.rs")):

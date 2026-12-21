@@ -6,7 +6,7 @@
 //! intentionally diverges (notably VSM / night / overlay blend path).
 //!
 //! # Shader status
-//! Shared half-Lambert lives in `assets/shaders/terrain_common.wgsl`. Full
+//! Shared half-Lambert lives in `assets/shaders/terrain_common.wesl`. Full
 //! fragment unification is deferred: viewer uses alpha-weighted microtex mix +
 //! fog (#39); render3d uses OR `overlay*2` multiply + `lit`/`night` uniforms +
 //! VSM-compatible lighting. See TODOs in those WGSL files.
