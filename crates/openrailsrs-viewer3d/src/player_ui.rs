@@ -3920,7 +3920,7 @@ fn update_panel_text(
                 text
             }
             DynamicText::Status => ui.notice.clone(),
-            DynamicText::Help => help_text(&settings),
+            DynamicText::Help => help_text(&settings, live.as_deref()),
             _ => {
                 let Some(l) = live.as_ref() else { continue };
                 let s = &l.session;
@@ -4628,12 +4628,38 @@ fn advanced_text(
     }
     out
 }
-fn help_text(s: &PlayerSettings) -> String {
-    let mut out = "CONTROLES ACTUALES\n\n".to_string();
+fn help_text(s: &PlayerSettings, live: Option<&LiveDrive>) -> String {
+    use PlayerAction::*;
+    let key = |action| s.key_label(action);
+    let mut out = String::new();
+    if let Some(live) = live {
+        let hint = crate::driving_hud::cab_hint(&live.session, s);
+        out += &format!("EN TU CABINA\n{hint}\n\n");
+    }
+    out += &format!(
+        "PRIMER VIAJE\n{} abre el servicio. Revisá la parada, la señal y la hora de salida.\n\
+        {} abre o cierra las puertas. Esperá la autorización de salida.\n\
+        {} y {} mueven el inversor. {} libera el freno del tren.\n\
+        {} aumenta el regulador y {} lo reduce. Para frenar, bajalo y usá {}.\n\
+        {} cambia a cabina y {} muestra el tren desde afuera.\n\
+        {} muestra FPS y memoria. {} abre los ajustes. Esc cierra la ayuda.\n\nCONTROLES ACTUALES\n\n",
+        key(Notebook),
+        key(Doors),
+        key(Forward),
+        key(Reverse),
+        key(BrakeDown),
+        key(ThrottleUp),
+        key(ThrottleDown),
+        key(BrakeUp),
+        key(DriverCamera),
+        key(ExteriorCamera),
+        key(DebugHud),
+        key(Settings)
+    );
     for action in PlayerAction::ALL {
         out += &format!("{:9} {}\n", s.key_label(action), action.label());
     }
-    out + "\nEsc: pausa / cerrar ventana · flechas: mover cámara · RePág / AvPág: altura\nRueda: acercar / alejar · arrastrar en el fondo: mirar\nEn cabina 3D: arrastrar una palanca hacia arriba aumenta su valor;\nel clic en un interruptor lo conmuta. El control bajo el cursor aparece abajo.\nSonidos originales SMS/WAV: motor, rodadura, frenos y bocina. F10 permite ajustar volumen o silenciar."
+    out + "\nEsc pausa o cierra la ventana. Usá las flechas para mover la cámara.\nRePág y AvPág cambian la altura. La rueda acerca o aleja la vista.\nEn la cabina 3D, arrastrá las palancas y hacé clic en los interruptores.\nEl nombre del control bajo el cursor aparece abajo."
 }
 fn scroll_panel(
     mut wheel: MessageReader<MouseWheel>,
@@ -6520,6 +6546,17 @@ mod tests {
             app.world().resource::<PlayerUiState>().panel,
             PlayerPanel::None
         );
+    }
+
+    #[test]
+    fn first_trip_help_follows_custom_keys_and_includes_the_current_cab() {
+        let mut settings = PlayerSettings::default();
+        settings.rebind(PlayerAction::Doors, KeyCode::KeyY).unwrap();
+        let help = help_text(&settings, Some(&live()));
+        assert!(help.starts_with("EN TU CABINA"));
+        assert!(help.contains("Y abre o cierra las puertas"));
+        assert!(!help.contains("Q abre o cierra las puertas"));
+        assert!(help_text(&settings, None).starts_with("PRIMER VIAJE"));
     }
 
     #[test]

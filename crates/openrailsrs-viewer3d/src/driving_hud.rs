@@ -5,6 +5,7 @@ use openrailsrs_sim::ServicePhase;
 use openrailsrs_track::SignalAspect;
 
 use crate::live::LiveDrive;
+use crate::player_settings::{PlayerAction, PlayerSettings};
 
 const TEXT: Color = Color::srgb(0.94, 0.96, 0.98);
 const MUTED: Color = Color::srgb(0.68, 0.73, 0.78);
@@ -38,7 +39,6 @@ pub(crate) struct DrivingHudVisibility {
     driving: bool,
     monitor: bool,
     pub(crate) debug: bool,
-    help: bool,
 }
 
 impl Default for DrivingHudVisibility {
@@ -47,7 +47,6 @@ impl Default for DrivingHudVisibility {
             driving: true,
             monitor: true,
             debug: false,
-            help: false,
         }
     }
 }
@@ -56,7 +55,6 @@ impl Default for DrivingHudVisibility {
 enum HudPanel {
     Driving,
     Monitor,
-    Help,
 }
 
 #[derive(Component, Clone, Copy)]
@@ -78,6 +76,8 @@ enum HudField {
     Progress,
     Schedule,
     Instruction,
+    DrivingKeys,
+    MonitorKeys,
 }
 
 fn spawn_driving_hud(mut commands: Commands) {
@@ -100,6 +100,7 @@ fn spawn_driving_hud(mut commands: Commands) {
                 (HudField::TractionStatus, 12.0),
                 (HudField::Adhesion, 12.0),
                 (HudField::Lights, 12.0),
+                (HudField::DrivingKeys, 11.),
             ],
         ),
         (
@@ -114,6 +115,7 @@ fn spawn_driving_hud(mut commands: Commands) {
                 (HudField::Schedule, 12.0),
                 (HudField::Progress, 12.0),
                 (HudField::Instruction, 13.0),
+                (HudField::MonitorKeys, 11.),
             ],
         ),
     ] {
@@ -150,31 +152,92 @@ fn spawn_driving_hud(mut commands: Commands) {
                         field,
                     ));
                 }
-                panel.spawn((
-                    Text::new(if right {
-                        "F4 vía · F7 servicio · M mapa"
-                    } else {
-                        "F5 conducción · F6 ayuda"
-                    }),
-                    TextFont {
-                        font: bevy::text::FontSource::Handle(font.clone()),
-                        font_size: FontSize::Px(11.0),
-                        ..default()
-                    },
-                    TextColor(MUTED),
-                ));
             });
     }
-    commands.spawn((
-        Node { position_type: PositionType::Absolute, left: Val::Px(12.0), bottom: Val::Px(12.0),
-            max_width: Val::Percent(90.0), padding: UiRect::all(Val::Px(12.0)), ..default() },
-        BackgroundColor(Color::srgba(0.02, 0.03, 0.04, 0.90)),
-        Visibility::Hidden, ZIndex(120), HudPanel::Help, crate::player_ui::ScreenHud,
-    )).with_children(|panel| {
-        panel.spawn((Text::new(
-            "CONTROLES · F6 cierra esta ayuda\n\nD / A  subir / bajar regulador    ' / ;  aplicar / soltar freno\nW / S  adelante / atrás          \\  inversor neutro\nQ  puertas · Space  bocina · V  limpiaparabrisas\n[ / ]  freno independiente · N  rearmar emergencia\nBackspace  emergencia · Pause o P  pausa · R  reiniciar\n+ / -  acelerar / reducir el tiempo\n\n1  cabina · Alt+1  cambiar 2D/3D · 2  exterior · 3  órbita\nF1  cámara orbital · F2  cámara libre · flechas  mover cámara\nRePág / AvPág  subir / bajar cámara · rueda  acercar / alejar\nArrastrar con botón izquierdo  girar · botón central  desplazar\nF4  monitor · F5  conducción · F3  diagnóstico"
-        ), TextFont { font: bevy::text::FontSource::Handle(font), font_size: FontSize::Px(13.0), ..default() }, TextColor(TEXT)));
-    });
+}
+
+/// Derive hints from the current cab and actual key assignments. Never change
+/// control state, authorize departure or override the service instructions.
+pub(super) fn cab_hint(
+    session: &openrailsrs_sim::LiveDriveSession,
+    settings: &PlayerSettings,
+) -> String {
+    use PlayerAction::*;
+    use openrailsrs_sim::exterior::DoorState;
+    let cab = session.cab_telemetry();
+    let key = |action| settings.key_label(action);
+    if session.gameplay.is_finished() {
+        return format!("{} · reiniciar el recorrido", key(Reset));
+    }
+    if cab.emergency {
+        return format!(
+            "Emergencia activa · {} para rearmar al detenerte",
+            key(EmergencyReset)
+        );
+    }
+    if session.braking_intervention().is_some()
+        || session.shunting_instruction().is_some()
+        || session.operational_status().is_some()
+        || session.gameplay.phase == ServicePhase::Boarding
+        || session.exterior.door != DoorState::Closed
+    {
+        return service_instruction(session).replace("Q ·", &format!("{} ·", key(Doors)));
+    }
+    if session
+        .next_signal_ahead()
+        .is_some_and(|(_, aspect)| aspect == SignalAspect::Stop)
+    {
+        return "Próxima señal en alto · detenete antes de la señal".into();
+    }
+    if cab.speed_kmh.abs() > 0.5 {
+        return format!(
+            "{} · aplicar freno   {} · aflojar",
+            key(BrakeUp),
+            key(BrakeDown)
+        );
+    }
+    if (0.25..0.75).contains(&cab.direction) {
+        return format!(
+            "Inversor en neutro · {} adelante · {} atrás",
+            key(Forward),
+            key(Reverse)
+        );
+    }
+    if cab.brake_pct > 0.5 || cab.independent_brake_pct > 0.5 {
+        let release = if cab.brake_pct > 0.5 {
+            BrakeDown
+        } else {
+            IndependentDown
+        };
+        return format!(
+            "Freno aplicado · {} para soltarlo con salida autorizada",
+            key(release)
+        );
+    }
+    if cab.engine_failure
+        || session
+            .state
+            .electric
+            .cars
+            .iter()
+            .any(|car| !car.main_power)
+        || session
+            .state
+            .diesel
+            .cars
+            .iter()
+            .any(|car| car.phase != openrailsrs_sim::diesel_operation::EnginePhase::Running)
+    {
+        return format!(
+            "Sin tracción · {} para revisar el equipo",
+            key(TractionControls)
+        );
+    }
+    format!(
+        "Regulador · {} subir · {} bajar",
+        key(ThrottleUp),
+        key(ThrottleDown)
+    )
 }
 
 fn toggle_driving_hud(
@@ -330,7 +393,6 @@ fn update_driving_hud(
         let enabled = match kind {
             HudPanel::Driving => visibility.driving,
             HudPanel::Monitor => visibility.monitor,
-            HudPanel::Help => visibility.help,
         };
         shown.set_if_neq(if enabled {
             Visibility::Inherited
@@ -355,6 +417,32 @@ fn update_driving_hud(
     let display_speed = |kmh| settings.as_ref().map_or(kmh, |s| s.display_speed_kmh(kmh));
     for (field, mut text, mut color) in &mut fields {
         let (content, tint) = match field {
+            HudField::DrivingKeys | HudField::MonitorKeys => {
+                use PlayerAction::*;
+                if !settings.as_ref().is_some_and(|s| s.is_changed()) && !text.0.is_empty() {
+                    continue;
+                }
+                let Some(keys) = settings.as_ref() else {
+                    continue;
+                };
+                let key = |a| keys.key_label(a);
+                let hint = if matches!(field, HudField::DrivingKeys) {
+                    format!(
+                        "{} conducción · {} ayuda · {} diagnóstico",
+                        key(DrivingHud),
+                        key(Help),
+                        key(DebugHud)
+                    )
+                } else {
+                    format!(
+                        "{} vía · {} servicio · {} mapa",
+                        key(TrackMonitor),
+                        key(Notebook),
+                        key(Map)
+                    )
+                };
+                (hint, MUTED)
+            }
             HudField::Status => (
                 if live.paused {
                     "PAUSA".into()
@@ -524,7 +612,30 @@ fn update_driving_hud(
                 MUTED,
             ),
             HudField::Instruction => (
-                service_instruction(session).replace("Q ·", &format!("{door_key} ·")),
+                {
+                    let mut instruction =
+                        service_instruction(session).replace("Q ·", &format!("{door_key} ·"));
+                    if let Some(settings) = &settings {
+                        instruction = instruction
+                            .replace(
+                                "F10 práctica",
+                                &format!("{} práctica", settings.key_label(PlayerAction::Settings)),
+                            )
+                            .replace(
+                                "R reinicia",
+                                &format!("{} reinicia", settings.key_label(PlayerAction::Reset)),
+                            );
+                        if session.state.odometer_m < 1.0
+                            && !live.paused
+                            && !crate::live::autodrive_enabled()
+                            && (instruction == "Salida autorizada"
+                                || instruction == "Conducir hasta el destino")
+                        {
+                            instruction += &format!("\n{}", cab_hint(session, settings));
+                        }
+                    }
+                    instruction
+                },
                 match session.gameplay.phase {
                     ServicePhase::Completed | ServicePhase::ReadyToDepart => GOOD,
                     ServicePhase::Failed => ALERT,
@@ -622,6 +733,22 @@ mod tests {
         session.gameplay.phase = ServicePhase::Completed;
         assert_eq!(monitor_distance_label(session), "Destino alcanzado");
         assert_eq!(monitor_schedule_label(session, 0.0), "Fin del recorrido");
+    }
+
+    #[test]
+    fn cab_guide_uses_rebound_keys_and_preserves_service_state() {
+        let mut live =
+            LiveDrive::from_scenario_path(&crate::test_harness::smoke_scenario_path()).unwrap();
+        let mut settings = PlayerSettings::default();
+        settings.rebind(PlayerAction::Reset, KeyCode::KeyY).unwrap();
+        let session = &mut live.session;
+        session.gameplay.phase = ServicePhase::Completed;
+        let before = session.cab_telemetry();
+        assert_eq!(cab_hint(session, &settings), "Y · reiniciar el recorrido");
+        assert_eq!(before, session.cab_telemetry());
+        session.gameplay.phase = ServicePhase::Approaching;
+        session.state.brake_system.emergency = true;
+        assert!(cab_hint(session, &settings).contains("Emergencia activa"));
     }
 
     #[test]
