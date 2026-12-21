@@ -1,6 +1,29 @@
 //! Author-provided activity conditions. Physical actors are identified by ACT/CON UID.
 use serde::{Deserialize, Serialize};
 
+/// Keep the legacy unsigned ACT event encoding for ordinary vehicle IDs.
+/// A disjoint extension stores an OR signed UiD together with its service,
+/// preserving negative IDs without aliasing 65528 to -8 or renumbering cars.
+/// All keys fit exactly in JSON numbers and signed TOML integers.
+pub fn native_vehicle_uid(service: u32, vehicle: i32) -> Option<u64> {
+    if service > u32::from(u16::MAX) || vehicle > i32::from(u16::MAX) {
+        return None;
+    }
+    Some(if vehicle < 0 {
+        (1_u64 << 48) | (u64::from(service) << 32) | u64::from(vehicle as u32)
+    } else {
+        u64::from((service << 16) | vehicle as u32)
+    })
+}
+
+pub fn native_vehicle_identity(key: u64) -> Option<(u32, i32)> {
+    if key <= u64::from(u32::MAX) {
+        return Some(((key >> 16) as u32, (key & 0xffff) as i32));
+    }
+    let vehicle = key as u32 as i32;
+    (key >> 48 == 1 && vehicle < 0).then_some((((key >> 32) & 0xffff) as u32, vehicle))
+}
+
 /// Alternative continuous freight animations of one wagon share this load.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -32,7 +55,7 @@ impl FreightProfile {
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct ActivityDefinition {
-    pub vehicle_uids: Vec<u32>,
+    pub vehicle_uids: Vec<u64>,
     pub events: Vec<ActivityEvent>,
     pub sidings: Vec<ActivitySiding>,
     pub diagnostics: Vec<String>,

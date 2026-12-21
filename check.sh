@@ -110,8 +110,10 @@ python3 -m unittest discover -s scripts -p test_weather_journey.py
 python3 -m unittest discover -s scripts -p test_train_effects.py
 python3 -m unittest discover -s scripts -p test_train_atmosphere.py
 python3 -m unittest discover -s scripts -p test_native_pilot.py
+python3 -m unittest discover -s scripts -p test_mitre_service.py
 python3 -m unittest discover -s scripts -p test_official_content.py
 python3 -m unittest discover -s scripts -p test_content_url.py
+python3 -m unittest discover -s scripts -p test_content_package.py
 python3 -m unittest discover -s scripts -p test_fuzz_content.py
 python3 -m unittest discover -s scripts -p test_website.py
 python3 -m unittest discover -s scripts -p test_packaging.py

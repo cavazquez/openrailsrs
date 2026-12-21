@@ -89,7 +89,18 @@ pub fn run_cab(scenario_path: &Path, speed_mul: f64) -> anyhow::Result<()> {
             &consist,
         )?,
         power_supply: openrailsrs_sim::power_supply::PowerTrainConfig::from_consist(&consist),
-        rail_adhesion: None,
+        rail_adhesion: if consist
+            .aggregate_steam_params()
+            .is_some_and(|p| p.operation.native_or161.is_some())
+        {
+            Some(openrailsrs_sim::adhesion::RailAdhesionConfig::load(
+                &consist_path,
+                asset_root,
+                &consist,
+            )?)
+        } else {
+            None
+        },
         diesel: openrailsrs_sim::diesel_operation::DieselTrainConfig::from_consist(&consist),
         electric: openrailsrs_sim::electric::ElectricTrainConfig::load(
             &route_dir,
@@ -208,7 +219,7 @@ pub fn run_cab(scenario_path: &Path, speed_mul: f64) -> anyhow::Result<()> {
         scenario.simulation.train_air_lap_hold,
         scenario.simulation.train_air_full_release_s,
     );
-    openrailsrs_sim::steam_equipment::configure(&mut state, &consist)
+    openrailsrs_sim::steam_equipment::configure(&mut state, &consist, &train_physics)
         .map_err(anyhow::Error::msg)?;
     let mut throttle: f64 = 0.0;
     let mut brake: f64 = 0.0;

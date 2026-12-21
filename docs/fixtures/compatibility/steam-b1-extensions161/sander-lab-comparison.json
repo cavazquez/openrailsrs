@@ -1,0 +1,183 @@
+{
+  "scope": "Own Steam-sander fixture through original OR1.6.1 DLL. Prescribed speed/pipe subsystem, not an original locomotive drive.",
+  "result": "pass",
+  "capture_manifest_sha256": "4f3a37ebb35fcf152c7c9c86f3ec7de481e821fbca7d2cacc26afbc84cf4d835",
+  "comparison_receipt_sha256": "cc4ff657a999678ca676d19f986e6e5e5f5ffb15c3825cb29de7b5ce8fef54c2",
+  "original_files_sha256": {
+    "native_tender.eng": "4ba15e40b1b2bfaa7179ea6eecf896c8d2f7842d02aab3c9059cf7e480030b2a",
+    "RS_HiWyc-Marylebone1710atDenham.pat": "bcbdf82db3bcff06175c4921adbc966b98417a01968675c0aac09def7e0f71df",
+    "native_tender_car.wag": "a692955e05c3c9309cddaad7efc1282ab1e2b5b435bfb7fc79307d00637b6535"
+  },
+  "source_sha256": {
+    "Cargo.lock": "bf4dafb5838fd9a9f4053539a595a5da3683e61da45c65d6e179f1d49b0f4b57",
+    "crates/openrailsrs-formats/src/geography.rs": "7802781313b5815550d5cb8f7858df4259533b406106d23a3c03ebac1bce14e2",
+    "crates/openrailsrs-formats/src/typed/native_steam.rs": "d5029e048f1cd4371e1934eae6e3343e9383dc818e7fee24ed65b1f9c364d1e7",
+    "crates/openrailsrs-sim/examples/steam_cycle_compare.rs": "dd95b17d01db38d4ce9463abbff8f957c2a0143b74d442eef16ba48478bd7126",
+    "crates/openrailsrs-sim/src/native_steam/boiler.rs": "2a503a5fd0fd93b8be7f59f4df63d59d1aa67489aabd279aed755575ce5bdb50",
+    "crates/openrailsrs-sim/src/native_steam/bridge.rs": "6bc5eafbe64866f7ca3ec8e40c2b8742c0e210d2d5d05aa5e91e5bc80faab898",
+    "crates/openrailsrs-sim/src/native_steam/cylinders.rs": "21b6b64b29883a67ff1228fde8b4729afbf6c5aefb359a95ebb016c7af23c63b",
+    "crates/openrailsrs-sim/src/native_steam/firebox.rs": "371def24158ff9258d43b5c4a752bf0678a14452f56b9f56afa86bc2ecc03f51",
+    "crates/openrailsrs-sim/src/native_steam/injectors.rs": "1ee3a87e61c052858cc13c91599a25a72d4e1f7bfd5808a551f3dc4b942fd3b2",
+    "crates/openrailsrs-sim/src/native_steam/mod.rs": "a1b6e57bb02a53faaaa951ff33f7a916af5fb01f99c2b6737ca5ec02f8896e8e",
+    "crates/openrailsrs-sim/src/native_steam/tables.rs": "369eb415450d398d2fa7119e992fe15563b4fca57726e6e267e2e8f136914645",
+    "crates/openrailsrs-sim/src/native_steam/vacuum.rs": "362e007bd854e1ad7996275cae8f57d8d11809678d75a1ba9f82c970733a2e01"
+  },
+  "acceptance": {
+    "blowdown_kg_s": {
+      "limit": 5e-05,
+      "metric": {
+        "count": 1601,
+        "maximum_absolute_error": 4.7825977400606234e-08,
+        "native_at_worst": 2.0004285342503003,
+        "rust_at_worst": 2.0004285820762777,
+        "worst_tick": 801
+      },
+      "pass": true
+    },
+    "boiler_enthalpy_j": {
+      "limit": 100000.0,
+      "metric": {
+        "count": 1601,
+        "maximum_absolute_error": 0.0,
+        "native_at_worst": 0.0,
+        "rust_at_worst": 0.0,
+        "worst_tick": 0
+      },
+      "pass": true
+    },
+    "boiler_mass_kg": {
+      "limit": 1.0,
+      "metric": {
+        "count": 1601,
+        "maximum_absolute_error": 0.00021262142399791628,
+        "native_at_worst": 4613.5923215151,
+        "rust_at_worst": 4613.592534136524,
+        "worst_tick": 472
+      },
+      "pass": true
+    },
+    "coal_burn_kg_s": {
+      "limit": 0.05,
+      "metric": {
+        "count": 1601,
+        "maximum_absolute_error": 1.4855957020110111e-08,
+        "native_at_worst": 0.2789049,
+        "rust_at_worst": 0.27890491485595703,
+        "worst_tick": 1194
+      },
+      "pass": true
+    },
+    "injection_kg_s": {
+      "limit": 0.05,
+      "metric": {
+        "count": 1601,
+        "maximum_absolute_error": 1.0741811484749064e-07,
+        "native_at_worst": 3.1813585375071503,
+        "rust_at_worst": 3.1813584300890354,
+        "worst_tick": 967
+      },
+      "pass": true
+    },
+    "motive_force_n": {
+      "limit": 100.0,
+      "metric": {
+        "count": 1601,
+        "maximum_absolute_error": 0.0018750000017462298,
+        "native_at_worst": 45426.42,
+        "rust_at_worst": 45426.421875,
+        "worst_tick": 252
+      },
+      "pass": true
+    },
+    "pressure_bar": {
+      "limit": 0.1,
+      "metric": {
+        "count": 1601,
+        "maximum_absolute_error": 5.251865893285412e-07,
+        "native_at_worst": 10.88490502338477,
+        "rust_at_worst": 10.88490449819818,
+        "worst_tick": 1195
+      },
+      "pass": true
+    },
+    "production_kg_s": {
+      "limit": 0.1,
+      "metric": {
+        "count": 1601,
+        "maximum_absolute_error": 1.079026041850284e-07,
+        "native_at_worst": 3.1559550968253003,
+        "rust_at_worst": 3.155954988922696,
+        "worst_tick": 527
+      },
+      "pass": true
+    },
+    "sanding_kg_s": {
+      "limit": 5e-05,
+      "metric": {
+        "count": 1601,
+        "maximum_absolute_error": 1.054471752970354e-10,
+        "native_at_worst": 0.0018529611188395998,
+        "rust_at_worst": 0.001852961224286775,
+        "worst_tick": 788
+      },
+      "pass": true
+    },
+    "steam_consumption_kg_s": {
+      "limit": 0.1,
+      "metric": {
+        "count": 1601,
+        "maximum_absolute_error": 2.1480854472955002e-07,
+        "native_at_worst": 3.6622476427413804,
+        "rust_at_worst": 3.662247857549925,
+        "worst_tick": 833
+      },
+      "pass": true
+    },
+    "tender_coal_kg": {
+      "limit": 1.0,
+      "metric": {
+        "count": 1601,
+        "maximum_absolute_error": 0.00012109374983992893,
+        "native_at_worst": 3301.849,
+        "rust_at_worst": 3301.84912109375,
+        "worst_tick": 216
+      },
+      "pass": true
+    },
+    "tender_water_kg": {
+      "limit": 1.0,
+      "metric": {
+        "count": 1601,
+        "maximum_absolute_error": 0.0002752127411440597,
+        "native_at_worst": 6965.273534716238,
+        "rust_at_worst": 6965.273809928979,
+        "worst_tick": 928
+      },
+      "pass": true
+    },
+    "water_fraction": {
+      "limit": 0.002,
+      "metric": {
+        "count": 1601,
+        "maximum_absolute_error": 2.9759216313429704e-08,
+        "native_at_worst": 0.8909823,
+        "rust_at_worst": 0.8909822702407837,
+        "worst_tick": 1297
+      },
+      "pass": true
+    }
+  },
+  "original_assemblies_sha256": {
+    "RunActivity.exe": "514d7674fe660f24e32565580fbce48265c0b0ad4ed279b8d2eacfb4a3279ba2",
+    "Orts.Simulation.dll": "dac17afff95141664ee87f734b64e89649699dc2c634196f38b0125d5df09679",
+    "Orts.Settings.dll": "fe0d8d81149f480f3972c80e64ffaf6012c7599e32c26c8e4d46510e3edbb2e7",
+    "Orts.Common.dll": "3517b42bfd534c096acfaf7b0433ae562e41e8ffc43eb42cd50a8c193b9b1212",
+    "Orts.Formats.Msts.dll": "052aa89efaaabdd203a5a7f1f33aedb14a79132ffa368b458d4ed8a9911b8465",
+    "Orts.Parsers.Msts.dll": "8e0781c9f861ed95b4467d1bf948ea7aca896d634f21ac5952f97a9f630d0b36",
+    "MonoGame.Framework.dll": "c6a16c29705a4c847e0e4a2647bf432604cd9320cbc5d4125ab01ae7bb7e6542",
+    "Newtonsoft.Json.dll": "9af2e1c672afd67a291b8f2031a341a3788d4d9f683eaddc6ceab3a3a74c546e",
+    "GNU.Gettext.dll": "f1421ebbc4d70214324414c7c33abf7e536e225f833080ab9d79a572452e024b"
+  },
+  "prior_limits_changed": false,
+  "original_resources_bundled": false
+}

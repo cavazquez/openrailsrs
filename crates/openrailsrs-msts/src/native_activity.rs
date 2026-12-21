@@ -15,6 +15,11 @@ use std::{
     path::{Path, PathBuf},
 };
 
+fn vehicle_uid(service: u32, vehicle: i32) -> Result<u64, MstsError> {
+    openrailsrs_core::activity::native_vehicle_uid(service, vehicle)
+        .ok_or_else(|| MstsError::msg("ACT service or nonnegative vehicle UiD exceeds 16 bits"))
+}
+
 fn content_root(route: &Path) -> Result<PathBuf, MstsError> {
     route
         .ancestors()
@@ -23,6 +28,17 @@ fn content_root(route: &Path) -> Result<PathBuf, MstsError> {
             openrailsrs_formats::resolve_path_case_insensitive(&p.join("TRAINS/TRAINSET"))
         })
         .ok_or_else(|| MstsError::msg("ACT requires its original TRAINS/TRAINSET"))
+}
+
+fn store_static_consist(path: &Path, text: &str) -> Result<(), MstsError> {
+    // Derived CON files contain UTF-8 paths. Mark their encoding explicitly:
+    // an unmarked £ in a native filename would otherwise be read as Â£ by
+    // the legacy Windows-1252 STF loader.
+    let encoded = format!("\u{feff}{text}");
+    if std::fs::read(path).ok().as_deref() != Some(encoded.as_bytes()) {
+        std::fs::write(path, encoded)?;
+    }
+    Ok(())
 }
 fn original_consist(route: &Path, name: &str) -> Result<PathBuf, MstsError> {
     let name = Path::new(name)
@@ -38,7 +54,7 @@ fn original_consist(route: &Path, name: &str) -> Result<PathBuf, MstsError> {
         })
         .ok_or_else(|| MstsError::msg(format!("Missing ACT consist {}", name.to_string_lossy())))
 }
-pub(crate) fn service_uids(route: &Path, name: &str, service: u32) -> Result<Vec<u32>, MstsError> {
+pub(crate) fn service_uids(route: &Path, name: &str, service: u32) -> Result<Vec<u64>, MstsError> {
     let con = original_consist(route, name)?;
     let ast = openrailsrs_formats::parse_vehicle_text(
         &openrailsrs_formats::read_msts_file_to_string(&con)?,
@@ -47,13 +63,7 @@ pub(crate) fn service_uids(route: &Path, name: &str, service: u32) -> Result<Vec
         .entries
         .iter()
         .enumerate()
-        .map(|(i, e)| {
-            let uid = e.uid().unwrap_or(i as u32);
-            if uid > 65535 {
-                return Err(MstsError::msg("ACT vehicle UiD exceeds16bits"));
-            }
-            Ok(service << 16 | uid)
-        })
+        .map(|(i, e)| vehicle_uid(service, e.uid().unwrap_or(i as i32)))
         .collect()
 }
 
@@ -239,13 +249,10 @@ pub(crate) fn apply(
     )?;
     let entries = ConsistFile::from_ast(&ast)?.entries;
     for (i, entry) in entries.iter().enumerate() {
-        let uid = entry.uid().unwrap_or(i as u32);
-        if uid > 65535 {
-            return Err(MstsError::msg("ACT consist vehicle UiD exceeds 16 bits"));
-        }
-        definition
-            .vehicle_uids
-            .push((activity.player_uid << 16) | uid);
+        definition.vehicle_uids.push(vehicle_uid(
+            activity.player_uid,
+            entry.uid().unwrap_or(i as i32),
+        )?);
     }
     if activity
         .events
@@ -273,7 +280,7 @@ pub(crate) fn apply(
     let cache =
         cache.ok_or_else(|| MstsError::msg("Import track.toml before native ACT actors/events"))?;
     let cache = cache.canonicalize()?;
-    let loaded = openrailsrs_route::load_route_from_dir(&cache)
+    let loaded = crate::native_route_cache::load_route_from_dir(&cache)
         .map_err(|e| MstsError::msg(e.to_string()))?;
     let polylines = native_path_polylines(&loaded.graph, &loaded.msts_aliases, pat)?;
     for event in &mut definition.events {
@@ -287,13 +294,26 @@ pub(crate) fn apply(
             ..
         } = &mut event.condition
         {
-            let (start, position, dest) = snap_world_to_edge(
+            let snap = snap_world_to_edge(
                 &loaded.graph,
                 f64::from(*tile_x) * 2048. + *x,
                 -(f64::from(*tile_z) * 2048. + *z),
                 None,
                 polylines.as_ref(),
-            )?;
+            );
+            let (start, position, dest) = match snap {
+                Ok(point) => point,
+                Err(error) => {
+                    // OR EventCategoryLocationWrapper returns false when
+                    // Traveller.DistanceTo cannot find the original location.
+                    // Keep this event and its outcomes; never move it to an
+                    // unrelated track, nor reject all other activity tasks.
+                    *edge = None;
+                    *position_m = None;
+                    definition.diagnostics.push(format!("Evento ACT {}: ubicación original fuera de la red; permanece sin activar ({error})", event.id));
+                    continue;
+                }
+            };
             let id = loaded
                 .graph
                 .outgoing_edges(&start)
@@ -342,7 +362,7 @@ pub(crate) fn apply(
             let uid = entry
                 .uid()
                 .ok_or_else(|| MstsError::msg("Missing static vehicle UiD"))?;
-            uids.push((object.id << 16) | uid);
+            uids.push(vehicle_uid(object.id, uid)?);
             text.push_str(&format!(
                 " ({kind} \"{}\" (UiD {uid}) (Flip {}))\n",
                 source.display(),
@@ -351,9 +371,7 @@ pub(crate) fn apply(
         }
         text.push_str(")\n");
         let file = generated.join(format!("static-{}.con", object.id));
-        if std::fs::read_to_string(&file).ok().as_deref() != Some(&text) {
-            std::fs::write(&file, text)?;
-        }
+        store_static_consist(&file, &text)?;
         let consist = openrailsrs_train::load_consist_with_asset_root(&file, &trainset)
             .map_err(|e| MstsError::msg(e.to_string()))?;
         let lengths = consist.vehicle_lengths_m();
@@ -526,6 +544,110 @@ pub(crate) fn apply(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn service_identity_retains_signed_uids_and_cannot_alias_unsigned_events() {
+        let temp = tempfile::tempdir().unwrap();
+        let route = temp.path().join("ROUTES/Own");
+        let consists = temp.path().join("TRAINS/CONSISTS");
+        std::fs::create_dir_all(&route).unwrap();
+        std::fs::create_dir_all(&consists).unwrap();
+        std::fs::write(consists.join("own.con"), "(Train (Engine power.eng (UiD -8)) (Wagon tender.wag (UiD -7)) (Wagon coach.wag (UiD 4)))").unwrap();
+        let ids = service_uids(&route, "own.con", 17).unwrap();
+        assert_eq!(
+            ids.iter()
+                .copied()
+                .map(openrailsrs_core::activity::native_vehicle_identity)
+                .collect::<Vec<_>>(),
+            [Some((17, -8)), Some((17, -7)), Some((17, 4))]
+        );
+        assert_ne!(ids[0], vehicle_uid(17, 65528).unwrap());
+        assert_ne!(ids[0], vehicle_uid(18, -8).unwrap());
+        let definition = ActivityDefinition {
+            vehicle_uids: ids,
+            ..Default::default()
+        };
+        assert!(definition.valid());
+        let restored: ActivityDefinition =
+            toml::from_str(&toml::to_string(&definition).unwrap()).unwrap();
+        assert_eq!(restored, definition);
+    }
+    #[test]
+    fn derived_static_consist_preserves_non_ascii_resource_names() {
+        let temp = tempfile::tempdir().unwrap();
+        let con = temp.path().join("static.con");
+        let vehicle = temp.path().join("£_LMS_Brake_Van.wag");
+        let text = format!("(Train (Wagon \"{}\" (UiD 1) (Flip 0)))", vehicle.display());
+        store_static_consist(&con, &text).unwrap();
+        let ast = openrailsrs_formats::read_vehicle_ast(&con).unwrap();
+        let consist = ConsistFile::from_ast(&ast).unwrap();
+        assert_eq!(consist.entries[0].path(), vehicle.to_str().unwrap());
+        assert!(std::fs::read(&con).unwrap().starts_with(b"\xef\xbb\xbf"));
+    }
+    #[test]
+    fn unreachable_native_location_keeps_its_event_and_outcomes_unbound() {
+        use openrailsrs_core::activity::{ActivityEvent, ActivityOutcomes};
+        let temp = tempfile::tempdir().unwrap();
+        let native = temp.path().join("ROUTES/Own");
+        let cache = temp.path().join("cache");
+        std::fs::create_dir_all(&native).unwrap();
+        std::fs::create_dir_all(&cache).unwrap();
+        std::fs::create_dir_all(temp.path().join("TRAINS/TRAINSET")).unwrap();
+        std::fs::create_dir_all(temp.path().join("TRAINS/CONSISTS")).unwrap();
+        std::fs::write(
+            temp.path().join("TRAINS/CONSISTS/own.con"),
+            "Train ( TrainCfg ( Own Engine ( EngineData ( power Stock ) UiD ( 0 ) ) ) )",
+        )
+        .unwrap();
+        std::fs::write(cache.join("track.toml"), "[route]\nid='own'\n[[nodes]]\nid='a'\n[[nodes]]\nid='b'\nx_m=100.0\n[[edges]]\nid='ab'\nfrom='a'\nto='b'\nlength_m=100.0\n").unwrap();
+        let act = native.join("own.act");
+        std::fs::write(&act, "").unwrap();
+        let event = ActivityEvent {
+            id: 1,
+            name: "Original distant marker".into(),
+            activation: 1,
+            reversible: false,
+            condition: ActivityCondition::Location {
+                tile_x: 0,
+                tile_z: 0,
+                x: 10000.,
+                z: 10000.,
+                radius_m: 10.,
+                on_stop: false,
+                edge: None,
+                position_m: None,
+            },
+            outcomes: ActivityOutcomes {
+                success: true,
+                ..Default::default()
+            },
+        };
+        let activity = ActivityFile {
+            events: vec![event.clone()],
+            ..Default::default()
+        };
+        let project = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let mut scenario =
+            openrailsrs_scenarios::load_scenario(project.join("examples/smoke/scenario.toml"))
+                .unwrap();
+        scenario.train.consist = "own.con".into();
+        apply(
+            &native,
+            &act,
+            &native.join("own.pat"),
+            Some(&cache),
+            &activity,
+            &mut scenario,
+        )
+        .unwrap();
+        let definition = scenario.native_activity.unwrap();
+        assert_eq!(definition.events, vec![event]);
+        assert!(
+            definition
+                .diagnostics
+                .iter()
+                .any(|s| s.contains("ubicación original fuera de la red"))
+        );
+    }
 
     #[test]
     fn static_track_extension_uses_native_common_pin_and_main_route() {

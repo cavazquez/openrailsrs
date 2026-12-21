@@ -65,6 +65,10 @@ pub struct NativeSteamParams {
     pub initial_blower: f32,
     pub initial_damper: f32,
     pub initial_firing: f32,
+    #[serde(default)]
+    pub damper_notches: Vec<(f32, bool)>,
+    #[serde(default)]
+    pub firing_notches: Vec<(f32, bool)>,
     pub initial_train_brake: f32,
     pub maximum_vacuum_psi: f32,
     pub pipe_time_factor_s: f32,
@@ -128,6 +132,10 @@ impl NativeSteamParams {
             && self.initial_cutoff.is_finite() && self.initial_cutoff.abs()<=self.cutoff_maximum
             && [self.initial_blower,self.initial_damper,self.initial_firing,self.initial_train_brake]
                 .iter().all(|v|(0. ..=1.).contains(v))
+            && [&self.damper_notches, &self.firing_notches].iter().all(|n| n.len() <= 1024
+                && n.first().is_none_or(|(v,_)| *v <= 1.)
+                && n.iter().all(|(v,_)| v.is_finite() && (0. ..=4.).contains(v))
+                && n.windows(2).all(|w| w[0].0 < w[1].0))
             && self.maximum_vacuum_psi>=7. && self.maximum_vacuum_psi<=13.
             && self.pipe_time_factor_s>0. && self.service_time_factor_s>0. && self.emergency_time_factor_s>0.
             && self.train_brake_notches.len()>=2
@@ -353,6 +361,24 @@ pub fn parse_native_steam161(ast: &Ast) -> Result<NativeSteamParams, FormatError
         ));
     }
     let scalar = |key, default| q(a, key, Unit::Scalar, default);
+    let controller_notches = |key| -> Result<Vec<(f32, bool)>, FormatError> {
+        let Some(values) = super::field_values(a, key).into_iter().last() else {
+            return Ok(Vec::new());
+        };
+        let controller = Ast::List(values.to_vec());
+        super::field_values(&controller, "Notch")
+            .into_iter()
+            .map(|values| {
+                let values = scalar_strings(values);
+                if values.len() != 3 {
+                    return Err(invalid(key));
+                }
+                let value = values[0].parse().map_err(|_| invalid(key))?;
+                let smooth = values[1].parse::<u8>().map_err(|_| invalid(key))? != 0;
+                Ok((value, smooth))
+            })
+            .collect()
+    };
     let size = |key, default| q(a, key, Unit::Length, default);
     let mass = |key, default| q(a, key, Unit::Mass, default);
     let count = scalar("NumCylinders", scalar("NumberOfCylinders", 2.)?)?;
@@ -499,8 +525,23 @@ pub fn parse_native_steam161(ast: &Ast) -> Result<NativeSteamParams, FormatError
         // GeneratorSteamEffects stays false until that separate hook runs.
         generator_fitted: false,
         mechanical_stoker: scalar("SteamFiremanIsMechanicalStoker", 0.)? == 1.,
-        sand_forward_steam_lb_s: mass("ORTSMaxTrackSanderSteamConsumptionForward", 0.)?,
-        sand_reverse_steam_lb_s: mass("ORTSMaxTrackSanderSteamConsumptionReverse", 0.)?,
+        sand_forward_steam_lb_s: if values(a, "SandingSystemType")
+            .is_some_and(|v| v.join("").eq_ignore_ascii_case("Steam"))
+        {
+            default_if_zero(
+                mass("ORTSMaxTrackSanderSteamConsumptionForward", 0.)?,
+                300. / 3600.,
+            )
+        } else {
+            0.
+        },
+        sand_reverse_steam_lb_s: if values(a, "SandingSystemType")
+            .is_some_and(|v| v.join("").eq_ignore_ascii_case("Steam"))
+        {
+            mass("ORTSMaxTrackSanderSteamConsumptionReverse", 0.)?
+        } else {
+            0.
+        },
         cylinder_cock_diameter_in: 0.5,
         piston_shaft_diameter_in: 3.5,
         cutoff_maximum: control("Cutoff", 1, 0.9)?,
@@ -508,6 +549,8 @@ pub fn parse_native_steam161(ast: &Ast) -> Result<NativeSteamParams, FormatError
         initial_blower: control("Blower", 3, 0.)?,
         initial_damper: control("DampersFront", 3, 0.)?,
         initial_firing: control("Shovel", 3, 0.)?,
+        damper_notches: controller_notches("DampersFront")?,
+        firing_notches: controller_notches("Shovel")?,
         initial_train_brake: control("Brake_Train", 3, 0.)?,
         maximum_vacuum_psi: maximum_vacuum,
         pipe_time_factor_s: default_if_zero(

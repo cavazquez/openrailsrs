@@ -1,13 +1,15 @@
 name: openrailsrs
 base: core24
-version: '0.1.0-alpha.6'
+version: '0.1.0-alpha.11'
 title: openrailsrs
 summary: Simulador ferroviario libre en desarrollo
 description: |
   Versión alpha del simulador ferroviario en Rust y Bevy. Conducción desde
   cabina y exterior, estaciones, señales, pasajeros y clima. Puede tener
   errores y funciones incompletas. Las rutas y trenes originales se instalan
-  por separado desde los repositorios de sus autores.
+  por separado desde los repositorios de sus autores. Importá por URL paquetes
+  con rutas, trenes o ambos y vinculá las dependencias de tu instalación original.
+  Nueva partida muestra sólo escenarios con una formación validada para jugar.
 website: https://cavazquez.github.io/openrailsrs/
 source-code: https://github.com/cavazquez/openrailsrs
 issues: https://github.com/cavazquez/openrailsrs/issues

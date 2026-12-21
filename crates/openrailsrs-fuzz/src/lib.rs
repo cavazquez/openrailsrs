@@ -3,6 +3,9 @@
 use openrailsrs_formats as formats;
 use std::path::Path;
 
+mod structured;
+pub use structured::exercise_structured;
+
 pub const MAX_INPUT: usize = 65_536;
 pub const TARGETS: [&str; 7] = [
     "stf",
@@ -18,6 +21,9 @@ pub fn exercise(target: &str, bytes: &[u8]) {
     if bytes.len() > MAX_INPUT {
         return;
     }
+    // Keep malformed-byte testing, but also reach valid, deeper structures on
+    // every invocation. These checks have independent expected results.
+    exercise_structured(target, bytes);
     let text = String::from_utf8_lossy(bytes);
     match target {
         "stf" => {

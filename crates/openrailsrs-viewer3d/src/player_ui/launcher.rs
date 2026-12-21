@@ -138,9 +138,9 @@ pub(super) fn build_steps(p: &mut ChildSpawnerCommands<'_>, ui: &PlayerUiState) 
     row(p, |p| {
         for (step, name) in [
             (NewGameStep::Country, "1 · País"),
-            (NewGameStep::Route, "2 · Ruta y servicio"),
+            (NewGameStep::Route, "2 · Ruta"),
             (NewGameStep::Train, "3 · Tren"),
-            (NewGameStep::Environment, "4 · Hora y clima"),
+            (NewGameStep::Environment, "4 · Clima"),
         ] {
             if ui.country_chosen || step == NewGameStep::Country {
                 tab(
@@ -190,33 +190,39 @@ pub(super) fn build_new_game(
     settings: &PlayerSettings,
     previews: Option<&super::previews::Previews>,
 ) {
-    if ui.new_game_advanced
-        && ui.new_game_step == NewGameStep::Environment
+    if ui.new_game_step == NewGameStep::Environment
         && let Some(preview) = previews
     {
-        if let Some(inventory) = &preview.inventory {
+        if let Some(inventory) = &preview.inventory
+            && let Some(audit) = menu
+                .consists
+                .get(menu.consist)
+                .and_then(|path| menu.consist_audits.get(path))
+        {
             let estimate = crate::resource_estimate::Estimate::from_inventory(
                 inventory,
-                if menu.consists.get(menu.consist) == preview.train_estimate_path.as_ref() {
-                    preview.train_bytes
-                } else {
-                    default()
-                },
+                crate::resource_estimate::TrainBytes::from_audit(audit, inventory),
                 settings,
             );
             card(p, |p| {
-                if menu.consists.get(menu.consist) != preview.train_estimate_path.as_ref() {
-                    label(
-                        p,
-                        "Tren: aún sin estimación del modelo; abrí su preview en Tren para incluirlo.",
-                        12.,
-                        CAUTION,
-                    );
+                label(
+                    p,
+                    estimate.summary(),
+                    13.,
+                    if estimate.partial { CAUTION } else { MUTED },
+                );
+                label(
+                    p,
+                    "Rangos orientativos para la ruta y el tren elegidos; pueden variar durante el viaje.",
+                    12.,
+                    MUTED,
+                );
+                if ui.new_game_advanced {
+                    label(p, estimate.text(settings), 12., MUTED);
                 }
-                label(p, estimate.text(settings), 12., MUTED);
             });
         } else {
-            label(p, "Estimando recursos de la ruta…", 13., MUTED);
+            label(p, "Estimando recursos de la ruta y del tren…", 13., MUTED);
         }
     }
     match ui.new_game_step {
@@ -235,25 +241,33 @@ pub(super) fn build_new_game(
                 );
             }
             if !menu_country::route_available(ui, menu) {
-                label(p, "No hay rutas instaladas de este país.", 21.0, TEXT);
+                label(p, "No hay escenarios jugables de este país.", 21.0, TEXT);
                 label(
                     p,
-                    "Elegí otro país o abrí la biblioteca para instalar una ruta de su autor.",
+                    if menu.catalogue_pending() {
+                        menu.catalogue_status()
+                    } else {
+                        "Elegí otro país o completá una ruta y sus trenes desde Biblioteca.".into()
+                    },
                     14.0,
                     MUTED,
                 );
                 button(p, "Abrir biblioteca", UiCommand::Open(PlayerPanel::Content));
                 return;
             }
-            label(
-                p,
-                format!(
-                    "{} · Ruta y servicio",
-                    menu_country::country_label(ui.choice_search[ChoiceKind::Route.slot()].country)
-                ),
-                17.0,
-                TEXT,
-            );
+            if !ui.compact_layout {
+                label(
+                    p,
+                    format!(
+                        "{} · Ruta y servicio",
+                        menu_country::country_label(
+                            ui.choice_search[ChoiceKind::Route.slot()].country
+                        )
+                    ),
+                    17.0,
+                    TEXT,
+                );
+            }
             choice_columns(
                 p,
                 |p| {
@@ -292,18 +306,20 @@ pub(super) fn build_new_game(
                                 ui.route_picker == ChoiceKind::Service,
                             );
                         });
-                        label(
-                            p,
-                            format!(
-                                "Servicio: {}",
-                                short(
-                                    menu.current().map_or("Sin servicios", |s| s.name.as_str()),
-                                    42
-                                )
-                            ),
-                            12.,
-                            MUTED,
-                        );
+                        if !ui.compact_layout {
+                            label(
+                                p,
+                                format!(
+                                    "Servicio: {}",
+                                    short(
+                                        menu.current().map_or("Sin servicios", |s| s.name.as_str()),
+                                        42
+                                    )
+                                ),
+                                12.,
+                                MUTED,
+                            );
+                        }
                     }
                     choices::build(p, ui, menu, ui.route_picker, previews, settings);
                 },
@@ -362,12 +378,27 @@ pub(super) fn build_new_game(
                                 );
                             }
                         }
+                        if let Some(service) = menu.current() {
+                            label(
+                                p,
+                                service.content.label(),
+                                13.,
+                                if service.content.blocking_reason().is_some() {
+                                    CAUTION
+                                } else {
+                                    TEXT
+                                },
+                            );
+                            if let Some(reason) = service.content.blocking_reason() {
+                                label(p, reason, 13., CAUTION);
+                            }
+                        }
                         label(
                             p,
                             if menu.current().is_some_and(|s| s.native_activity) {
                                 "Actividad del autor · conserva su recorrido y horario"
                             } else {
-                                "Escenario de ejemplo · ver recursos para comprobar el contenido 3D"
+                                "Escenario preparado · consultá sus recursos y requisitos"
                             },
                             12.0,
                             MUTED,
@@ -666,7 +697,7 @@ fn readiness(
             false,
         );
     }
-    let availability = super::train_selection::assess(menu, menu.consist, railway);
+    let availability = super::train_selection::launch_status(menu, railway);
     if availability.can_run() {
         ("Listo para jugar".into(), GOOD, true)
     } else {
@@ -679,7 +710,7 @@ pub(super) fn build_launch_footer(
     ui: &PlayerUiState,
     menu: &PlayerLaunchMenu,
     settings: &PlayerSettings,
-    railway: Option<&previews::RailwayInfo>,
+    previews: Option<&previews::Previews>,
 ) {
     let weather = match WeatherMode::selected(menu.environment, settings.weather_profile) {
         WeatherMode::Fixed if matches!(menu.weather, PlayerWeather::Rain | PlayerWeather::Snow) => {
@@ -725,24 +756,56 @@ pub(super) fn build_launch_footer(
             );
             return;
         }
-        label(
-            p,
-            format!(
-                "{} · {}\nSalida {} · {}",
-                short(
-                    menu.routes
-                        .get(menu.route)
-                        .map_or("Sin ruta", String::as_str),
-                    40
+        if ui.compact_layout {
+            label(
+                p,
+                format!(
+                    "{} · Salida {} · {}",
+                    short(&menu.consist_label(), 26),
+                    clock(menu.start_time_s),
+                    weather
                 ),
-                short(&menu.consist_label(), 40),
-                clock(menu.start_time_s),
-                weather
-            ),
-            12.0,
-            TEXT,
-        );
-        let (message, color, ready) = readiness(menu, railway);
+                12.0,
+                TEXT,
+            );
+        } else {
+            label(
+                p,
+                format!(
+                    "{} · {}\nSalida {} · {}",
+                    short(
+                        menu.routes
+                            .get(menu.route)
+                            .map_or("Sin ruta", String::as_str),
+                        40
+                    ),
+                    short(&menu.consist_label(), 40),
+                    clock(menu.start_time_s),
+                    weather
+                ),
+                12.0,
+                TEXT,
+            );
+            if let Some(inventory) = previews.and_then(|p| p.inventory.as_ref())
+                && let Some(audit) = menu
+                    .consists
+                    .get(menu.consist)
+                    .and_then(|p| menu.consist_audits.get(p))
+            {
+                let estimate = crate::resource_estimate::Estimate::from_inventory(
+                    inventory,
+                    crate::resource_estimate::TrainBytes::from_audit(audit, inventory),
+                    settings,
+                );
+                label(p, estimate.summary(), 11., MUTED);
+                if let Some(warning) = estimate.warning() {
+                    label(p, warning, 11., CAUTION);
+                }
+            } else {
+                label(p, "Recursos: estimación en curso…", 11., MUTED);
+            }
+        }
+        let (message, color, ready) = readiness(menu, previews.and_then(|p| p.railway.as_ref()));
         row(p, |p| {
             match ui.new_game_step {
                 NewGameStep::Country => unreachable!("country footer returns before route actions"),
@@ -765,8 +828,13 @@ pub(super) fn build_launch_footer(
                     button(p, "← Tren", UiCommand::NewGameStep(NewGameStep::Train));
                 }
             }
+            let launch_label = if menu.current().is_some_and(|s| s.content.laboratory) {
+                "Iniciar laboratorio"
+            } else {
+                "Jugar"
+            };
             if ready {
-                button(p, "Jugar", UiCommand::Start);
+                button(p, launch_label, UiCommand::Start);
             } else {
                 p.spawn((
                     Node {
@@ -780,7 +848,7 @@ pub(super) fn build_launch_footer(
                     Name::new("launch-unavailable"),
                 ))
                 .with_children(|p| {
-                    label(p, "Jugar", 13.0, MUTED);
+                    label(p, launch_label, 13.0, MUTED);
                 });
             }
             if !ready && !menu.selected_audit_pending() {
@@ -790,8 +858,13 @@ pub(super) fn build_launch_footer(
                     UiCommand::Open(PlayerPanel::MissingResources),
                 );
             }
-            label(p, short(&message, 110), 12.0, color);
+            if !ui.compact_layout {
+                label(p, short(&message, 110), 12.0, color);
+            }
         });
+        if ui.compact_layout && !ready {
+            label(p, short(&message, 68), 12.0, color);
+        }
     });
 }
 
@@ -912,18 +985,16 @@ pub(super) fn build_library(
         LibraryTab::Installed => {
             label(p, "Rutas disponibles", 21.0, TEXT);
             for (index, name) in menu.routes.iter().enumerate() {
+                if !menu.route_playable(index) {
+                    continue;
+                }
                 card(p, |p| {
                     label(p, name, 17.0, TEXT);
                     button(p, "Elegir esta ruta", UiCommand::SelectRoute(index));
                 });
             }
-            if menu.routes.is_empty() {
-                label(
-                    p,
-                    "No hay rutas disponibles. Buscá contenido en Descargas del autor.",
-                    14.0,
-                    MUTED,
-                );
+            if !(0..menu.routes.len()).any(|i| menu.route_playable(i)) {
+                label(p, menu.catalogue_status(), 14.0, MUTED);
             }
             label(p, "Copias descargadas", 17.0, ACCENT);
             if downloads.installed.is_empty() {
@@ -973,7 +1044,12 @@ pub(super) fn build_library(
                     format!(
                         "{} · {}\nDescarga: {} · espacio instalado: {}",
                         package.author.name,
-                        if package.compensation == "free" {
+                        if matches!(
+                            package.package_type.as_deref(),
+                            Some("package-manifest" | "package-zip")
+                        ) {
+                            "Consultar licencia del autor"
+                        } else if package.compensation == "free" {
                             "Gratuito"
                         } else {
                             "Consultar condiciones del autor"

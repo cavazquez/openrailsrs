@@ -1,0 +1,9 @@
+SIMISA@@@@@@@@@@JINX0D0t______
+
+Wagon ( native_tender_supply
+ Type ( Tender ) Size ( 2.8m 3.6m 7m ) Mass ( 25000kg )
+ BrakeSystemType ( Vacuum_single_pipe )
+ BrakeEquipmentType ( "Vacuum_brake, Handbrake, Auxilary_reservoir" )
+ MaxBrakeForce ( 18000N ) MaxHandbrakeForce ( 30000N )
+ BrakeCylinderPressureForMaxBrakeBrakeForce ( 21 )
+)

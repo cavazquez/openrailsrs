@@ -5433,6 +5433,7 @@ dependencies = [
 name = "openrailsrs-fuzz"
 version = "0.1.0"
 dependencies = [
+ "flate2",
  "hex",
  "openrailsrs-ace",
  "openrailsrs-formats",

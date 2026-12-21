@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "kind": "route",
+  "laboratory_scenarios": [
+    "scenario_oracle.toml",
+    "scenario_oracle_adhesion.toml"
+  ]
+}

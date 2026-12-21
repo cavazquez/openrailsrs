@@ -1,0 +1,1 @@
+(Train (Engine "vehicles/native_tender.eng") (Wagon "vehicles/native_tender_car.wag"))

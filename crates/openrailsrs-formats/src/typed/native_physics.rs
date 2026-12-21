@@ -4,6 +4,8 @@ use crate::Ast;
 
 #[derive(Clone, Debug, Default)]
 pub struct NativeVehiclePhysics {
+    /// Authored wagon Type(Tender), used for physical steam supply adjacency.
+    pub is_tender: bool,
     pub max_current_a: Option<f64>,
     pub roller_bearing: bool,
     pub legacy_friction: bool,
@@ -285,7 +287,20 @@ pub fn parse_native_vehicle_physics(ast: &Ast, engine: bool, mass_kg: f64) -> Na
         .iter()
         .all(|key| number(key).is_some_and(|value| value > 0.));
     let legacy_friction = friction.legacy_friction_speed_mps.is_some() && !authored_davis;
+    let wagon = super::named_blocks(ast, "Wagon")
+        .into_iter()
+        .next()
+        .unwrap_or(ast);
+    let declared_tender = match wagon {
+        Ast::List(fields) => fields.iter().any(|field| matches!(field, Ast::List(values)
+            if values.first().and_then(super::scalar_text).is_some_and(|v| v.eq_ignore_ascii_case("Type"))
+            && values.get(1).and_then(super::scalar_text).is_some_and(|v| v.eq_ignore_ascii_case("Tender")))),
+        _ => false,
+    };
     NativeVehiclePhysics {
+        is_tender: !engine
+            && (declared_tender
+                || scalar(ast, "WagonType").is_some_and(|v| v.eq_ignore_ascii_case("Tender"))),
         max_current_a: scalar(ast, "MaxCurrent")
             .and_then(|s| s.trim_end_matches(['A', 'a']).trim().parse::<f64>().ok())
             .filter(|v| v.is_finite() && *v > 0.),

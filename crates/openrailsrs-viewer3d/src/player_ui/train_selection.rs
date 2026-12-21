@@ -1,110 +1,14 @@
 //! One cached assessment drives the two train lists and the launch button.
 //! Missing infrastructure metadata is a warning, never a compatibility claim.
 use super::*;
+#[cfg(test)]
 use openrailsrs_core::electrification::ElectricPickup;
+#[cfg(test)]
 use openrailsrs_train::ConsistAudit;
 
 pub(super) const PAGE_SIZE: usize = 3;
 
-#[derive(Default, Debug)]
-pub(super) struct Availability {
-    pub reasons: Vec<String>,
-    pub warnings: Vec<String>,
-}
-impl Availability {
-    pub fn can_run(&self) -> bool {
-        self.reasons.is_empty()
-    }
-    pub fn group(&self) -> usize {
-        usize::from(!self.can_run())
-    }
-}
-
-pub(super) fn route_status(audit: &ConsistAudit, rail: &previews::RailwayInfo) -> Availability {
-    let mut status = Availability::default();
-    if let crate::clearance::Assessment::Incompatible(message) =
-        crate::clearance::compare(audit, rail.clearance.as_ref())
-    {
-        status.reasons.push(message);
-    }
-    for vehicle in &audit.compatibility {
-        if let Some(gauge) = vehicle.declared.curve.track_gauge_m
-            && gauge.is_finite()
-            && gauge > 0.
-            && rail.gauge_m.is_finite()
-            && rail.gauge_m > 0.
-            && (gauge - rail.gauge_m).abs() > 0.025
-        {
-            status.reasons.push(format!(
-                "Trocha incompatible: coche {} de {:.0} mm · vía de {:.0} mm",
-                vehicle.vehicle + 1,
-                gauge * 1000.,
-                rail.gauge_m * 1000.
-            ));
-            break;
-        }
-    }
-    if rail.gauge_m <= 0.
-        || !rail.gauge_m.is_finite()
-        || audit.compatibility.len() != audit.vehicles
-        || audit.compatibility.iter().any(|v| {
-            v.declared
-                .curve
-                .track_gauge_m
-                .is_none_or(|g| !g.is_finite() || g <= 0.)
-        })
-    {
-        status
-            .warnings
-            .push("Trocha: faltan datos para confirmar la compatibilidad".into());
-    }
-    let engines: Vec<_> = audit
-        .compatibility
-        .iter()
-        .filter(|v| v.declared.engine_type.is_some())
-        .collect();
-    // A mixed diesel/electric formation can move using its independent engines.
-    // Never classify absent engine metadata as an electric-only formation.
-    if !engines.is_empty()
-        && engines.len() == audit.powered_vehicles
-        && engines.iter().all(|v| v.declared.electric.is_some())
-    {
-        let supplies: Vec<_> = std::iter::once(&rail.supply)
-            .chain(&rail.section_supplies)
-            .collect();
-        let matches = engines.iter().any(|v| {
-            let engine = v.declared.electric.as_ref().unwrap();
-            supplies.iter().any(|s| {
-                s.kind == engine.pickup
-                    && s.voltage_v.is_finite()
-                    && s.voltage_v >= engine.minimum_voltage_v
-                    && engine
-                        .maximum_voltage_v
-                        .is_none_or(|max| s.voltage_v <= max)
-            })
-        });
-        let unknown_voltage = engines.iter().any(|v| {
-            let engine = v.declared.electric.as_ref().unwrap();
-            supplies
-                .iter()
-                .any(|s| s.kind == engine.pickup && (!s.voltage_v.is_finite() || s.voltage_v <= 0.))
-        });
-        if !matches && unknown_voltage {
-            status.warnings.insert(
-                0,
-                "Alimentación: la ruta no declara una tensión comprobable".into(),
-            );
-        } else if !matches {
-            status.reasons.push(format!(
-                "Tren eléctrico sin alimentación compatible · ruta: {}",
-                rail.supply.kind.label()
-            ));
-        } else if rail.supply.kind == ElectricPickup::None {
-            status.warnings.insert(0, "Alimentación eléctrica sólo en algunos tramos; hay que gestionar los tramos sin corriente".into());
-        }
-    }
-    status
-}
+pub(super) use crate::train_availability::{Availability, route_status};
 
 pub(super) fn assess(
     menu: &PlayerLaunchMenu,
@@ -133,8 +37,20 @@ pub(super) fn assess(
             ],
             ..default()
         },
-        |rail| route_status(audit, rail),
+        |rail| {
+            // Launch preserves these overrides only for the author's exact
+            // formation. A different selected train keeps its own collectors.
+            let pickups = if menu.preview.author_consist.as_ref() == Some(path) {
+                menu.preview.electric_pickups.as_slice()
+            } else {
+                &[]
+            };
+            route_status(audit, rail, pickups)
+        },
     );
+    if let Some(reason) = menu.current().and_then(|s| s.content.blocking_reason()) {
+        status.reasons.push(reason);
+    }
     let missing: Vec<_> = audit
         .missing_resources
         .iter()
@@ -167,6 +83,20 @@ pub(super) fn assess(
         status
             .warnings
             .push("Faltan recursos opcionales; se puede jugar".into());
+    }
+    status
+}
+
+/// The formation lists describe each train's own compatibility. Activity
+/// readiness belongs to the launch action and must not move the selected
+/// formation between lists while its other actors are checked.
+pub(super) fn launch_status(
+    menu: &PlayerLaunchMenu,
+    railway: Option<&previews::RailwayInfo>,
+) -> Availability {
+    let mut status = assess(menu, menu.consist, railway);
+    if let Some(reason) = menu.launch_validation_reason() {
+        status.reasons.push(reason.into());
     }
     status
 }
@@ -223,7 +153,7 @@ pub(super) fn build(
         ..default()
     }).with_children(|p| {
         let column = || Node {
-            flex_basis: Val::Px(250.), flex_grow: 1., min_width: Val::Px(0.),
+            flex_basis: Val::Px(200.), flex_grow: 1., min_width: Val::Px(0.),
             flex_direction: FlexDirection::Column, row_gap: Val::Px(7.), ..default()
         };
         for group in 0..2 {
@@ -254,7 +184,7 @@ pub(super) fn build(
                             label(p, menu.consist_origin_label(index), 11., MUTED);
                             if let Some(reason) = status.reasons.first() {
                                 label(p, launcher::short(reason, 120), 11., CAUTION);
-                            } else if let Some(warning) = status.warnings.first() {
+                            } else if ui.new_game_advanced && let Some(warning) = status.warnings.first() {
                                 label(p, warning, 11., MUTED);
                             }
                         });
@@ -313,7 +243,7 @@ mod tests {
             vehicles: 1,
             powered_vehicles: 1,
             compatibility: vec![openrailsrs_train::consist_audit::VehicleCompatibility {
-                vehicle: 0,
+                vehicle: 1,
                 stock_path: "own.eng".into(),
                 source_sha256: String::new(),
                 declared,
@@ -339,16 +269,17 @@ mod tests {
         let diesel = audit("Diesel", 1.435);
         let electric = audit("Electric", 1.435);
         let mut route = rail();
-        assert!(route_status(&diesel, &route).can_run());
-        assert!(route_status(&electric, &route).reasons[0].contains("alimentación"));
+        assert!(route_status(&diesel, &route, &[]).can_run());
+        assert!(route_status(&electric, &route, &[]).reasons[0].contains("alimentación"));
         assert!(
-            route_status(&audit("Diesel", 1.6), &route).reasons[0].contains("Trocha incompatible")
+            route_status(&audit("Diesel", 1.6), &route, &[]).reasons[0]
+                .contains("Trocha incompatible")
         );
         route.section_supplies.push(ElectricSupply {
             kind: ElectricPickup::Overhead,
             voltage_v: 25000.,
         });
-        let partial = route_status(&electric, &route);
+        let partial = route_status(&electric, &route, &[]);
         assert!(partial.can_run());
         assert!(
             partial
@@ -357,23 +288,62 @@ mod tests {
                 .any(|w| w.contains("algunos tramos"))
         );
         route.supply = route.section_supplies.pop().unwrap();
-        assert!(route_status(&electric, &route).can_run());
+        assert!(route_status(&electric, &route, &[]).can_run());
         route.supply.voltage_v = 1500.;
-        assert!(!route_status(&electric, &route).can_run());
+        assert!(!route_status(&electric, &route, &[]).can_run());
         route.supply.voltage_v = 0.;
-        let unknown = route_status(&electric, &route);
+        let unknown = route_status(&electric, &route, &[]);
         assert!(unknown.can_run());
         assert!(unknown.warnings.iter().any(|w| w.contains("tensión")));
         let mut mixed = electric;
         mixed.vehicles += 1;
         mixed.powered_vehicles += 1;
         mixed.compatibility.extend(diesel.compatibility);
-        assert!(route_status(&mixed, &rail()).can_run());
+        assert!(route_status(&mixed, &rail(), &[]).can_run());
     }
+    #[test]
+    fn authored_conductor_rail_override_applies_only_to_its_original_formation() {
+        use openrailsrs_core::electrification::ElectricPickupOverride;
+        let tmp = tempfile::tempdir().unwrap();
+        let mut menu = PlayerLaunchMenu::discover(tmp.path(), None);
+        menu.services.clear();
+        menu.consists = vec![
+            tmp.path().join("original.con"),
+            tmp.path().join("another.con"),
+        ];
+        let mut train = audit("Electric", 1.435);
+        train.compatibility[0].declared.electric = Some(Default::default());
+        for path in &menu.consists {
+            menu.consist_audits.insert(path.clone(), train.clone());
+        }
+        let mut route = rail();
+        route.supply.kind = ElectricPickup::ThirdRail;
+        route.supply.voltage_v = 825.;
+        menu.preview.author_consist = Some(menu.consists[0].clone());
+        menu.preview.electric_pickups = vec![ElectricPickupOverride {
+            vehicle: 0,
+            kind: ElectricPickup::ThirdRail,
+        }];
+        assert!(assess(&menu, 0, Some(&route)).can_run());
+        assert!(!assess(&menu, 1, Some(&route)).can_run());
+        // Changing collectors never bypasses declared voltage limits.
+        menu.consist_audits
+            .get_mut(&menu.consists[0])
+            .unwrap()
+            .compatibility[0]
+            .declared
+            .electric
+            .as_mut()
+            .unwrap()
+            .minimum_voltage_v = 20000.;
+        assert!(!assess(&menu, 0, Some(&route)).can_run());
+    }
+
     #[test]
     fn required_assets_static_stock_and_pending_audits_do_not_hide_optional_warnings() {
         let tmp = tempfile::tempdir().unwrap();
         let mut menu = PlayerLaunchMenu::discover(tmp.path(), None);
+        menu.services.clear();
         menu.consists = vec![tmp.path().join("own.con")];
         menu.consist = 0;
         menu.consist_audits.clear();
@@ -413,8 +383,8 @@ mod tests {
         let mut route = rail();
         let mut train = audit("Diesel", 1.435);
         train.compatibility[0].declared.curve.track_gauge_m = None;
-        assert!(route_status(&train, &route).can_run());
-        assert!(!route_status(&train, &route).warnings.is_empty());
+        assert!(route_status(&train, &route, &[]).can_run());
+        assert!(!route_status(&train, &route, &[]).warnings.is_empty());
         route.clearance = Some(crate::clearance::InfrastructureEnvelope {
             source: "Own test dimensions".into(),
             max_width_m: 2.5,
@@ -422,6 +392,6 @@ mod tests {
             radius_m: Some(0.),
             raised_collectors_verified: false,
         });
-        assert!(route_status(&train, &route).reasons[0].contains("Gálibo incompatible"));
+        assert!(route_status(&train, &route, &[]).reasons[0].contains("Gálibo incompatible"));
     }
 }

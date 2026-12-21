@@ -50,6 +50,10 @@ pub struct OfficialPackage {
     pub source_date: Option<String>,
     #[serde(default)]
     pub input_url: Option<String>,
+    #[serde(default)]
+    pub package_manifest: Option<Value>,
+    #[serde(default)]
+    pub archive_url: Option<String>,
 }
 impl OfficialPackage {
     fn matches_manifest(&self, manifest: &Value) -> bool {
@@ -83,6 +87,9 @@ impl OfficialPackage {
         }
     }
     pub fn id(&self) -> String {
+        if self.author_package() {
+            return format!("url-package-{}", hex::encode(Sha256::digest(self.url.as_bytes())));
+        }
         if self.original_confirmed || self.requires_confirmation {
             return format!(
                 "url-github-{}",
@@ -97,11 +104,20 @@ impl OfficialPackage {
             .join("-")
     }
     pub fn automatic(&self) -> bool {
+        if self.author_package() {
+            return valid_user_source(self);
+        }
         self.compensation == "free"
             && (self.url.starts_with("https://github.com/") && self.url.ends_with(".git")
                 || (self.url.starts_with("https://static.openrails.org/")
                     || self.url.starts_with("https://ts-files.com/"))
                     && self.url.ends_with(".zip"))
+    }
+    fn author_package(&self) -> bool {
+        matches!(
+            self.package_type.as_deref(),
+            Some("package-manifest" | "package-zip")
+        )
     }
 }
 #[derive(Deserialize)]
@@ -109,6 +125,34 @@ struct Catalog {
     routes: Vec<OfficialPackage>,
 }
 fn valid_user_source(package: &OfficialPackage) -> bool {
+    if package.author_package() {
+        // The bundled installer performs full URL, DNS, redirect, TLS, schema
+        // and archive checks before fetching/publishing content. This checks
+        // the persisted UI entry without treating metadata as executable code.
+        let Ok(uri) = package.url.parse::<ureq::http::Uri>() else {
+            return false;
+        };
+        let Some(authority) = uri.authority() else {
+            return false;
+        };
+        return package.original_confirmed
+            && package.compensation == "free"
+            && package.url.len() <= 2048
+            && !package
+                .url
+                .chars()
+                .any(|c| c.is_whitespace() || c.is_control())
+            && uri.scheme_str() == Some("https")
+            && !authority.as_str().contains('@')
+            && matches!(authority.port_u16(), None | Some(443))
+            && uri.query().is_none()
+            && !package.url.contains(['#', '\\'])
+            && if package.package_type.as_deref() == Some("package-manifest") {
+                uri.path().ends_with("/openrailsrs-package.json")
+            } else {
+                uri.path().to_ascii_lowercase().ends_with(".zip")
+            };
+    }
     let Some(repo) = package
         .url
         .strip_prefix("https://github.com/")
@@ -195,7 +239,7 @@ impl OfficialContent {
             return Err("El enlace es demasiado largo".into());
         }
         self.url_preview = None;
-        self.url_status = "Comprobando el enlace sin descargar…".into();
+        self.url_status = "Comprobando el enlace y sus metadatos sin descargar el ZIP…".into();
         let url = url.trim().to_owned();
         let (sender, receiver) = mpsc::channel();
         self.url_probe = Some(Mutex::new(receiver));
@@ -237,7 +281,7 @@ impl OfficialContent {
         match reply {
             Ok(package) => {
                 self.url_status = if package.requires_confirmation {
-                    "Origen fuera del catálogo: verificá que sea el repositorio original del autor antes de confirmar.".into()
+                    "Origen fuera del catálogo: verificá que sea el enlace autorizado del autor antes de confirmar.".into()
                 } else {
                     "Origen reconocido en el catálogo. Revisá los datos antes de instalar.".into()
                 };
@@ -253,17 +297,21 @@ impl OfficialContent {
             .clone()
             .ok_or("Comprobá un enlace primero")?;
         if package.requires_confirmation && !confirm {
-            return Err("Confirmá que este es el repositorio original del autor".into());
+            return Err("Confirmá que este es el origen autorizado del autor".into());
         }
         if package.requires_confirmation {
             package.original_confirmed = true;
             package.requires_confirmation = false;
             if !valid_user_source(&package) {
-                return Err("El origen no es un repositorio admitido".into());
+                return Err("El origen no es un repositorio o paquete admitido".into());
             }
         }
         if let Some(index) = self.packages.iter().position(|p| p.id() == package.id()) {
-            if !self.packages[index].url.eq_ignore_ascii_case(&package.url) {
+            if if package.author_package() {
+                self.packages[index].url != package.url
+            } else {
+                !self.packages[index].url.eq_ignore_ascii_case(&package.url)
+            } {
                 return Err(
                     "El identificador ya pertenece a otro origen; la cola se conserva".into(),
                 );
@@ -723,6 +771,43 @@ pub(crate) fn installed_stock_sources() -> Vec<(PathBuf, String)> {
         .flat_map(|root| discover_stock_sources(root))
         .collect()
 }
+/// Asset-only TRAINSET packages can be explicitly linked even without a CON.
+pub(crate) fn installed_content_roots() -> Vec<(PathBuf, String)> {
+    let mut found = vec![];
+    for directory in content_directories() {
+        let Ok(directory) = directory.canonicalize() else {
+            continue;
+        };
+        for entry in std::fs::read_dir(&directory)
+            .into_iter()
+            .flatten()
+            .flatten()
+        {
+            let Some(package) = canonical_inside(&entry.path(), &directory) else {
+                continue;
+            };
+            let Some(manifest) =
+                canonical_inside(&package.join("openrailsrs-content.json"), &package)
+                    .and_then(|p| read_manifest(&p))
+            else {
+                continue;
+            };
+            let Some(root) = manifest["package_root"]
+                .as_str()
+                .and_then(|r| canonical_inside(&package.join(r), &package))
+            else {
+                continue;
+            };
+            if openrailsrs_formats::resolve_path_case_insensitive(&root.join("TRAINS/TRAINSET"))
+                .and_then(|p| canonical_inside(&p, &package))
+                .is_some_and(|p| p.is_dir())
+            {
+                found.push((root, package_edition_label(&manifest)));
+            }
+        }
+    }
+    found
+}
 fn discover_stock_sources(root: &Path) -> Vec<(PathBuf, String)> {
     let Ok(root) = root.canonicalize() else {
         return vec![];
@@ -739,6 +824,17 @@ fn discover_stock_sources(root: &Path) -> Vec<(PathBuf, String)> {
         else {
             continue;
         };
+        if let Some(consists) = manifest["package_root"]
+            .as_str()
+            .and_then(|r| canonical_inside(&package.join(r), &package))
+            .and_then(|r| {
+                openrailsrs_formats::resolve_path_case_insensitive(&r.join("TRAINS/CONSISTS"))
+            })
+            .and_then(|p| canonical_inside(&p, &package))
+            .filter(|p| p.is_dir())
+        {
+            sources.push((consists, package_edition_label(&manifest)));
+        }
         for route in manifest["routes"]
             .as_array()
             .into_iter()
@@ -960,7 +1056,10 @@ pub fn prepare_installed(directory: &Path, cancel: Option<&Path>) -> Result<Stri
         let stock = manifest["stock_files"]
             .as_array()
             .ok_or("El paquete no tiene rutas ni lista de vehículos")?;
-        if stock.is_empty() || stock.len() > 20000 {
+        let author_trains = manifest["package_manifest"]["contents"]
+            .as_array()
+            .is_some_and(|items| items.iter().any(|v| v == "TRAINS"));
+        if (stock.is_empty() && !author_trains) || stock.len() > 20000 {
             return Err("Lista de vehículos vacía o demasiado grande".into());
         }
         let import = directory.join("openrailsrs-import");
@@ -991,6 +1090,26 @@ pub fn prepare_installed(directory: &Path, cancel: Option<&Path>) -> Result<Stri
             {
                 trainsets.push(root.to_path_buf());
             }
+        }
+        for relative in manifest["trainset_roots"].as_array().into_iter().flatten() {
+            let root = relative
+                .as_str()
+                .and_then(|r| canonical_inside(&directory.join(r), directory))
+                .filter(|p| p.is_dir())
+                .ok_or("TRAINSET fuera del paquete")?;
+            if !trainsets.contains(&root) {
+                trainsets.push(root);
+            }
+        }
+        if author_trains
+            && trainsets.is_empty()
+            && let Some(root) = manifest["package_root"]
+                .as_str()
+                .and_then(|r| canonical_inside(&directory.join(r), directory))
+        {
+            // A CON-only pack resolves its vehicles through explicitly linked
+            // originals. Keep the author's CONSISTS; no synthetic vehicles.
+            trainsets.push(root.join("TRAINS/TRAINSET"));
         }
         let mut auditor = openrailsrs_train::ConsistAuditor::new(trainsets.clone());
         // A train-only archive may already supply complete author formations.
@@ -1058,8 +1177,14 @@ pub fn prepare_installed(directory: &Path, cancel: Option<&Path>) -> Result<Stri
         &directory.join("openrailsrs-prepared.json"),
         &serde_json::to_vec_pretty(&routes).map_err(|e| e.to_string())?,
     )?;
+    let requirements =
+        crate::content_package::check_dependencies(&directory.join("openrailsrs-content.json"));
+    let suffix = requirements
+        .err()
+        .map(|e| format!(" Dependencias pendientes: {e}"))
+        .unwrap_or_default();
     Ok(format!(
-        "Contenido instalado por separado · {ready}/{} formaciones con recursos completos y tracción · {} actividades disponibles. Revisá las advertencias de compatibilidad al elegir la formación.",
+        "Contenido instalado por separado · {ready}/{} formaciones con recursos completos y tracción · {} actividades disponibles. Revisá las advertencias de compatibilidad al elegir la formación.{suffix}",
         formations.len(),
         routes.iter().map(|r| r.activities.len()).sum::<usize>()
     ))
@@ -1259,6 +1384,123 @@ mod tests {
             "original_confirmed": true
         }))
         .unwrap()
+    }
+
+    #[test]
+    fn author_package_origins_use_url_identity_and_require_confirmation() {
+        let package = |url: &str, confirmed: bool| -> OfficialPackage {
+            serde_json::from_value(serde_json::json!({"name":"Author package", "author":{"name":"Author"},
+                "compensation":"free", "url":url, "package_type":"package-zip", "original_confirmed":confirmed})).unwrap()
+        };
+        let first = package("https://author.example/Pack.zip", true);
+        let second = package("https://author.example/pack.zip", true);
+        assert_ne!(first.id(), second.id(), "URL paths are case-sensitive");
+        assert_eq!(
+            first.id(),
+            format!("url-package-{}", hex::encode(Sha256::digest(first.url.as_bytes())))
+        );
+        assert!(first.automatic());
+        assert!(!package(&first.url, false).automatic());
+        for url in [
+            "http://author.example/p.zip",
+            "https://name:password@author.example/p.zip",
+            "https://author.example/p.zip?token=secret",
+            "file:///tmp/p.zip",
+        ] {
+            assert!(!package(url, true).automatic());
+        }
+    }
+
+    fn copy_example(source: &Path, destination: &Path) {
+        std::fs::create_dir_all(destination).unwrap();
+        for entry in std::fs::read_dir(source).unwrap() {
+            let entry = entry.unwrap();
+            if entry.file_type().unwrap().is_dir() {
+                copy_example(&entry.path(), &destination.join(entry.file_name()));
+            } else {
+                std::fs::copy(entry.path(), destination.join(entry.file_name())).unwrap();
+            }
+        }
+    }
+
+    #[test]
+    fn versioned_examples_prepare_routes_trains_and_both_without_modifying_author_files() {
+        let examples =
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples/content-packages");
+        for name in ["routes-only", "trains-only", "routes-and-trains"] {
+            let temp = tempfile::tempdir().unwrap();
+            let package = temp.path();
+            copy_example(&examples.join(name), package);
+            let authored = std::fs::read(package.join("openrailsrs-package.json")).unwrap();
+            let metadata: Value = serde_json::from_slice(&authored).unwrap();
+            let has_routes = name != "trains-only";
+            let has_trains = name != "routes-only";
+            std::fs::write(package.join("openrailsrs-content.json"), serde_json::json!({
+                "package":name,"package_root":".","package_manifest":metadata,
+                "routes":if has_routes {vec!["ROUTES/ExampleRoute"]} else {vec![]},
+                "stock_files":if has_trains {vec!["TRAINS/TRAINSET/ExampleLab/lab.eng","TRAINS/TRAINSET/ExampleLab/lab.wag"]} else {vec![]},
+                "trainset_roots":if has_trains {vec!["TRAINS/TRAINSET"]} else {vec![]}
+            }).to_string()).unwrap();
+            let report = prepare_installed(package, None).unwrap();
+            assert!(report.contains("Contenido instalado"), "{name}");
+            assert_eq!(
+                std::fs::read(package.join("openrailsrs-package.json")).unwrap(),
+                authored
+            );
+            assert_eq!(
+                std::fs::read(package.join("LICENSE.txt")).unwrap(),
+                std::fs::read(examples.join(name).join("LICENSE.txt")).unwrap()
+            );
+            if has_routes {
+                assert!(
+                    package
+                        .join("openrailsrs-import/ExampleRoute/track.toml")
+                        .is_file()
+                );
+            }
+            if has_trains {
+                let formations: Vec<Value> = serde_json::from_slice(
+                    &std::fs::read(package.join("openrailsrs-audit.json")).unwrap(),
+                )
+                .unwrap();
+                let authored = formations
+                    .iter()
+                    .find(|f| {
+                        f["path"]
+                            .as_str()
+                            .is_some_and(|p| p.ends_with("example.con"))
+                    })
+                    .unwrap();
+                assert_eq!(authored["vehicles"], 2);
+                assert!(
+                    authored["errors"].as_array().unwrap().is_empty(),
+                    "{authored}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn cab_only_package_is_prepared_without_inventing_a_vehicle() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        std::fs::create_dir_all(root.join("TRAINS/TRAINSET/Original/CABVIEW")).unwrap();
+        std::fs::write(
+            root.join("TRAINS/TRAINSET/Original/CABVIEW/original.cvf"),
+            "own cab data",
+        )
+        .unwrap();
+        std::fs::write(root.join("openrailsrs-content.json"), serde_json::json!({
+            "package":"Own cab", "package_root":".", "package_manifest":{"format":"openrailsrs-package","format_version":1,"contents":["TRAINS"]},
+            "routes":[],"stock_files":[],"trainset_roots":["TRAINS/TRAINSET"]}).to_string()).unwrap();
+        let report = prepare_installed(root, None).unwrap();
+        assert!(report.contains("0/0 formaciones"));
+        assert_eq!(
+            std::fs::read_dir(root.join("openrailsrs-import/standalone"))
+                .unwrap()
+                .count(),
+            0
+        );
     }
 
     #[test]

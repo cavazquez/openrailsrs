@@ -264,6 +264,7 @@ fn step_direction(
 
     let native_steam_brakes = crate::steam_equipment::prepare_native_brakes(
         state,
+        train,
         state.brake.clamp(0., 1.),
         dt,
         backwards,

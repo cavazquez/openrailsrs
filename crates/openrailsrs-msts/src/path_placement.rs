@@ -5,13 +5,14 @@ use std::path::Path;
 
 use openrailsrs_formats::{PathFile, TrackDbFile, TrackNodeKind};
 use openrailsrs_route::{
-    MstsAlias, load_route_from_dir,
+    MstsAlias,
     path::{edge_path, edge_path_ignoring_switches, edge_path_via_waypoints},
 };
 use openrailsrs_scenarios::model::{SwitchDef, SwitchPositionDef};
 use openrailsrs_track::TrackGraph;
 
 use crate::error::MstsError;
+use crate::native_route_cache::load_route_from_dir;
 
 pub(crate) type NativePathPolylines = HashMap<String, Vec<(f64, f64)>>;
 
@@ -119,6 +120,7 @@ pub fn placement_for_pat_with_consist(
         return placement_from_world(
             graph,
             aliases,
+            pat_path,
             &path_file,
             consist_length_m,
             polylines.as_ref(),
@@ -145,6 +147,7 @@ pub fn placement_for_pat_with_consist(
 fn placement_from_world(
     graph: &TrackGraph,
     aliases: &HashMap<u32, MstsAlias>,
+    pat_path: &Path,
     path_file: &PathFile,
     consist_length_m: Option<f64>,
     polylines: Option<&NativePathPolylines>,
@@ -177,7 +180,41 @@ fn placement_from_world(
         _ => rear_offset,
     };
 
-    let destination = destination_from_world_pdps(graph, &start, &world_pdps, polylines)?;
+    let destination = match destination_from_world_pdps(graph, &start, &world_pdps, polylines) {
+        Ok(destination) => destination,
+        Err(error) if polylines.is_none() => return Err(error),
+        Err(_) => {
+            // A newer TDB can insert junctions after the last authored PDP.
+            // The old one-vector endpoint shortcut must not reject a native
+            // endpoint which the continuous PAT resolver can still reach.
+            let last = world_pdps.last().unwrap();
+            let direction = world_pdps.iter().rev().nth(1).map(|previous| {
+                (
+                    last.graph_x_m() - previous.graph_x_m(),
+                    last.graph_z_m() - previous.graph_z_m(),
+                )
+            });
+            let (_, _, candidate) = snap_world_to_edge(
+                graph,
+                last.graph_x_m(),
+                last.graph_z_m(),
+                direction,
+                polylines,
+            )?;
+            let waypoints =
+                pat_waypoints_from_world(graph, path_file, &start, &candidate, start_offset_m)?;
+            let edges =
+                native_waypoint_edges_for_pat(graph, aliases, pat_path, path_file, &waypoints)?;
+            graph
+                .edge(edges.last().ok_or_else(|| {
+                    MstsError::msg("Native endpoint has no continuous PAT vector")
+                })?)
+                .ok_or_else(|| MstsError::msg("Native terminal vector missing"))?
+                .to
+                .0
+                .clone()
+        }
+    };
 
     let switches = switches_from_pat(
         path_file,
@@ -224,7 +261,35 @@ pub(crate) fn native_path_polylines(
     if std::fs::metadata(tdb)?.len() > 64 * 1024 * 1024 {
         return Err(MstsError::msg("Native path track database exceeds 64 MiB"));
     }
+    use sha2::{Digest, Sha256};
+    let mut identity = Sha256::new();
+    let mut ordered: Vec<_> = aliases.iter().collect();
+    ordered.sort_by_key(|(id, _)| **id);
+    for (id, alias) in ordered {
+        identity.update(id.to_le_bytes());
+        identity.update(alias.id.as_bytes());
+        if let Some(edge) = graph.edge(&alias.id) {
+            for node in [&edge.from.0, &edge.to.0] {
+                identity.update(node.as_bytes());
+                if let Some(node) = graph.node(node) {
+                    identity.update(node.x_m.to_le_bytes());
+                    identity.update(node.y_m.to_le_bytes());
+                }
+            }
+        }
+    }
+    let key = format!(
+        "native-path-polylines:{}:{}",
+        route.display(),
+        hex::encode(identity.finalize())
+    );
+    let compiler = env!("OPENRAILSRS_IMPORT_COMPILER");
+    if let Some(points) = openrailsrs_content::source_cache::get(&key, compiler) {
+        return Ok(Some(points));
+    }
+    let trace = openrailsrs_formats::read_trace::ReadTrace::default();
     let tdb = TrackDbFile::from_path(tdb)?;
+    let catalog = openrailsrs_formats::TSectionCatalog::load_for_route(route).ok();
     let mut out = HashMap::new();
     for node in &tdb.nodes {
         let TrackNodeKind::Vector { sections, .. } = &node.kind else {
@@ -243,11 +308,15 @@ pub(crate) fn native_path_polylines(
             continue;
         }
         let mut points = vec![(from.x_m, from.y_m)];
-        points.extend(
-            sections
-                .iter()
-                .map(|s| (s.start.graph_x_m(), s.start.graph_z_m())),
-        );
+        for section in sections {
+            points.push((section.start.graph_x_m(), section.start.graph_z_m()));
+            if let Some(def) = catalog
+                .as_ref()
+                .and_then(|c| c.sections.get(&section.section_index))
+            {
+                append_section_samples(&mut points, section, def);
+            }
+        }
         points.push((to.x_m, to.y_m));
         out.insert(alias.id.clone(), points.clone());
         let reverse = format!("{}_r", alias.id);
@@ -256,7 +325,60 @@ pub(crate) fn native_path_polylines(
             out.insert(reverse, points);
         }
     }
+    if !out.is_empty() && trace.consistent() {
+        let directories = [
+            route.to_path_buf(),
+            route.join("OpenRails"),
+            route
+                .parent()
+                .and_then(Path::parent)
+                .unwrap_or(route)
+                .join("GLOBAL"),
+        ];
+        openrailsrs_content::source_cache::put_verified(
+            &key,
+            compiler,
+            &trace.fingerprints(),
+            &directories,
+            &out,
+        );
+    }
     Ok((!out.is_empty()).then_some(out))
+}
+
+// OR Traveller follows the circular SectionCurve, not its endpoint chord.
+// Sampling at <= 5 m keeps the chord error below the native snapping tolerance
+// even in tight yards; each next native anchor remains authoritative.
+fn append_section_samples(
+    points: &mut Vec<(f64, f64)>,
+    section: &openrailsrs_formats::TrVectorSectionRecord,
+    def: &openrailsrs_formats::typed::TrackSectionDef,
+) {
+    if !def.is_curved() {
+        return;
+    }
+    let length = def.effective_length_m();
+    if !length.is_finite() || length <= 0. {
+        return;
+    }
+    let count = (length / 5.).ceil().clamp(1., 4096.) as usize;
+    let radius = def.curve_radius_m.unwrap().abs();
+    let sign = def.curve_angle_deg.unwrap().signum();
+    let (sy, cy) = section.ay.sin_cos();
+    let (sp, cp) = section.ax.sin_cos();
+    let (sr, cr) = section.az.sin_cos();
+    for index in 1..=count {
+        let angle = length * index as f64 / count as f64 / radius;
+        let x = sign * radius * (1. - angle.cos());
+        let z = radius * angle.sin();
+        // CreateFromYawPitchRoll(AY, AX, AZ): Y * X * Z; native Z is flipped in the graph.
+        let rx = x * cr;
+        let rz = x * sr * sp + z * cp;
+        points.push((
+            section.start.graph_x_m() + rx * cy + rz * sy,
+            section.start.graph_z_m() - (-rx * sy + rz * cy),
+        ));
+    }
 }
 
 fn world_pdps_for_placement(path_file: &PathFile) -> Vec<openrailsrs_formats::TrackVectorPoint> {
@@ -485,11 +607,17 @@ fn snap_world_to_edge_filtered(
             ));
         }
     }
-    let Some((_, from, to, t, len, align)) = best else {
+    let Some((distance_squared, from, to, t, len, align)) = best else {
         return Err(MstsError::Msg(
             "could not snap PAT world point to any graph edge".into(),
         ));
     };
+    if distance_squared > 5.0_f64.powi(2) {
+        return Err(MstsError::msg(format!(
+            "Native world point is {:.1} m outside the imported track network (limit 5 m); import the complete original route",
+            distance_squared.sqrt()
+        )));
+    }
     // Prefer the endpoint that still has a way forward on the graph.
     let (cand_start, cand_offset, cand_other) = if align >= 0.0 {
         (from, (t * len).clamp(0.0, len), to)
@@ -1351,6 +1479,46 @@ mod tests {
     use openrailsrs_track::{Edge, Node, NodeKind, SwitchPosition};
 
     #[test]
+    fn native_quarter_curve_includes_its_midpoint_in_world_space() {
+        let section = openrailsrs_formats::TrVectorSectionRecord {
+            section_index: 1,
+            shape_index: 1,
+            header_tile_x: 0,
+            header_tile_z: 0,
+            start: openrailsrs_formats::TrackVectorPoint {
+                tile_x: 0,
+                tile_z: 0,
+                x: 0.,
+                y: 0.,
+                z: 0.,
+            },
+            ax: 0.,
+            ay: 0.,
+            az: 0.,
+        };
+        let def = openrailsrs_formats::typed::TrackSectionDef {
+            gauge_m: 1.435,
+            length_m: 0.,
+            curve_radius_m: Some(100.),
+            curve_angle_deg: Some(90.),
+            skew_deg: None,
+        };
+        let mut points = vec![(0., 0.)];
+        append_section_samples(&mut points, &section, &def);
+        let midpoint = (
+            100. * (1. - std::f64::consts::FRAC_1_SQRT_2),
+            -100. * std::f64::consts::FRAC_1_SQRT_2,
+        );
+        assert!(
+            points
+                .iter()
+                .any(|p| (p.0 - midpoint.0).hypot(p.1 - midpoint.1) < 0.01)
+        );
+        let end = points.last().unwrap();
+        assert!((end.0 - 100.).abs() < 1e-9 && (end.1 + 100.).abs() < 1e-9);
+    }
+
+    #[test]
     fn native_anchors_choose_the_curved_platform_instead_of_a_neighbouring_chord() {
         let mut graph = TrackGraph::new();
         let (x, z) = (-12_450_000.125, -30_566_000.25);
@@ -1413,6 +1581,13 @@ mod tests {
         assert_eq!(reverse.0, "correct_end");
         assert_eq!(reverse.2, "correct_start");
         assert!((reverse.1 - 50.0).abs() < 1e-6);
+        let outside =
+            snap_world_to_edge(&graph, x + 12_000.0, z + 50.0, None, Some(&polylines)).unwrap_err();
+        assert!(
+            outside
+                .to_string()
+                .contains("outside the imported track network")
+        );
 
         graph
             .insert_edge(Edge {
@@ -1663,7 +1838,14 @@ mod tests {
             graph
                 .insert_node(Node {
                     id: NodeId(id.into()),
-                    kind: NodeKind::Plain,
+                    kind: if id == "authored" {
+                        NodeKind::Switch {
+                            stem_edge: EdgeId("a".into()),
+                            diverging_edge: EdgeId("unused".into()),
+                        }
+                    } else {
+                        NodeKind::Plain
+                    },
                     x_m: x,
                     y_m: 0.,
                 })
@@ -1704,6 +1886,27 @@ mod tests {
                 .collect(),
             ..Default::default()
         };
+        let polylines = graph
+            .edges_iter()
+            .map(|(id, edge)| {
+                let a = graph.node(&edge.from.0).unwrap();
+                let b = graph.node(&edge.to.0).unwrap();
+                (id.to_owned(), vec![(a.x_m, a.y_m), (b.x_m, b.y_m)])
+            })
+            .collect();
+        let hints = placement_from_world(
+            &graph,
+            &HashMap::new(),
+            Path::new("fixture.pat"),
+            &path,
+            None,
+            Some(&polylines),
+        )
+        .unwrap();
+        assert_eq!(
+            hints.destination, "end",
+            "placement must use the continuous terminal resolver before enforcing native distance"
+        );
         // Historical endpoint placement selected an earlier reachable node.
         // Native AI must use the physical vector containing the final PDP.
         let old = ["start".into(), "authored".into(), "added_a".into()];

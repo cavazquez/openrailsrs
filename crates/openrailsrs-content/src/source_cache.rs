@@ -6,9 +6,11 @@ use std::sync::atomic::{AtomicU64, Ordering};
 static HITS: AtomicU64 = AtomicU64::new(0);
 static MISSES: AtomicU64 = AtomicU64::new(0);
 static WRITES: AtomicU64 = AtomicU64::new(0);
-const MAX_ENTRY_BYTES: usize = 64 * 1024 * 1024;
+// Complete native Chiltern imports exceed 64 MiB; keep them cacheable within
+// the existing 256 MiB total disk budget.
+const MAX_ENTRY_BYTES: usize = 128 * 1024 * 1024;
 pub fn report() -> serde_json::Value {
-    serde_json::json!({"hits":HITS.load(Ordering::Relaxed),"misses":MISSES.load(Ordering::Relaxed),"writes":WRITES.load(Ordering::Relaxed),"max_disk_mib":256,"max_entry_mib":64,"schema":1})
+    serde_json::json!({"hits":HITS.load(Ordering::Relaxed),"misses":MISSES.load(Ordering::Relaxed),"writes":WRITES.load(Ordering::Relaxed),"max_disk_mib":256,"max_entry_mib":128,"schema":1})
 }
 #[derive(Serialize, Deserialize)]
 struct Dependency {

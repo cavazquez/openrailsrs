@@ -11,6 +11,7 @@ fn main() {
             "src/native_timetable.rs",
             "src/import_activity.rs",
             "src/native_activity.rs",
+            "src/native_route_cache.rs",
             "src/path_placement.rs",
             "src/operational_path.rs",
             "src/import_timetable.rs",

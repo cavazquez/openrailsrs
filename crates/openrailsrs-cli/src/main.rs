@@ -55,7 +55,7 @@ enum Commands {
         #[arg(long)]
         out_dir: PathBuf,
     },
-    /// List or install packages from the curated official Open Rails catalogue.
+    /// Inspect, validate or install author packages and the Open Rails catalogue.
     Content {
         #[arg(long)]
         list: bool,
@@ -68,6 +68,9 @@ enum Commands {
         /// Resolve a public original repository without downloading its archive.
         #[arg(long, requires = "url")]
         inspect_url: bool,
+        /// Validate a package folder without downloading or installing it.
+        #[arg(long, conflicts_with_all = ["url", "package", "list"])]
+        check_package: Option<PathBuf>,
         #[arg(long)]
         destination: Option<PathBuf>,
     },
@@ -442,11 +445,14 @@ fn main() -> anyhow::Result<()> {
             url,
             confirm_original,
             inspect_url,
+            check_package,
             destination,
         } => {
             let mut command =
                 openrailsrs_content::installer_command().map_err(anyhow::Error::msg)?;
-            if list || (package.is_none() && url.is_none()) {
+            if let Some(path) = check_package {
+                command.arg("--check-package").arg(path);
+            } else if list || (package.is_none() && url.is_none()) {
                 command.arg("--list");
             } else if let Some(package) = package {
                 command.args(["--package", &package]);

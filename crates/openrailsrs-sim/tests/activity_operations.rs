@@ -122,7 +122,7 @@ fn declared_native_success_is_terminal_and_survives_resume() {
     );
 }
 
-fn loads_by_uid(s: &LiveDriveSession) -> std::collections::BTreeMap<u32, f64> {
+fn loads_by_uid(s: &LiveDriveSession) -> std::collections::BTreeMap<u64, f64> {
     s.state
         .freight
         .iter()

@@ -9,13 +9,13 @@ pub enum ConsistEntry {
     Engine {
         path: String,
         /// MSTS/OR `UiD` when present.
-        uid: Option<u32>,
+        uid: Option<i32>,
         /// True when the entry has a `Flip` field (any form).
         flipped: bool,
     },
     Wagon {
         path: String,
-        uid: Option<u32>,
+        uid: Option<i32>,
         flipped: bool,
     },
 }
@@ -27,7 +27,7 @@ impl ConsistEntry {
         }
     }
 
-    pub fn uid(&self) -> Option<u32> {
+    pub fn uid(&self) -> Option<i32> {
         match self {
             Self::Engine { uid, .. } | Self::Wagon { uid, .. } => *uid,
         }
@@ -84,7 +84,7 @@ fn collect_entries(ast: &Ast, out: &mut Vec<ConsistEntry>) -> Result<(), FormatE
 }
 
 fn parse_engine_entry(items: &[Ast]) -> Result<Option<ConsistEntry>, FormatError> {
-    let meta = entry_meta(items);
+    let meta = entry_meta(items)?;
     if items.len() >= 2
         && let Some(path) = path_from_simple_entry(&items[1])
     {
@@ -110,7 +110,7 @@ fn parse_engine_entry(items: &[Ast]) -> Result<Option<ConsistEntry>, FormatError
 }
 
 fn parse_wagon_entry(items: &[Ast]) -> Result<Option<ConsistEntry>, FormatError> {
-    let meta = entry_meta(items);
+    let meta = entry_meta(items)?;
     if items.len() >= 2
         && let Some(path) = path_from_simple_entry(&items[1])
     {
@@ -137,33 +137,44 @@ fn parse_wagon_entry(items: &[Ast]) -> Result<Option<ConsistEntry>, FormatError>
 
 #[derive(Clone, Copy, Default)]
 struct EntryMeta {
-    uid: Option<u32>,
+    uid: Option<i32>,
     flipped: bool,
 }
 
 /// Collect `UiD` / `Flip` from an Engine/Wagon block (any nesting depth of direct children).
-fn entry_meta(items: &[Ast]) -> EntryMeta {
+fn entry_meta(items: &[Ast]) -> Result<EntryMeta, FormatError> {
     let mut meta = EntryMeta::default();
     for item in items.iter().skip(1) {
-        scan_entry_meta(item, &mut meta);
+        scan_entry_meta(item, &mut meta)?;
     }
-    meta
+    Ok(meta)
 }
 
-fn scan_entry_meta(ast: &Ast, meta: &mut EntryMeta) {
+fn scan_entry_meta(ast: &Ast, meta: &mut EntryMeta) -> Result<(), FormatError> {
     let Ast::List(sub) = ast else {
-        return;
+        return Ok(());
     };
     let Some(Ast::Atom(Atom::Symbol(tag))) = sub.first() else {
-        return;
+        return Ok(());
     };
     if tag.eq_ignore_ascii_case("UiD") {
-        if let Some(Ast::Atom(at)) = sub.get(1)
-            && let Some(n) = super::atom_to_number(at)
-        {
-            meta.uid = Some(n as u32);
-        }
-        return;
+        let n = sub.get(1).and_then(|a| match a {
+            Ast::Atom(at) => super::atom_to_number(at),
+            _ => None,
+        });
+        meta.uid = Some(
+            n.filter(|n| {
+                n.is_finite()
+                    && n.fract() == 0.
+                    && (f64::from(i32::MIN)..=f64::from(i32::MAX)).contains(n)
+            })
+            .ok_or_else(|| FormatError::UnexpectedAtom {
+                key: "UiD".into(),
+                context: "TrainCfg".into(),
+                expected: "signed 32-bit integer".into(),
+            })? as i32,
+        );
+        return Ok(());
     }
     if tag.eq_ignore_ascii_case("Flip") {
         // MSTS/OR: `Flip ( )`, `Flip ( 1 )`, nested `Flip ( 0 )`, or bare presence.
@@ -177,6 +188,7 @@ fn scan_entry_meta(ast: &Ast, meta: &mut EntryMeta) {
             },
         };
     }
+    Ok(())
 }
 
 fn flip_flag_from_atom(at: &Atom) -> bool {
@@ -238,6 +250,25 @@ fn ast_atom_string(ast: &Ast) -> Option<String> {
 mod tests {
     use super::*;
     use crate::parser::parse_from_first_paren;
+
+    #[test]
+    fn signed_native_uids_are_exact_and_malformed_ids_are_rejected() {
+        let ast = parse_from_first_paren("(Train (Engine power.eng (UiD -8)) (Wagon tender.wag (UiD -7)) (Wagon coach.wag (UiD 4)))").unwrap();
+        let con = ConsistFile::from_ast(&ast).unwrap();
+        assert_eq!(
+            con.entries
+                .iter()
+                .map(ConsistEntry::uid)
+                .collect::<Vec<_>>(),
+            [Some(-8), Some(-7), Some(4)]
+        );
+        for invalid in ["1.5", "2147483648", "-2147483649", "oops"] {
+            let ast =
+                parse_from_first_paren(&format!("(Train (Engine power.eng (UiD {invalid})))"))
+                    .unwrap();
+            assert!(ConsistFile::from_ast(&ast).is_err(), "{invalid}");
+        }
+    }
 
     #[test]
     fn parse_msts_traincfg_engine_data() {

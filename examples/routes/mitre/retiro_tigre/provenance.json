@@ -1,0 +1,98 @@
+{
+  "distance_m": 27925.931,
+  "stations": [
+    {
+      "node": "n1618345519",
+      "name": "Retiro"
+    },
+    {
+      "node": "n6802197551",
+      "name": "Lisandro de la Torre"
+    },
+    {
+      "node": "n6463425690",
+      "name": "Belgrano C"
+    },
+    {
+      "node": "n290550420",
+      "name": "Núñez"
+    },
+    {
+      "node": "n30419076",
+      "name": "Rivadavia"
+    },
+    {
+      "node": "n30419070",
+      "name": "Vicente López"
+    },
+    {
+      "node": "n30419065",
+      "name": "Olivos"
+    },
+    {
+      "node": "n2809271009",
+      "name": "La Lucila"
+    },
+    {
+      "node": "n2809270698",
+      "name": "Martínez"
+    },
+    {
+      "node": "n2809270690",
+      "name": "Acassuso"
+    },
+    {
+      "node": "n3651119570",
+      "name": "San Isidro"
+    },
+    {
+      "node": "n2809270670",
+      "name": "Beccar"
+    },
+    {
+      "node": "n2809270647",
+      "name": "Victoria"
+    },
+    {
+      "node": "n2809270635",
+      "name": "Virreyes"
+    },
+    {
+      "node": "n3338725240",
+      "name": "San Fernando"
+    },
+    {
+      "node": "n2809270617",
+      "name": "Carupá"
+    },
+    {
+      "node": "n31065589",
+      "name": "Tigre"
+    }
+  ],
+  "source": "OpenStreetMap contributors",
+  "license": "ODbL-1.0",
+  "source_extracts": {
+    "mitre-tail.osm": "93dbbd91417ecf501e0f17b90eecd5113c805938e2e844901866ab28f57d963a",
+    "mitre-east-tail.osm": "cbf2187defbf522dae1af02b06806f45422b8e12fac37678de8b325311b843d1"
+  },
+  "projection_fit": [
+    [
+      91581.94276003841,
+      5356020.016509189
+    ],
+    [
+      111195.65083450094,
+      3841951.9160900246
+    ]
+  ],
+  "reference": "Existing OSM graph plus official API map extracts; no synthetic Talar or Delta connection",
+  "scope": "Topology and own practice timing only; not native FCGBM scenery, official timetables, grades or certified train physics",
+  "source_urls": [
+    "https://api.openstreetmap.org/api/0.6/map?bbox=-58.606,-34.474,-58.568,-34.406",
+    "https://api.openstreetmap.org/api/0.6/map?bbox=-58.570,-34.474,-58.545,-34.428"
+  ],
+  "base_graph": "examples/routes/mitre/track.toml (original OSM import; synthetic Talar/Delta nodes excluded)",
+  "track_sha256": "50073261be0f7e02fa4aafbf94a472c37c01bd9186c5f843d025ed4c7cc7c739",
+  "practice_timing": "Own CPU service with original Toshiba definitions, rounded arrivals plus dwell/margin; not an official timetable. Terminal stopping marker is 40m before the OSM node to retain braking space."
+}

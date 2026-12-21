@@ -324,7 +324,7 @@ mod tests {
     fn ordering_keeps_identity_and_filtered_favorites_first() {
         let tmp = tempfile::tempdir().unwrap();
         let mut menu = PlayerLaunchMenu::discover(tmp.path(), None);
-        menu.routes = vec!["Zulu".into(), "Álamo".into(), "Beta".into()];
+        menu.test_playable_routes(vec!["Zulu".into(), "Álamo".into(), "Beta".into()]);
         menu.route = 0;
         let mut settings = PlayerSettings::default();
         let mut search = ChoiceSearch::default();

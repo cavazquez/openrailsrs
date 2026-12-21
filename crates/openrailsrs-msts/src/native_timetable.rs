@@ -265,6 +265,44 @@ pub(crate) fn apply_legs(
     graph: &TrackGraph,
     route: &mut RouteSection,
 ) -> Result<(), MstsError> {
+    apply_legs_with_policy(activity, tdb, graph, route, false)
+}
+
+/// OR Train.BuildStationList repairs signed TRF clocks and logs stations which
+/// no longer occur on an AI subpath. The train and its original PAT are retained.
+pub(crate) fn apply_traffic(
+    activity: &ActivityFile,
+    tdb: &TrackDbFile,
+    graph: &TrackGraph,
+    route: &mut RouteSection,
+) -> Result<(), MstsError> {
+    let mut traffic = activity.clone();
+    for record in &mut traffic.player_stops {
+        if record.arrival_time_s < 0. {
+            record.arrival_time_s = if record.departure_time_s < 0. {
+                traffic.start_time_s
+            } else {
+                record.departure_time_s.min(traffic.start_time_s)
+            };
+        }
+        if record.departure_time_s < 0. {
+            record.departure_time_s = record.arrival_time_s.max(traffic.start_time_s);
+        }
+    }
+    if route.legs.is_empty() {
+        apply(&traffic, tdb, graph, route)
+    } else {
+        apply_legs_with_policy(&traffic, tdb, graph, route, true)
+    }
+}
+
+fn apply_legs_with_policy(
+    activity: &ActivityFile,
+    tdb: &TrackDbFile,
+    graph: &TrackGraph,
+    route: &mut RouteSection,
+    skip_unmatched: bool,
+) -> Result<(), MstsError> {
     let mut previous = -1.0;
     let mut boarded = 0u32;
     for record in &activity.player_stops {
@@ -312,15 +350,20 @@ pub(crate) fn apply_legs(
             }
             prefix += leg.end_chainage_m - leg.start_offset_m;
         }
-        let (distance, index, mut stop) = candidates
-            .into_iter()
-            .min_by(|a, b| a.0.total_cmp(&b.0))
-            .ok_or_else(|| {
-                MstsError::msg(format!(
-                    "Native platform {} is outside the ordered operational PAT",
-                    record.platform_start_id
-                ))
-            })?;
+        let candidate = candidates.into_iter().min_by(|a, b| a.0.total_cmp(&b.0));
+        let Some((distance, index, mut stop)) = candidate else {
+            let message = format!(
+                "Native platform {} is outside the ordered operational PAT",
+                record.platform_start_id
+            );
+            if skip_unmatched {
+                eprintln!(
+                    "Native traffic warning: {message}; station omitted as in OR 1.6.1 Train.BuildStationList"
+                );
+                continue;
+            }
+            return Err(MstsError::msg(message));
+        };
         let terminal =
             index + 1 == route.legs.len() && record == activity.player_stops.last().unwrap();
         if terminal {

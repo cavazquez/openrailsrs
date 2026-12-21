@@ -170,6 +170,7 @@ pub(super) fn load(key: &TrainKey) -> Result<TrainResult, String> {
             disk,
             geometry: geometry_bytes as u64,
             textures: texture_bytes as u64,
+            ..Default::default()
         },
         models,
         textures,

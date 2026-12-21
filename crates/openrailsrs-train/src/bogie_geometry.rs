@@ -150,8 +150,13 @@ impl VehicleBogieModel {
         }
     }
     pub fn valid(&self) -> bool {
-        (100. ..=1_000_000.).contains(&self.mass_kg)
-            && (0.5..=100.).contains(&self.body_length_m)
+        // MSTSWagon accepts near-massless formation spacers with a 0.1 kg
+        // runtime floor. Their authored length still occupies the track.
+        (0.1..=1_000_000.).contains(&self.mass_kg)
+            // Native formations can include a separately coupled tail lamp
+            // whose authored Size.Z is shorter than half a metre.
+            && self.body_length_m > 0.
+            && self.body_length_m <= 100.
             && self
                 .support_offsets_m
                 .iter()
@@ -324,6 +329,46 @@ pub fn load_models_for_consist(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn native_gap_keeps_length_and_uses_the_or_runtime_mass_floor() {
+        let temp = tempfile::tempdir().unwrap();
+        let wagon = temp.path().join("gap.wag");
+        let con = temp.path().join("own.con");
+        let text = "Wagon ( gap Type ( Freight ) Size ( 0m 0m 18.4615m ) Mass ( .0000001t ) NumWheels ( 8 ) MaxBrakeForce ( 50kN ) )";
+        std::fs::write(&wagon, text).unwrap();
+        std::fs::write(&con, "(Train (Wagon gap.wag (UiD 1)))").unwrap();
+        let ast = openrailsrs_formats::parse_vehicle_text(text).unwrap();
+        let authored = openrailsrs_formats::WagonFile::from_ast(&ast).unwrap();
+        assert!((authored.mass_kg - 0.0001).abs() < 1e-12);
+        let consist = crate::load_consist_from_path(&con).unwrap();
+        assert_eq!(consist.vehicles.len(), 1);
+        assert_eq!(consist.total_mass_kg(), 0.1);
+        assert_eq!(consist.vehicle_lengths_m(), [18.4615]);
+        let models = load_models_for_consist(&con, temp.path(), &consist).unwrap();
+        assert_eq!(models[0].mass_kg, 0.1);
+        assert_eq!(models[0].body_length_m, 18.4615);
+        assert_eq!(std::fs::read_to_string(wagon).unwrap(), text);
+        for invalid in [0., -1., f64::NAN, f64::INFINITY] {
+            let mut model = models[0].clone();
+            model.mass_kg = invalid;
+            assert!(!model.valid());
+        }
+    }
+    #[test]
+    fn native_tail_lamp_keeps_its_authored_short_body() {
+        let ast = openrailsrs_formats::parse_vehicle_text(
+            "Wagon ( lamp NumWheels ( 2 ) CentreOfGravity ( 0m 0m 0m ) )",
+        )
+        .unwrap();
+        let model = parse_bogie_model(&ast, false, 0.213462);
+        assert_eq!(model.body_length_m, 0.213462);
+        assert_eq!(model.axles, 2);
+        assert_eq!(model.cog_height_m, 0.0);
+        assert!(model.valid());
+        for length in [0.0, -0.1, f64::NAN, f64::INFINITY] {
+            assert!(!VehicleBogieModel::for_length(length).valid());
+        }
+    }
     #[test]
     fn authored_geometry_and_units_are_independent_of_shape_yaw() {
         let ast = openrailsrs_formats::parse_vehicle_text("Wagon ( own Type ( Passenger ) NumWheels ( 4 ) ORTSNumberBogies ( 2 ) ORTSLengthBogieCentre ( 40ft ) ORTSRigidWheelBase ( 8ft ) ORTSTrackGauge ( 1000mm ) CentreOfGravity ( 0 1.6m 0 ) ORTSMaximumWheelFlangeAngle ( 70deg ) ORTSWheelFlangeLength ( 1in ) )").unwrap();

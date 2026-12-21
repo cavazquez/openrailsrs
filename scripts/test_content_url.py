@@ -44,7 +44,7 @@ class UrlContent(unittest.TestCase):
               'https://github.com@evil.test/a/b', 'https://u:p@github.com/a/b',
               'https://github.com:8443/a/b','https://github.com/a/b?token=secret',
               'https://github.com/a/b/tree/main', 'https://api.github.com/a/b',
-              'https://github.com/../..', 'https://other-author.test/content.zip']
+              'https://github.com/../..', 'https://other-author.test/download']
         for url in urls:
             with self.subTest(url=url),self.assertRaises(ValueError): content.source_from_url(url)
 

@@ -19,6 +19,7 @@ import time
 from urllib.parse import urlparse
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 import zipfile
+import content_package as packages
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = Path(__file__).with_name('official-catalog.json')
@@ -46,6 +47,23 @@ def source_from_url(url, confirmed=False):
     if not isinstance(url, str) or len(url) > 2048 or any(c.isspace() or ord(c) < 32 or ord(c) == 127 for c in url):
         raise ValueError('URL inválida: pegá un enlace HTTPS completo sin espacios')
     u = urlparse(url)
+    # Explicit author-package URLs use their own public HTTPS transport and
+    # namespace. Legacy catalogue/repository resolution remains unchanged.
+    github_repository = u.hostname == 'github.com' and (
+        re.fullmatch(r'/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:\.git)?/?', u.path)
+        or re.fullmatch(r'/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/archive/.+\.zip', u.path))
+    known_zip = any(url == entry['url'] for entry in catalog()['routes'])
+    if not github_repository and not known_zip and (
+            u.path.endswith('/' + packages.MANIFEST) or u.path.lower().endswith('.zip')):
+        packages.public_url(url)
+        kind = 'package-manifest' if u.path.endswith('/' + packages.MANIFEST) else 'package-zip'
+        # DNS hostnames ignore case; URL paths do not. Preserve path identity.
+        normalized = u._replace(netloc=u.netloc.lower()).geturl()
+        return dict(id='url-package-' + hashlib.sha256(normalized.encode()).hexdigest(),
+                    name=normalized, author={'name': u.hostname}, compensation='free',
+                    url=normalized, source_url=normalized, input_url=normalized,
+                    package_type=kind, user_source=True, downloadSize=0, installSize=0,
+                    requires_confirmation=not confirmed, original_confirmed=bool(confirmed))
     validate_download_url(url)
     if u.query or u.fragment:
         raise ValueError('Pegá el enlace del repositorio o ZIP sin parámetros ni fragmentos')
@@ -129,6 +147,9 @@ def player_data_dir(env=None, platform=None):
 def provider(entry):
     if entry['compensation'] != 'free':
         return None
+    if entry.get('package_type') in ('package-manifest', 'package-zip'):
+        packages.public_url(entry['url'])
+        return entry['package_type']
     u = urlparse(entry['url'])
     if u.scheme != 'https' or u.username or u.password or u.port not in (None, 443):
         return None
@@ -149,6 +170,9 @@ def emit(phase, **fields):
             if isinstance(summary.get(key), list):
                 summary[key + '_count'] = len(summary[key])
                 summary[key] = summary[key][:16]
+        if isinstance(summary.get('package_manifest'), dict):
+            summary['package_manifest'] = {k: v for k, v in summary['package_manifest'].items()
+                                           if k != 'dependencies'}
         summary['inventory_truncated_in_event'] = True
         fields['manifest'] = summary
         fields['manifest_path'] = str(Path(fields['path']) / 'openrailsrs-content.json')
@@ -216,6 +240,14 @@ def https_open(url):
 
 
 def resolve_download(entry):
+    if provider(entry) == 'package-zip':
+        return entry['url'], None
+    if provider(entry) == 'package-manifest':
+        manifest = packages.read_remote_manifest(entry['url'])
+        entry['_package_manifest'] = packages.package_metadata(manifest)
+        entry['_expected_sha256'] = manifest['archive']['sha256']
+        entry['name'], entry['author'] = manifest['name'], manifest['author']
+        return manifest['archive']['url'], None
     if provider(entry) == 'zip':
         return entry['url'], None
     if provider(entry) != 'github':
@@ -249,6 +281,14 @@ def resolve_download(entry):
 def inspect_source(entry):
     """Validate an accessible repository without downloading its archive."""
     preview = entry.copy()
+    if provider(preview) == 'package-manifest':
+        archive_url, _ = resolve_download(preview)
+        preview['package_manifest'] = preview.pop('_package_manifest')
+        preview['archive_url'] = archive_url
+        preview['archive_sha256'] = preview.pop('_expected_sha256')
+        return preview
+    if provider(preview) == 'package-zip':
+        return preview
     if provider(entry) == 'github':
         _, revision = resolve_download(entry)
         preview['resolved_repository'] = revision['repository']
@@ -275,7 +315,12 @@ def installed_match(entry, destination, revision=None, headers=None):
             manifest = json.loads(metadata.read_text())
             if not isinstance(manifest, dict) or not any(
                     manifest.get('advertised_url') == source['url']
-                    and manifest.get('package') == source['name'] for source in sources):
+                    and (manifest.get('source_id') == source['id']
+                         or manifest.get('package') == source['name']) for source in sources):
+                continue
+            if entry.get('_expected_sha256') and (
+                    manifest.get('download_sha256') != entry['_expected_sha256']
+                    or manifest.get('package_manifest') != entry['_package_manifest']):
                 continue
             same_revision = (revision and isinstance(manifest.get('revision'), dict)
                 and all(revision.get(k) == manifest['revision'].get(k) for k in ('repository', 'commit')))
@@ -383,7 +428,12 @@ def discover_stock(directory):
                   if p.is_file() and p.suffix.casefold() in ('.eng', '.wag'))
 
 
-def install(entry, destination, cancel_file=None, opener=https_open):
+def install(entry, destination, cancel_file=None, opener=None):
+    entry = entry.copy()
+    if entry.get('user_source') and not entry.get('original_confirmed'):
+        raise ValueError('Confirmá que el enlace corresponde al origen autorizado del autor')
+    package_provider = provider(entry) in ('package-manifest', 'package-zip')
+    opener = opener or (packages.public_open if package_provider else https_open)
     destination = destination.resolve()
     destination.mkdir(parents=True, exist_ok=True)
     lock = destination / ('.' + entry['id'] + '.lock')
@@ -409,7 +459,7 @@ def install(entry, destination, cancel_file=None, opener=https_open):
                 if existing:
                     return existing
                 final_url = response.geturl() if hasattr(response, 'geturl') else url
-                validate_redirect(url, final_url)
+                (packages.same_origin if package_provider else validate_redirect)(url, final_url)
                 length = response.headers.get('Content-Length')
                 last_modified = response.headers.get('Last-Modified')
                 entity_tag = response.headers.get('ETag')
@@ -431,6 +481,8 @@ def install(entry, destination, cancel_file=None, opener=https_open):
                 if total is not None and done != total:
                     raise ValueError('Descarga incompleta')
             checksum = digest.hexdigest()
+            if entry.get('_expected_sha256') and checksum != entry['_expected_sha256']:
+                raise ValueError('El SHA-256 del ZIP no coincide con el manifiesto del autor')
             final = destination / (entry['id'] + '-' + checksum[:16])
             if final.exists():
                 metadata = final / 'openrailsrs-content.json'
@@ -441,14 +493,28 @@ def install(entry, destination, cancel_file=None, opener=https_open):
                     raise ValueError('Manifiesto de instalación inválido')
                 if manifest['download_sha256'] != checksum:
                     raise ValueError('La instalación existente tiene otra identidad')
+                if entry.get('_package_manifest') and manifest.get('package_manifest') != entry['_package_manifest']:
+                    raise ValueError('Los metadatos del ZIP no coinciden con el manifiesto del autor')
                 emit('complete', path=str(final), manifest=manifest, reused=True)
                 return final
             unpacked = stage / 'content'
             unpacked.mkdir()
             installed = extract(archive, unpacked, cancel_file=cancel_file)
             cancelled(cancel_file)
-            routes = discover_content(unpacked)
-            stock_files = discover_stock(unpacked)
+            package_root, authored = packages.find_manifest(unpacked, required=package_provider)
+            trainset_roots = []
+            if authored is not None:
+                authored = packages.package_metadata(authored)
+                if entry.get('_package_manifest') and authored != entry['_package_manifest']:
+                    raise ValueError('El manifiesto del ZIP no coincide con el publicado por el autor')
+                routes, stock_files, trainset_roots = packages.validate_layout(package_root, authored)
+                prefix = package_root.relative_to(unpacked)
+                routes = [(prefix / p).as_posix() for p in routes]
+                stock_files = [(prefix / p).as_posix() for p in stock_files]
+                trainset_roots = [(prefix / p).as_posix() for p in trainset_roots]
+            else:
+                routes = discover_content(unpacked)
+                stock_files = discover_stock(unpacked)
             if len(stock_files) > 20000:
                 raise ValueError('El paquete contiene demasiados vehículos')
             # Preserve relative references and all author licence files.
@@ -458,9 +524,9 @@ def install(entry, destination, cancel_file=None, opener=https_open):
                     source_date = parsedate_to_datetime(last_modified).astimezone(timezone.utc).isoformat()
                 except (ValueError, TypeError, OverflowError):
                     pass
-            manifest = dict(version=2, package=entry['name'],
+            manifest = dict(version=2, package=authored['name'] if authored else entry['name'], source_id=entry['id'],
                 catalog_source=entry.get('source_url', catalog()['source_url']),
-                author=entry['author'], advertised_url=entry['url'], original_url=entry.get('input_url', entry['url']), download_url=url,
+                author=authored['author'] if authored else entry['author'], advertised_url=entry['url'], original_url=entry.get('input_url', entry['url']), download_url=url,
                 final_download_url=final_url,
                 revision=revision, download_sha256=checksum, download_bytes=done,
                 source_date=source_date, source_date_kind='repository' if revision else 'last-modified',
@@ -469,6 +535,10 @@ def install(entry, destination, cancel_file=None, opener=https_open):
                 install_bytes=installed, routes=routes, stock_files=stock_files,
                 origin_verification='player_confirmed' if entry.get('user_source') else 'catalogue',
                 audit='pending; resource completeness does not guarantee systems parity')
+            if authored:
+                manifest.update(package_manifest=authored,
+                                package_root=package_root.relative_to(unpacked).as_posix(),
+                                trainset_roots=trainset_roots)
             (unpacked / 'openrailsrs-content.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n')
             cancelled(cancel_file)
             os.rename(unpacked, final)
@@ -481,8 +551,9 @@ def install(entry, destination, cancel_file=None, opener=https_open):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--list', action='store_true')
+    p.add_argument('--check-package', type=Path, help='Validar una carpeta de paquete sin red ni instalación')
     p.add_argument('--package', help='Stable id from --list, e.g. demo-model-1 or chiltern')
-    p.add_argument('--url', help='Repositorio original o ZIP directo de un proveedor admitido')
+    p.add_argument('--url', help='Repositorio original, ZIP de paquete o manifiesto HTTPS del autor')
     p.add_argument('--inspect-url', action='store_true', help='Resolver el origen sin descargar')
     p.add_argument('--confirm-original', action='store_true', help='Confirmar que un origen fuera del catálogo pertenece al autor')
     p.add_argument('--revision', help='Rama, etiqueta o commit del repositorio original')
@@ -491,6 +562,15 @@ def main():
     p.add_argument('--cancel-file', type=Path)
     a = p.parse_args()
     data = catalog()
+    if a.check_package:
+        try:
+            root, manifest = packages.find_manifest(a.check_package.resolve(), required=True)
+            routes, stock, trainsets = packages.validate_layout(root, manifest)
+            print(json.dumps(dict(package=manifest['name'], contents=manifest['contents'],
+                                  routes=routes, stock_files=stock, trainset_roots=trainsets), ensure_ascii=False))
+        except (ValueError, OSError) as error:
+            p.error(str(error))
+        return
     if a.list:
         print(json.dumps(data, ensure_ascii=False, indent=2))
         return
@@ -501,7 +581,7 @@ def main():
                 print(json.dumps(inspect_source(entry), ensure_ascii=False))
                 return
             if entry.get('requires_confirmation'):
-                p.error('Este origen no está en el catálogo. Verificá que sea el repositorio original del autor y usá --confirm-original')
+                p.error('Este origen no está en el catálogo. Verificá que sea el origen autorizado del autor y usá --confirm-original')
         except (ValueError, OSError) as error:
             p.error(f'No se pudo resolver el origen: {error}. Revisá el enlace público y la conexión.')
     else:

@@ -360,15 +360,27 @@ fn run() -> Result<bool> {
                     outside_c: outside,
                     brake_release,
                     brake_pipe_absolute_psi: number(c, "pipe_absolute_psi")? as f32,
-                    has_tender_coupled: !profile.tender_required,
+                    has_tender_coupled: config["tender_attached"]
+                        .as_bool()
+                        .unwrap_or(!profile.tender_required),
+                    blowdown_open: c["blowdown"].as_bool().unwrap_or(false),
+                    sander: c["sander"].as_bool().unwrap_or(false),
                     generator_steam_effects: profile.generator_fitted,
                     ..Default::default()
                 },
                 dt,
             );
         }
-        let r = rust_sample(&native);
-        let n = native_sample(row)?;
+        let mut r = rust_sample(&native);
+        let mut n = native_sample(row)?;
+        if config["auxiliaries"] == true {
+            r["blowdown_kg_s"] = json!(native.BlowdownSteamUsageLBpS as f64 * 0.45359237);
+            r["sanding_kg_s"] = json!(native.SandingSteamUsageLBpS as f64 * 0.45359237);
+            n["blowdown_kg_s"] =
+                json!(number(&row["locomotive"], "BlowdownSteamUsageLBpS")? * 0.45359237);
+            n["sanding_kg_s"] =
+                json!(number(&row["locomotive"], "SandingSteamUsageLBpS")? * 0.45359237);
+        }
         for (key, value) in r.as_object().ok_or("Invalid Rust sample")? {
             let rust = value.as_f64().ok_or("Nonfinite Rust sample")?;
             let expected = number(&n, key)?;

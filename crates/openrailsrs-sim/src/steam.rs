@@ -23,6 +23,7 @@ pub struct SteamControls {
     pub blower: bool,
     pub cylinder_cocks: bool,
     pub compound_bypass: bool,
+    pub blowdown: bool,
 }
 impl Default for SteamControls {
     fn default() -> Self {
@@ -36,6 +37,7 @@ impl Default for SteamControls {
             blower: false,
             cylinder_cocks: false,
             compound_bypass: false,
+            blowdown: false,
         }
     }
 }
@@ -51,6 +53,7 @@ pub enum SteamCommand {
     Blower,
     CylinderCocks,
     CompoundStartingValve,
+    Blowdown,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -180,6 +183,9 @@ impl BoilerState {
             Injector2 => self.controls.injector2 = !self.controls.injector2,
             Blower => self.controls.blower = !self.controls.blower,
             CylinderCocks => self.controls.cylinder_cocks = !self.controls.cylinder_cocks,
+            Blowdown if self.native_or161.is_some() => {
+                self.controls.blowdown = !self.controls.blowdown
+            }
             CompoundStartingValve if self.native_or161.is_none() => {
                 self.controls.compound_bypass = !self.controls.compound_bypass
             }

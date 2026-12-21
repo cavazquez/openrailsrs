@@ -95,7 +95,7 @@ fn build_live_gameplay(
             node_chainages.push((edge.to.0.as_str(), cum));
         }
     }
-    for stop in stops {
+    for (index, stop) in stops.iter().enumerate() {
         let to_id = &stop.node;
         if let Some((_, distance)) = node_chainages.iter().find(|(n, _)| *n == to_id) {
             let target_distance = distance + stop.offset_m;
@@ -121,7 +121,10 @@ fn build_live_gameplay(
                 depart_s: stop.depart_s,
                 dwell_s: stop.dwell_s,
                 name: stop.name.clone().unwrap_or(name),
-                is_terminal: to_id == &scenario.route.destination,
+                // Several native platforms can share the final TDB vector
+                // and its endpoint node, with distinct offsets. Only the last
+                // scheduled stop can finish the service.
+                is_terminal: index + 1 == stops.len() && to_id == &scenario.route.destination,
                 passengers_on: stop.passengers_on,
                 passengers_off: stop.passengers_off,
             });
@@ -662,7 +665,18 @@ impl LiveDriveSession {
 
     pub fn from_scenario(scenario_dir: &Path, scenario: &ScenarioFile) -> Result<Self, SimError> {
         let route_dir = scenario_dir.join(&scenario.route.path);
-        let mut graph = load_track_graph_from_route_dir(&route_dir)?;
+        let graph = load_track_graph_from_route_dir(&route_dir)?;
+        Self::from_scenario_with_graph(scenario_dir, scenario, graph)
+    }
+
+    /// Traffic actors clone the unmodified route, never another train's point
+    /// positions, freight speed caps or incident state.
+    pub(crate) fn from_scenario_with_graph(
+        scenario_dir: &Path,
+        scenario: &ScenarioFile,
+        mut graph: TrackGraph,
+    ) -> Result<Self, SimError> {
+        let route_dir = scenario_dir.join(&scenario.route.path);
         crate::freight::cap_graph(&mut graph, scenario.train.freight.as_ref());
         crate::path::apply_route_switches(&mut graph, &scenario.route)?;
         for cap in &scenario.route.edge_speed_limits {
@@ -894,7 +908,7 @@ impl LiveDriveSession {
         state.boiler_state = consist
             .aggregate_steam_params()
             .map(|p| crate::steam::BoilerState::from_params(&p));
-        crate::steam_equipment::configure(&mut state, &consist).map_err(SimError::Msg)?;
+        crate::steam_equipment::configure(&mut state, &consist, &physics).map_err(SimError::Msg)?;
         state.diesel.initialize(&physics.diesel);
         if !physics.diesel_engines.is_empty() {
             state.diesel_rpm = physics
@@ -2437,10 +2451,14 @@ impl LiveDriveSession {
                 .map(|d| (2.0 * 0.22 * (d - 4.0).max(0.0)).sqrt())
                 .unwrap_or(f64::INFINITY),
         );
-        if self
-            .distance_to_next_stop_m()
-            .is_some_and(|d| d <= STOP_POSITION_TOLERANCE_M)
-            && v <= STOP_SPEED_TOLERANCE_MPS
+        // A zero-speed target must keep braking below the cruise deadband.
+        // Coasting at 0.10..0.15 m/s otherwise prevents a station arrival and
+        // eventually carries the train past the stop (notably LIRR AI).
+        if cap <= STOP_SPEED_TOLERANCE_MPS
+            || self
+                .distance_to_next_stop_m()
+                .is_some_and(|d| d <= STOP_POSITION_TOLERANCE_M)
+                && v <= STOP_SPEED_TOLERANCE_MPS
         {
             self.driver_throttle = 0.0;
             self.driver_brake = 1.0;
@@ -2587,6 +2605,76 @@ mod tests {
     use super::*;
     use openrailsrs_scenarios::load_scenario;
     use std::path::PathBuf;
+
+    #[test]
+    fn intermediate_platforms_on_the_terminal_vector_do_not_end_the_service() {
+        let path =
+            PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/smoke/scenario.toml");
+        let mut scenario = load_scenario(&path).unwrap();
+        let mut first = scenario.route.stops[0].clone();
+        first.node.clone_from(&scenario.route.destination);
+        first.offset_m = -200.0;
+        first.name = Some("Intermediate platform".into());
+        first.arrive_s = 0.0;
+        first.depart_s = 0.0;
+        first.dwell_s = 0.0;
+        let mut last = first.clone();
+        last.offset_m = -100.0;
+        last.name = Some("Terminal platform".into());
+        scenario.route.stops = vec![first, last];
+        let mut session =
+            LiveDriveSession::from_scenario(path.parent().unwrap(), &scenario).unwrap();
+        assert!(!session.gameplay.stop_targets[0].is_terminal);
+        assert!(session.gameplay.stop_targets[1].is_terminal);
+        while !session.arrived && session.time_s() < 1000.0 {
+            session.step_autodrive(0.5, 0.75, |_| {});
+        }
+        assert_eq!(session.gameplay.phase, ServicePhase::Completed);
+        assert_eq!(session.gameplay.stop_results.len(), 2);
+        assert_eq!(
+            session.gameplay.stop_results[0].name,
+            "Intermediate platform"
+        );
+        assert_eq!(session.gameplay.stop_results[1].name, "Terminal platform");
+        assert!(session.head_chainage_m() < session.path_data.total_length_m() - 50.0);
+    }
+
+    #[test]
+    fn automatic_station_approach_brakes_below_the_cruise_deadband() {
+        let path =
+            PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/smoke/scenario.toml");
+        let scenario = load_scenario(&path).unwrap();
+        let mut session =
+            LiveDriveSession::from_scenario(path.parent().unwrap(), &scenario).unwrap();
+        session.gameplay.phase = ServicePhase::Approaching;
+        let mut stop = session.gameplay.stop_targets[0].clone();
+        stop.cum_dist_m = session.gameplay_chainage_m() + 2.0;
+        stop.dwell_s = 0.0;
+        stop.arrive_s = 0.0;
+        stop.depart_s = 0.0;
+        session.gameplay.stop_targets = vec![stop];
+        session.gameplay.next_stop_idx = 0;
+        session.gameplay.stop_results.clear();
+        // This velocity fell through both the old braking threshold (0.15)
+        // and the station arrival threshold (0.10).
+        session.state.velocity_mps = 0.14;
+        for vehicle in &mut session.state.vehicles {
+            vehicle.velocity_mps = 0.14;
+        }
+        session.autodrive_inputs(0.75);
+        assert_eq!(session.driver_brake, 1.0);
+        assert_eq!(session.driver_throttle, 0.0);
+        for _ in 0..400 {
+            session.step_autodrive(0.05, 0.75, |_| {});
+            if !session.gameplay.stop_results.is_empty() {
+                break;
+            }
+        }
+        assert!(session.gameplay.failure.is_none());
+        let arrival = &session.gameplay.stop_results[0];
+        assert!(arrival.arrival_speed_mps <= STOP_SPEED_TOLERANCE_MPS);
+        assert!(arrival.position_error_m <= STOP_POSITION_TOLERANCE_M);
+    }
 
     #[test]
     fn reverser_keys_visit_neutral_and_reject_reversing_a_moving_train() {

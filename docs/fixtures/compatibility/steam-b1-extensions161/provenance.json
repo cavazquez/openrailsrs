@@ -1,0 +1,62 @@
+{
+  "reference_sha256": "19145f5f5dfe2b90d5031fb439ce28d53065d40649d3fbcbf06c01d81081b8d6",
+  "raw_manifest_sha256": "c329df114f8441b7d3a243d3015230fee991624923bb1f1e007ab69a9813d859",
+  "raw_files_sha256": {
+    "registration.json": "3ab2203a09b77f008d473ba8a45241ece79d12912c0aba3e76a7dcad24524dd4",
+    "input.json": "b77de38f6aba068017b723d4d401c52ea20eb89ae78c3690bec08bc536a3c574",
+    "protocol.json": "9f440d121d51de0a657f316674f17eeb35dba95cbb9c8a23a55ab259e7ac47fb",
+    "capture-script.py": "23ad3f1b761e328691c30520142cfbf5547c21547952e46347d07b18a48b3092",
+    "SteamExtensionsReference.cs": "b7a5f0fe06dce2b89dfd898b8ee7f14f946dda25282bd1634a7ee5e1b2897c24",
+    "compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "capture.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native/reference.json": "91ea08820fb1d038083f7f745d678b59bd2648e064b9090e252e54aa8a7c55cd",
+    "native/initial.json": "fc73faf514ffa5e9bbf1241925b7e3c5efa11fa690127ffc2af731ef7266f98a",
+    "native/tables.json": "850a2817b252119b56815ee4520b9f8ff5b414b48de4aa682b006d05c256d1d6",
+    "wine-isolation/isolation.json": "4dca58b6398334f04f7f87189d3e850153b8b46a236ba15955cc2898deea2b71",
+    "wine-isolation/release.json": "3b9522cb1d281de2647012916bf9d2de6e58abeebb6ca17cbf85643ed2a81ce9"
+  },
+  "protocol_sha256": "9f440d121d51de0a657f316674f17eeb35dba95cbb9c8a23a55ab259e7ac47fb",
+  "helper_sha256": "b7a5f0fe06dce2b89dfd898b8ee7f14f946dda25282bd1634a7ee5e1b2897c24",
+  "original_assets_sha256": {
+    "DR_BR_B1_61003.eng": "344542b11ed9ad996cbe6413ed5218b1437252bad87f99955f7c13df111f07c7",
+    "RS_HiWyc-Marylebone1710atDenham.pat": "bcbdf82db3bcff06175c4921adbc966b98417a01968675c0aac09def7e0f71df",
+    "DR_BR_B1_61003T.wag": "c8a5fb2b38180d09d49ce6ce80cf79b496e4a6af41e7818ac70bf0c5305a2e54"
+  },
+  "original_assemblies_sha256": {
+    "RunActivity.exe": "514d7674fe660f24e32565580fbce48265c0b0ad4ed279b8d2eacfb4a3279ba2",
+    "Orts.Simulation.dll": "dac17afff95141664ee87f734b64e89649699dc2c634196f38b0125d5df09679",
+    "Orts.Settings.dll": "fe0d8d81149f480f3972c80e64ffaf6012c7599e32c26c8e4d46510e3edbb2e7",
+    "Orts.Common.dll": "3517b42bfd534c096acfaf7b0433ae562e41e8ffc43eb42cd50a8c193b9b1212",
+    "Orts.Formats.Msts.dll": "052aa89efaaabdd203a5a7f1f33aedb14a79132ffa368b458d4ed8a9911b8465",
+    "Orts.Parsers.Msts.dll": "8e0781c9f861ed95b4467d1bf948ea7aca896d634f21ac5952f97a9f630d0b36",
+    "MonoGame.Framework.dll": "c6a16c29705a4c847e0e4a2647bf432604cd9320cbc5d4125ab01ae7bb7e6542",
+    "Newtonsoft.Json.dll": "9af2e1c672afd67a291b8f2031a341a3788d4d9f683eaddc6ceab3a3a74c546e",
+    "GNU.Gettext.dll": "f1421ebbc4d70214324414c7c33abf7e536e225f833080ab9d79a572452e024b"
+  },
+  "original_source_sha256": {
+    "Source/Orts.Simulation/Simulation/RollingStocks/MSTSSteamLocomotive.cs": "4eb9bc6436344032945c2dfa4065d4055ac4e57b4fc48f4d2dd6fcf9a63ebdf0",
+    "Source/Orts.Simulation/Common/SteamTable.cs": "9e6d57d726a2c0dd827c4fb2a0a4a1d21325ebda0252027a47c2a8c41843ce0b",
+    "Source/Orts.Common/SmoothedData.cs": "df2330fdaa9a74ed47cb1fff414dccc81806786cc3edd6a6a243a6c51705ab55",
+    "Source/Orts.Parsers.Msts/Interpolator.cs": "f4217230089447e74162589a43d40deb2350c5b76786ff77962f7a9477fff7cc",
+    "Source/Orts.Simulation/Simulation/RollingStocks/SubSystems/Brakes/MSTS/VacuumSinglePipe.cs": "0ed9d006f8ed0aa24a50c6e26f452028a111427643d9da069acf68c91af8fba4"
+  },
+  "comparison_receipt_sha256": "826c5491f621b53f67b751aad5c88c0f48d851d7e1ff9ac8e91fa1b1a98c988c",
+  "comparison_source_sha256": {
+    "Cargo.lock": "bf4dafb5838fd9a9f4053539a595a5da3683e61da45c65d6e179f1d49b0f4b57",
+    "crates/openrailsrs-formats/src/geography.rs": "7802781313b5815550d5cb8f7858df4259533b406106d23a3c03ebac1bce14e2",
+    "crates/openrailsrs-formats/src/typed/native_steam.rs": "d5029e048f1cd4371e1934eae6e3343e9383dc818e7fee24ed65b1f9c364d1e7",
+    "crates/openrailsrs-sim/examples/steam_cycle_compare.rs": "dd95b17d01db38d4ce9463abbff8f957c2a0143b74d442eef16ba48478bd7126",
+    "crates/openrailsrs-sim/src/native_steam/boiler.rs": "2a503a5fd0fd93b8be7f59f4df63d59d1aa67489aabd279aed755575ce5bdb50",
+    "crates/openrailsrs-sim/src/native_steam/bridge.rs": "6bc5eafbe64866f7ca3ec8e40c2b8742c0e210d2d5d05aa5e91e5bc80faab898",
+    "crates/openrailsrs-sim/src/native_steam/cylinders.rs": "21b6b64b29883a67ff1228fde8b4729afbf6c5aefb359a95ebb016c7af23c63b",
+    "crates/openrailsrs-sim/src/native_steam/firebox.rs": "371def24158ff9258d43b5c4a752bf0678a14452f56b9f56afa86bc2ecc03f51",
+    "crates/openrailsrs-sim/src/native_steam/injectors.rs": "1ee3a87e61c052858cc13c91599a25a72d4e1f7bfd5808a551f3dc4b942fd3b2",
+    "crates/openrailsrs-sim/src/native_steam/mod.rs": "a1b6e57bb02a53faaaa951ff33f7a916af5fb01f99c2b6737ca5ec02f8896e8e",
+    "crates/openrailsrs-sim/src/native_steam/tables.rs": "369eb415450d398d2fa7119e992fe15563b4fca57726e6e267e2e8f136914645",
+    "crates/openrailsrs-sim/src/native_steam/vacuum.rs": "362e007bd854e1ad7996275cae8f57d8d11809678d75a1ba9f82c970733a2e01"
+  },
+  "extractor_sha256": "29704837839d5711a9222ee1f15865c860bcc761966003a18dd3b5533c318a13",
+  "original_resources_bundled": false,
+  "observed_model_state_used_as_input": false,
+  "scope": "B1 with original adjacent tender; prescribed speed/pipe subsystem, not route-drive parity. B1 air sander consumes no steam."
+}

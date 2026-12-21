@@ -20,6 +20,7 @@ pub(super) fn country(text: &str) -> usize {
         .trim()
         .strip_prefix("ejemplo · ")
         .unwrap_or(lower.trim());
+    let name = name.strip_prefix("laboratorio · ").unwrap_or(name);
     for (index, aliases) in [
         (1, &["mitre", "belgrano cc"][..]),
         (
@@ -49,7 +50,8 @@ pub(super) fn country_label(index: usize) -> &'static str {
 }
 
 pub(super) fn route_matches(menu: &PlayerLaunchMenu, index: usize, selected: usize) -> bool {
-    selected < COUNTRIES.len()
+    menu.route_playable(index)
+        && selected < COUNTRIES.len()
         && menu
             .routes
             .get(index)
@@ -119,6 +121,9 @@ pub(super) fn build(p: &mut ChildSpawnerCommands<'_>, ui: &PlayerUiState, menu: 
         });
     }
     label(p, "¿En qué país querés conducir?", 21.0, TEXT);
+    if menu.catalogue_pending() || !(0..menu.routes.len()).any(|i| menu.route_playable(i)) {
+        label(p, menu.catalogue_status(), 14.0, MUTED);
+    }
     for (pair, names) in COUNTRIES.chunks(2).enumerate() {
         row(p, |p| {
             for (column, name) in names.iter().enumerate() {
@@ -171,6 +176,8 @@ mod tests {
         assert_eq!(country("Chiltern · v4 · 2026-10"), 5);
         assert_eq!(country("Mitre · versión del autor"), 1);
         assert_eq!(country("Ejemplo · Mitre"), 1);
+        assert_eq!(country("Laboratorio · Chiltern"), 5);
+        assert_eq!(country("Ejemplo · Laboratorio · Chiltern"), 5);
         assert_eq!(country("SNCF-TGV-Atlantique · 1096783"), 7);
         assert_eq!(
             country("SNCF-TGV-Atlantique · origen 2023-04-28 · 10967835"),

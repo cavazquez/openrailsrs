@@ -1,4 +1,4 @@
-//! Direct, searchable choices. Incomplete content remains selectable for diagnosis.
+//! Direct, searchable game choices with at least one validated train per service.
 use super::*;
 use unicode_normalization::{UnicodeNormalization, char::is_combining_mark};
 #[path = "choice_filters.rs"]
@@ -79,7 +79,14 @@ fn normalized(text: &str) -> String {
 pub(super) fn title(menu: &PlayerLaunchMenu, kind: ChoiceKind, index: usize) -> String {
     match kind {
         ChoiceKind::Route => menu.routes[index].clone(),
-        ChoiceKind::Service => menu.services[index].name.clone(),
+        ChoiceKind::Service => {
+            let service = &menu.services[index];
+            if service.content.laboratory {
+                format!("Laboratorio · {}", service.name)
+            } else {
+                service.name.clone()
+            }
+        }
         ChoiceKind::Consist => menu.consists[index]
             .file_stem()
             .unwrap_or_default()
@@ -89,7 +96,9 @@ pub(super) fn title(menu: &PlayerLaunchMenu, kind: ChoiceKind, index: usize) -> 
 }
 pub(super) fn matching(menu: &PlayerLaunchMenu, kind: ChoiceKind, query: &str) -> Vec<usize> {
     let candidates = match kind {
-        ChoiceKind::Route => (0..menu.routes.len()).collect(),
+        ChoiceKind::Route => (0..menu.routes.len())
+            .filter(|&i| menu.route_playable(i))
+            .collect(),
         ChoiceKind::Service => menu.service_indices(),
         ChoiceKind::Consist => (0..menu.consists.len()).collect(),
     };
@@ -125,7 +134,7 @@ pub(super) fn cursor_position(
 
 pub(super) fn select(menu: &mut PlayerLaunchMenu, kind: ChoiceKind, index: usize) {
     match kind {
-        ChoiceKind::Route if index < menu.routes.len() && index != menu.route => {
+        ChoiceKind::Route if menu.route_playable(index) && index != menu.route => {
             menu.cycle_route(index as i32 - menu.route as i32)
         }
         ChoiceKind::Service => {

@@ -132,11 +132,53 @@ pub(super) fn build_inputs(
                             "repository" => {
                                 "Repositorio GitHub; rutas y trenes se identifican al auditar"
                             }
+                            "package-manifest" => "Manifiesto del autor con ZIP y SHA-256",
+                            "package-zip" => "ZIP del autor; se comprobará el manifiesto incluido",
                             _ => "Archivo ZIP directo del catálogo",
                         },
                         12.,
                         MUTED,
                     );
+                }
+                if let Some(manifest) = &source.package_manifest {
+                    label(
+                        p,
+                        format!(
+                            "Versión: {} · licencia declarada: {}",
+                            manifest["version"].as_str().unwrap_or("—"),
+                            manifest["license"].as_str().unwrap_or("—")
+                        ),
+                        12.,
+                        MUTED,
+                    );
+                    let sections = manifest["contents"]
+                        .as_array()
+                        .into_iter()
+                        .flatten()
+                        .filter_map(|s| s.as_str())
+                        .collect::<Vec<_>>()
+                        .join(" + ");
+                    label(p, format!("Incluye: {sections}"), 12., TEXT);
+                    for dep in manifest["dependencies"]
+                        .as_array()
+                        .into_iter()
+                        .flatten()
+                        .take(16)
+                    {
+                        label(
+                            p,
+                            format!(
+                                "Requiere: {}. {}",
+                                dep["name"].as_str().unwrap_or("recursos locales"),
+                                dep["instructions"].as_str().unwrap_or("")
+                            ),
+                            12.,
+                            CAUTION,
+                        );
+                    }
+                }
+                if let Some(url) = &source.archive_url {
+                    label(p, format!("Archivo del autor: {url}"), 12., MUTED);
                 }
                 if let Some(commit) = &source.resolved_commit {
                     label(
@@ -164,14 +206,14 @@ pub(super) fn build_inputs(
             }
             label(
                 p,
-                "Repositorios GitHub y ZIP directos del catálogo. Los enlaces fuera del catálogo requieren comprobar el autor; nunca se ejecuta un instalador del contenido.",
+                "Repositorios GitHub, ZIP con openrailsrs-package.json o URL HTTPS del manifiesto. Comprobá el origen y los permisos del autor. Las dependencias comerciales se vinculan desde tus archivos locales.",
                 12.,
                 MUTED,
             );
         });
     } else if ui.library_tab == LibraryTab::Tools {
         launcher::card(p, |p| {
-            label(p, "Carpeta para descargar contenido", 18., TEXT);
+            label(p, "Carpeta de contenido o instalación original", 18., TEXT);
             path_label(p, &openrailsrs_content::content_dir());
             row(p, |p| {
                 button(
@@ -186,11 +228,16 @@ pub(super) fn build_inputs(
                 button(p, "Pegar", UiCommand::LibraryPaste(1));
                 button(p, "Explorar carpeta", UiCommand::LibraryBrowse);
             });
+            button(
+                p,
+                "Vincular instalación original",
+                UiCommand::LinkInstallationFolder,
+            );
             if let Some((path, directories)) = &tools.folder {
                 path_label(p, path);
                 row(p, |p| {
                     button(p, "Subir una carpeta", UiCommand::LibraryParent);
-                    button(p, "Usar esta carpeta", UiCommand::LibraryStorage);
+                    button(p, "Usar para descargas", UiCommand::LibraryStorage);
                 });
                 for (index, directory) in directories.iter().enumerate() {
                     button(
@@ -205,7 +252,7 @@ pub(super) fn build_inputs(
             }
             label(
                 p,
-                "Se crea openrailsrs-content dentro de la carpeta elegida. Las partidas y las instalaciones anteriores se conservan. Snap sólo permite acceder a carpetas habilitadas por sus permisos.",
+                "Para vincular originales, elegí la raíz que contiene TRAINS/TRAINSET y guardá los ajustes en F10. Usar para descargas crea openrailsrs-content dentro de la carpeta elegida. Snap debe tener permiso para acceder a esa carpeta.",
                 12.,
                 MUTED,
             );

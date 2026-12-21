@@ -13,9 +13,21 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 ADDITIONS = (
+    "scripts/content_package.py", "scripts/build_content_package.py", "scripts/test_content_package.py",
+    "docs/CONTENT_PACKAGES.md",
     "crates/openrailsrs-bevy-scenery/src/texture_cache.rs",
     "packaging/resources.json", "scripts/package_linux.py", "scripts/package_snap.py",
     "snap/snapcraft.yaml", "snap/local/desktop-launch", "snap/local/display-launch.py",
+    "scripts/extract_toshiba.py", "scripts/prepare_mitre_service.py", "scripts/test_mitre_service.py",
+    "scripts/capture_steam_extensions_reference.py", "scripts/derive_steam_extensions_fixture.py",
+    "tools/openrails-reference/SteamExtensionsReference.cs", "oracles/steam-extensions161-protocol.json",
+    "docs/fixtures/compatibility/steam-b1-extensions161/reference.json",
+    "docs/fixtures/compatibility/steam-b1-extensions161/provenance.json",
+    "docs/fixtures/compatibility/steam-b1-extensions161/sander-lab-comparison.json",
+    "docs/FOLLOWUP_3_5_9_10.md", "docs/SCENERY_LAUNCH_ALPHA7.md", "docs/ALPHA8_LOCAL_SERVICES.md", "docs/ALPHA9_NATIVE_ACTIVITY.md",
+    "oracles/coupling-rust-followup-20261017.json",
+    "docs/fixtures/compatibility/coupling-followup-20261017/receipt.json",
+    "docs/fixtures/compatibility/coupling-followup-20261017/depot.json",
 )
 
 
@@ -28,6 +40,8 @@ def prepare(destination, refresh=False):
     # ignored downloads and arbitrary untracked private data out of the tree.
     untracked = subprocess.check_output(["git", "ls-files", "--others", "--exclude-standard", "-z"], cwd=ROOT).decode().split("\0")
     additions = {p for p in untracked if p.startswith("crates/") and Path(p).suffix in (".rs", ".wgsl", ".wesl")}
+    additions.update(p for p in untracked if p.startswith("docs/examples/content-packages/")
+                     and Path(p).suffix in (".json", ".txt", ".trk", ".tdb", ".w", ".eng", ".wag", ".con", ".s", ".ace"))
     manifest = ROOT / "packaging/resources.json"
     if manifest.is_file():
         additions.update(json.loads(manifest.read_text()))

@@ -92,7 +92,7 @@ pub struct TrafficSnapshot {
 }
 
 impl LiveTraffic {
-    pub fn from_scenario(directory: &Path, scenario: &ScenarioFile) -> Result<Self, String> {
+    fn initialization_budget(scenario: &ScenarioFile) -> Result<f64, String> {
         crate::operational_yards::validate_yard_actor_definitions(scenario)?;
         let warm = scenario
             .extra_trains
@@ -109,7 +109,6 @@ impl LiveTraffic {
             return Err("La preparación previa de AI original requiere una actividad sin planes de operación personalizados".into());
         }
         let mut ids = HashSet::new();
-        let mut services = vec![];
         for entry in &scenario.extra_trains {
             if entry.id.trim().is_empty()
                 || entry.id == "Jugador"
@@ -123,66 +122,111 @@ impl LiveTraffic {
             {
                 return Err(format!("Servicio de tráfico inválido: {}", entry.id));
             }
-            let mut ai = service_scenario(scenario, entry);
-            let departure = warm + entry.start_time_s - entry.pre_roll_s;
-            for stop in &mut ai.route.stops {
-                let offset = if entry.relative_stop_times {
-                    departure
-                } else {
-                    warm
-                };
-                stop.arrive_s += offset;
-                stop.depart_s += offset;
-            }
+        }
+        Ok(warm)
+    }
+
+    fn initialize_service(
+        directory: &Path,
+        scenario: &ScenarioFile,
+        entry: &TrainEntryDef,
+        warm: f64,
+        graph: &openrailsrs_track::TrackGraph,
+    ) -> Result<TrafficService, String> {
+        openrailsrs_formats::cancellation::check().map_err(|e| e.to_string())?;
+        let mut ai = service_scenario(scenario, entry);
+        let departure = warm + entry.start_time_s - entry.pre_roll_s;
+        for stop in &mut ai.route.stops {
             let offset = if entry.relative_stop_times {
                 departure
             } else {
                 warm
             };
-            for leg in &mut ai.route.legs {
-                for stop in &mut leg.stops {
-                    stop.arrive_s += offset;
-                    stop.depart_s += offset;
-                }
-                if let Some(time) = &mut leg.not_before_s {
-                    *time += offset;
-                }
-            }
-            if warm > 0. {
-                ai.scenario.start_time_s =
-                    Some((scenario.scenario.start_time_s.unwrap_or(0.) - warm).rem_euclid(86400.));
-            }
-            let mut session = LiveDriveSession::from_scenario(directory, &ai)
-                .map_err(|e| format!("{}: {e}", entry.id))?;
-            session.service_id.clone_from(&entry.id);
-            session.initialize_yard_operations()?;
-            session.headlights = 2;
-            if entry.parked {
-                session.driver_direction = 0.5;
-                session.driver_throttle = 0.;
-                session.driver_brake = 1.;
-                for car in &mut session.formation.cars {
-                    car.handbrake = true;
-                    car.power_on = false;
-                    car.battery_on = false;
-                }
-                for diesel in &mut session.state.diesel.cars {
-                    diesel.command_running = false;
-                    diesel.phase = crate::diesel_operation::EnginePhase::Stopped;
-                    diesel.rpm = 0.;
-                    diesel.demanded_rpm = 0.;
-                }
-                session.rebuild_formation_physics();
-                session.sync_operating_brakes();
-            }
-            services.push(TrafficService {
-                parked: entry.parked,
-                id: entry.id.clone(),
-                departure_s: departure,
-                session,
-                departed: entry.parked,
-            });
+            stop.arrive_s += offset;
+            stop.depart_s += offset;
         }
+        let offset = if entry.relative_stop_times {
+            departure
+        } else {
+            warm
+        };
+        for leg in &mut ai.route.legs {
+            for stop in &mut leg.stops {
+                stop.arrive_s += offset;
+                stop.depart_s += offset;
+            }
+            if let Some(time) = &mut leg.not_before_s {
+                *time += offset;
+            }
+        }
+        if warm > 0. {
+            ai.scenario.start_time_s =
+                Some((scenario.scenario.start_time_s.unwrap_or(0.) - warm).rem_euclid(86400.));
+        }
+        let mut session = LiveDriveSession::from_scenario_with_graph(directory, &ai, graph.clone())
+            .map_err(|e| format!("{}: {e}", entry.id))?;
+        session.service_id.clone_from(&entry.id);
+        session.initialize_yard_operations()?;
+        session.headlights = 2;
+        if entry.parked {
+            session.driver_direction = 0.5;
+            session.driver_throttle = 0.;
+            session.driver_brake = 1.;
+            for car in &mut session.formation.cars {
+                car.handbrake = true;
+                car.power_on = false;
+                car.battery_on = false;
+            }
+            for diesel in &mut session.state.diesel.cars {
+                diesel.command_running = false;
+                diesel.phase = crate::diesel_operation::EnginePhase::Stopped;
+                diesel.rpm = 0.;
+                diesel.demanded_rpm = 0.;
+            }
+            session.rebuild_formation_physics();
+            session.sync_operating_brakes();
+        }
+        Ok(TrafficService {
+            parked: entry.parked,
+            id: entry.id.clone(),
+            departure_s: departure,
+            session,
+            departed: entry.parked,
+        })
+    }
+
+    /// Validate the player and every traffic actor with the live loader.
+    /// Sessions are disposed one by one: this never advances the traffic clock
+    /// and does not claim to certify a shared pre-run or an entire activity.
+    pub fn validate_scenario(directory: &Path, scenario: &ScenarioFile) -> Result<(), String> {
+        let graph = openrailsrs_route::load_track_graph_from_route_dir(
+            directory.join(&scenario.route.path),
+        )
+        .map_err(|error| error.to_string())?;
+        LiveDriveSession::from_scenario_with_graph(directory, scenario, graph.clone())
+            .map_err(|error| error.to_string())?;
+        let warm = Self::initialization_budget(scenario)?;
+        for entry in &scenario.extra_trains {
+            Self::initialize_service(directory, scenario, entry, warm, &graph)?;
+        }
+        Ok(())
+    }
+
+    pub fn from_scenario(directory: &Path, scenario: &ScenarioFile) -> Result<Self, String> {
+        let warm = Self::initialization_budget(scenario)?;
+        // Parse once, then give each actor independent mutable railway state.
+        // An empty traffic list has no route load, as before.
+        let graph = if let Some(first) = scenario.extra_trains.first() {
+            openrailsrs_route::load_track_graph_from_route_dir(directory.join(&scenario.route.path))
+                .map_err(|error| format!("{}: {error}", first.id))?
+        } else {
+            Default::default()
+        };
+        let services = scenario
+            .extra_trains
+            .iter()
+            .map(|entry| Self::initialize_service(directory, scenario, entry, warm, &graph))
+            .collect::<Result<Vec<_>, _>>()?;
         let mut traffic = Self {
             services,
             ..Self::default()
@@ -197,8 +241,8 @@ impl LiveTraffic {
         if warm > 0. {
             // Pre-run the actual shared dispatcher, with the stationary player
             // occupying its initial track. No visual offset guesses or teleport.
-            let mut anchor =
-                LiveDriveSession::from_scenario(directory, scenario).map_err(|e| e.to_string())?;
+            let mut anchor = LiveDriveSession::from_scenario_with_graph(directory, scenario, graph)
+                .map_err(|e| e.to_string())?;
             anchor.driver_brake = 1.;
             anchor.driver_throttle = 0.;
             anchor.driver_direction = 0.5;
@@ -878,6 +922,135 @@ fn service_scenario(player: &ScenarioFile, entry: &TrainEntryDef) -> ScenarioFil
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn shared_source_graph_preserves_independent_actor_speed_caps() {
+        let directory =
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/traffic_passing");
+        let mut scenario =
+            openrailsrs_scenarios::load_scenario(directory.join("scenario_meet.toml")).unwrap();
+        let mut other = scenario.extra_trains[0].clone();
+        other.id = "independent".into();
+        scenario.extra_trains.push(other);
+        let original = openrailsrs_route::load_track_graph_from_route_dir(
+            directory.join(&scenario.route.path),
+        )
+        .unwrap();
+        let mut traffic = LiveTraffic::from_scenario(&directory, &scenario).unwrap();
+        let source_speed = original.edge("shared").unwrap().speed_limit_mps;
+        let independent_speed = traffic.services[1]
+            .session
+            .graph
+            .edge("shared")
+            .unwrap()
+            .speed_limit_mps;
+        assert_eq!(independent_speed, source_speed);
+        traffic.services[0]
+            .session
+            .graph
+            .cap_edge_speed_limit_kmh("shared", 1.);
+        assert_eq!(
+            traffic.services[1]
+                .session
+                .graph
+                .edge("shared")
+                .unwrap()
+                .speed_limit_mps,
+            independent_speed
+        );
+        assert_eq!(
+            original.edge("shared").unwrap().speed_limit_mps,
+            source_speed
+        );
+        let ai = service_scenario(&scenario, &scenario.extra_trains[1]);
+        let fresh = LiveDriveSession::from_scenario(&directory, &ai).unwrap();
+        assert_eq!(
+            fresh.head_chainage_m(),
+            traffic.services[1].session.head_chainage_m()
+        );
+        assert_eq!(
+            fresh.state.path_edges,
+            traffic.services[1].session.state.path_edges
+        );
+        assert_eq!(
+            fresh.graph.edge("shared").unwrap().speed_limit_mps,
+            independent_speed
+        );
+    }
+    #[test]
+    fn traffic_preflight_uses_live_loading_for_ai_and_parked_actors() {
+        let directory =
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/traffic_passing");
+        let mut scenario =
+            openrailsrs_scenarios::load_scenario(directory.join("scenario_meet.toml")).unwrap();
+        assert!(!scenario.extra_trains.is_empty());
+        for parked in [false, true] {
+            scenario.extra_trains[0].parked = parked;
+            scenario.extra_trains[0].start = "missing-native-start".into();
+            scenario.extra_trains[0].waypoints.clear();
+            let preflight = LiveTraffic::validate_scenario(&directory, &scenario).unwrap_err();
+            let live = LiveTraffic::from_scenario(&directory, &scenario)
+                .err()
+                .unwrap();
+            assert_eq!(preflight, live);
+            assert!(preflight.contains(&scenario.extra_trains[0].id));
+        }
+    }
+
+    #[test]
+    fn parked_native_spacer_is_retained_in_occupancy_and_save_with_signed_identity() {
+        let directory =
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/traffic_passing");
+        let mut scenario =
+            openrailsrs_scenarios::load_scenario(directory.join("scenario_meet.toml")).unwrap();
+        let temp = tempfile::tempdir().unwrap();
+        std::fs::write(temp.path().join("gap.wag"), "Wagon ( gap Type ( Freight ) Size ( 0m 0m 18.4615m ) Mass ( .0000001t ) NumWheels ( 8 ) MaxBrakeForce ( 50kN ) )").unwrap();
+        std::fs::write(
+            temp.path().join("gap.con"),
+            format!(
+                "(Train (Wagon \"{}\" (UiD -8)))",
+                temp.path().join("gap.wag").display()
+            ),
+        )
+        .unwrap();
+        let mut entry = scenario.extra_trains[0].clone();
+        entry.consist = temp.path().join("gap.con").to_string_lossy().into_owned();
+        entry.parked = true;
+        entry.start_offset_m = 50.;
+        entry.pre_roll_s = 0.;
+        entry.stops.clear();
+        entry.activity_uids =
+            vec![openrailsrs_core::activity::native_vehicle_uid(32772, -8).unwrap()];
+        scenario.extra_trains = vec![entry.clone()];
+        LiveTraffic::validate_scenario(&directory, &scenario).unwrap();
+        let traffic = LiveTraffic::from_scenario(&directory, &scenario).unwrap();
+        let session = &traffic.services[0].session;
+        assert_eq!(session.formation.cars.len(), 1);
+        assert_eq!(session.formation.length_m(), 18.4615);
+        assert_eq!(session.formation.cars[0].mass_kg, 0.1);
+        assert_eq!(
+            session.formation.cars[0].activity_uid,
+            Some(entry.activity_uids[0])
+        );
+        assert!(!session.own_track_occupancy().is_empty());
+        let snapshot: SessionSnapshot =
+            serde_json::from_str(&serde_json::to_string(&session.snapshot()).unwrap()).unwrap();
+        let mut restored = LiveTraffic::from_scenario(&directory, &scenario).unwrap();
+        restored.services[0]
+            .session
+            .restore_snapshot(snapshot)
+            .unwrap();
+        assert_eq!(
+            restored.services[0].session.formation.cars[0].activity_uid,
+            Some(entry.activity_uids[0])
+        );
+        let occupancy = |s: &LiveDriveSession| {
+            s.own_track_occupancy()
+                .into_iter()
+                .map(|p| (p.edge, p.start_m.to_bits(), p.end_m.to_bits()))
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(occupancy(&restored.services[0].session), occupancy(session));
+    }
     #[test]
     fn occupancy_covers_short_crossovers_between_vehicle_endpoints() {
         let directory =

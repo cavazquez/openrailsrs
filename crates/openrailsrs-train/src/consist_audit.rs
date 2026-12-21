@@ -18,6 +18,8 @@ use crate::{consist_asset_root, resolve_consist_entry_path};
 #[derive(Clone, Debug, Default, Serialize)]
 pub struct ConsistAudit {
     pub dependencies: Vec<PathBuf>,
+    /// File sizes collected by the I/O auditor, including cab, sound and Includes.
+    pub resource_sizes: Vec<ResourceSize>,
     pub path: PathBuf,
     pub vehicles: usize,
     pub powered_vehicles: usize,
@@ -29,6 +31,12 @@ pub struct ConsistAudit {
     pub warnings: Vec<String>,
     pub missing_resources: Vec<MissingResource>,
     pub compatibility: Vec<VehicleCompatibility>,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct ResourceSize {
+    pub path: PathBuf,
+    pub bytes: u64,
 }
 
 /// Actual references and search locations from the loader, without guessing a
@@ -420,6 +428,7 @@ pub struct ConsistAuditor {
     pub work: AuditWork,
     verified: HashMap<(PathBuf, bool), FileMark>,
     batch: bool,
+    traffic: bool,
 }
 
 impl ConsistAuditor {
@@ -496,6 +505,13 @@ impl ConsistAuditor {
             trainset_roots,
             ..Self::default()
         }
+    }
+    /// AI and loose stock retain their authored external models and sounds,
+    /// but never open the player's cab. Use a separate cache for that role.
+    pub fn inspect_traffic(&self, con: &Path) -> ConsistAudit {
+        let mut auditor = Self::new(self.trainset_roots.clone());
+        auditor.traffic = true;
+        auditor.inspect(con)
     }
     pub fn inspect(&mut self, con: &Path) -> ConsistAudit {
         if !self.batch {
@@ -622,6 +638,22 @@ impl ConsistAuditor {
                 }
             }
         }
+        let mut seen = std::collections::HashSet::new();
+        report.resource_sizes = report
+            .dependencies
+            .iter()
+            .filter_map(|path| {
+                let path = path.canonicalize().ok()?;
+                if !seen.insert(path.clone()) {
+                    return None;
+                }
+                let metadata = std::fs::metadata(&path).ok()?;
+                metadata.is_file().then_some(ResourceSize {
+                    path,
+                    bytes: metadata.len(),
+                })
+            })
+            .collect();
         report
     }
     fn inspect_stock(&mut self, path: &Path) -> Result<StockAudit, ResourceFailure> {
@@ -656,7 +688,12 @@ impl ConsistAuditor {
                         MstsFile::Engine(e) => (
                             e.mass_kg,
                             e.length_m,
-                            e.max_power_w > 0.0 || e.steam.is_some(),
+                            e.max_power_w > 0.0
+                                || e.steam.is_some()
+                                || e.traction_curve.iter().any(|(_, force)| *force > 0.)
+                                || e.diesel_notch_curves
+                                    .iter()
+                                    .any(|(_, curve)| curve.iter().any(|(_, force)| *force > 0.)),
                             e.wagon_shape,
                             Some(e.cab),
                         ),
@@ -730,7 +767,7 @@ impl ConsistAuditor {
                 .warnings
                 .push("Sin modelo declarado: se usa geometría genérica".into());
         }
-        if let Some(cab) = cab {
+        if let Some(cab) = cab.filter(|_| !self.traffic) {
             self.inspect_cab(path, &root, &cab, &mut stock);
         }
         Ok(stock)
@@ -1135,6 +1172,64 @@ fn asset(dirs: &[PathBuf], name: &str, dds: bool) -> Option<PathBuf> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn original_force_curves_supply_traction_without_a_maxpower_field() {
+        let temp = tempfile::tempdir().unwrap();
+        let stock = temp.path().join("TRAINS/TRAINSET/Own");
+        let cons = temp.path().join("TRAINS/CONSISTS");
+        std::fs::create_dir_all(&stock).unwrap();
+        std::fs::create_dir_all(&cons).unwrap();
+        let con = cons.join("own.con");
+        std::fs::write(
+            &con,
+            "Train ( TrainCfg ( own Engine ( EngineData ( power Own ) ) ) )",
+        )
+        .unwrap();
+        let engine = "Wagon ( power Mass ( 35t ) Size ( 3m 4m 16m ) ) Engine ( power Type ( Electric ) ORTSMaxTractiveForceCurves ( 0 ( 0 0 10 0 ) 1 ( 0 23000 10 10000 ) ) )";
+        let path = stock.join("power.eng");
+        std::fs::write(&path, engine).unwrap();
+        let mut auditor = ConsistAuditor::default();
+        assert_eq!(auditor.inspect(&con).powered_vehicles, 1);
+        assert!(auditor.inspect_traffic(&con).player_ready());
+        std::fs::write(
+            path,
+            engine.replace("23000", "00000").replace("10000", "00000"),
+        )
+        .unwrap();
+        assert_eq!(auditor.inspect(&con).powered_vehicles, 0);
+    }
+
+    #[test]
+    fn traffic_needs_its_original_model_but_never_the_players_cab() {
+        let temp = tempfile::tempdir().unwrap();
+        let stock = temp.path().join("TRAINS/TRAINSET/Dmu");
+        let cons = temp.path().join("TRAINS/CONSISTS");
+        std::fs::create_dir_all(&stock).unwrap();
+        std::fs::create_dir_all(&cons).unwrap();
+        let con = cons.join("train.con");
+        std::fs::write(
+            &con,
+            "Train ( TrainCfg ( test Engine ( EngineData ( power Dmu ) ) ) )",
+        )
+        .unwrap();
+        std::fs::write(stock.join("power.eng"), "Wagon ( power Mass ( 40t ) Size ( 3m 4m 20m ) WagonShape ( body.s ) ) Engine ( power MaxPower ( 500kW ) CabView ( original.cvf ) )").unwrap();
+        std::fs::write(stock.join("body.s"), "(shape)").unwrap();
+        let mut auditor = ConsistAuditor::default();
+        assert!(!auditor.inspect(&con).player_ready());
+        assert!(auditor.inspect_traffic(&con).player_ready());
+        // Role-specific cache entries must never enable a cab-less player.
+        assert!(!auditor.inspect(&con).player_ready());
+        std::fs::remove_file(stock.join("body.s")).unwrap();
+        let missing_model = auditor.inspect_traffic(&con);
+        assert!(!missing_model.content_valid());
+        assert!(
+            missing_model
+                .missing_resources
+                .iter()
+                .any(|r| r.name == "body.s" && r.required)
+        );
+    }
+
     #[test]
     fn incremental_audit_updates_includes_models_sound_and_missing_resources() {
         let temp = tempfile::tempdir().unwrap();

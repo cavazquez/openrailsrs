@@ -2,6 +2,7 @@
 use super::*;
 use bevy::camera::{RenderTarget, visibility::RenderLayers};
 use bevy::render::render_resource::TextureFormat;
+#[cfg(test)]
 use openrailsrs_core::electrification::{ElectricPickup, ElectricSupply};
 use openrailsrs_formats::{RouteFile, ShapeFile, resolve_path_case_insensitive};
 use std::collections::HashMap;
@@ -83,14 +84,7 @@ struct TrainKey {
     path: PathBuf,
     route: PathBuf,
 }
-#[derive(Clone, Debug)]
-pub(super) struct RailwayInfo {
-    pub clearance: Option<crate::clearance::InfrastructureEnvelope>,
-    pub gauge_m: f64,
-    pub supply: ElectricSupply,
-    pub section_supplies: Vec<ElectricSupply>,
-    pub missing: Vec<String>,
-}
+pub(super) use crate::train_availability::RailwayInfo;
 struct RouteResult {
     inventory: crate::resource_estimate::Inventory,
     railway: RailwayInfo,
@@ -240,39 +234,7 @@ fn confined_resource(path: &Path, scope: &Path) -> Option<PathBuf> {
 fn load_route(key: &RouteKey) -> Result<RouteResult, String> {
     openrailsrs_formats::cancellation::check().map_err(|e| e.to_string())?;
     let native = RouteFile::from_route_dir(&key.root).ok();
-    let mut railway = RailwayInfo {
-        clearance: crate::clearance::load(&key.root),
-        gauge_m: native.as_ref().map_or(0., |n| f64::from(n.cant.gauge_m)),
-        supply: ElectricSupply {
-            kind: if native.as_ref().is_some_and(|n| n.overhead_wire.electrified) {
-                ElectricPickup::Overhead
-            } else {
-                ElectricPickup::None
-            },
-            voltage_v: if native.as_ref().is_some_and(|n| n.overhead_wire.electrified) {
-                native.as_ref().map_or(0., |n| n.max_line_voltage_v)
-            } else {
-                0.0
-            },
-        },
-        section_supplies: vec![],
-        missing: vec![],
-    };
-    if let Some(scenario) = &key.scenario
-        && let Ok(scenario) = openrailsrs_scenarios::load_scenario(scenario)
-        && let Some(supply) = scenario.route.electric_supply
-    {
-        railway.supply = supply.supply;
-        railway.section_supplies = supply.sections.into_iter().map(|s| s.supply).collect();
-    }
-    for folder in ["WORLD", "TILES", "PATHS"]
-        .into_iter()
-        .filter(|_| native.is_some())
-    {
-        if !resolve_path_case_insensitive(&key.root.join(folder)).is_some_and(|p| p.is_dir()) {
-            railway.missing.push(format!("Falta la carpeta {folder}"));
-        }
-    }
+    let railway = crate::train_availability::railway_info(&key.root, key.scenario.as_deref());
     let image = native
         .as_ref()
         .and_then(|n| n.loading_screen.as_deref())
@@ -290,7 +252,7 @@ pub(super) fn railway_warning(
     audit: &openrailsrs_train::ConsistAudit,
     railway: &RailwayInfo,
 ) -> Option<String> {
-    let status = super::train_selection::route_status(audit, railway);
+    let status = super::train_selection::route_status(audit, railway, &[]);
     status
         .reasons
         .into_iter()
@@ -666,7 +628,7 @@ mod tests {
                 .unwrap()
                 .contains("faltan datos")
         );
-        assert!(super::train_selection::route_status(&audit("Steam", None), &route).can_run());
+        assert!(super::train_selection::route_status(&audit("Steam", None), &route, &[]).can_run());
         route.section_supplies.push(ElectricSupply {
             kind: ElectricPickup::Overhead,
             voltage_v: 25000.0,

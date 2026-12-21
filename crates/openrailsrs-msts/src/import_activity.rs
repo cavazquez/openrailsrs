@@ -3,11 +3,11 @@
 use std::collections::HashMap;
 use std::path::Path;
 
+use crate::native_route_cache::load_route_from_dir;
 use openrailsrs_formats::{
     ActivityFile, ActivityObjectDef, PathFile, SoundRegionOverride, TrItemKind, TrackDbFile,
     TrackNodeKind, TrafficServiceDef,
 };
-use openrailsrs_route::load_route_from_dir;
 use openrailsrs_scenarios::model::{
     GameplaySection, ObjectiveKind, OutputSection, RouteSection, ScenarioFile, ScenarioMeta,
     SimulationSection, SoundRegionDef, StopDef, SwitchDef, TrainEntryDef, TrainSection,
@@ -130,6 +130,12 @@ pub(crate) fn import_activity_definition(
                     hints.switches,
                     hints.start_offset_m,
                 ),
+                Err(error) if path_file_opt.as_ref().is_some_and(|p| p.has_world_pdps()) => {
+                    return Err(MstsError::msg(format!(
+                        "Native player PAT {}: {error}",
+                        pat_path.display()
+                    )));
+                }
                 Err(_) => {
                     let (s, d, sw) = fallback_route_nodes(path_file_opt.as_ref());
                     (s, d, sw, start_offset_m)
@@ -592,11 +598,7 @@ fn build_one_extra_train(
                 assume_signals_clear: false,
                 edge_speed_limits: Vec::new(),
             };
-            if route.legs.is_empty() {
-                crate::native_timetable::apply(&native, &tdb, &graph, &mut route)?;
-            } else {
-                crate::native_timetable::apply_legs(&native, &tdb, &graph, &mut route)?;
-            }
+            crate::native_timetable::apply_traffic(&native, &tdb, &graph, &mut route)?;
             start = route.start;
             destination = route.destination;
             switches = route.switches;

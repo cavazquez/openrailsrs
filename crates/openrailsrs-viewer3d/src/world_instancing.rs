@@ -1542,6 +1542,46 @@ mod tests {
     use crate::world::ShapeInstancePlacement;
 
     #[test]
+    fn native_mesh_optional_attributes_do_not_overlap_instance_columns() {
+        let mut mesh = Mesh::from(Cuboid::new(1.0, 1.0, 1.0));
+        let count = mesh.count_vertices();
+        mesh.insert_attribute(Mesh::ATTRIBUTE_COLOR, vec![[1.0; 4]; count]);
+        mesh.insert_attribute(Mesh::ATTRIBUTE_UV_1, vec![[0.0; 2]; count]);
+        mesh.insert_attribute(Mesh::ATTRIBUTE_TANGENT, vec![[1.0, 0.0, 0.0, 1.0]; count]);
+        let mut layouts = bevy::mesh::MeshVertexBufferLayouts::default();
+        let native_layout = mesh.get_mesh_vertex_buffer_layout(&mut layouts);
+        // Exercise the optional attribute that caused LIRR's location-5 error,
+        // then the other standard mesh inputs using the same native mesh layout.
+        for optional in [
+            vec![Mesh::ATTRIBUTE_COLOR.at_shader_location(5)],
+            vec![Mesh::ATTRIBUTE_UV_1.at_shader_location(3)],
+            vec![Mesh::ATTRIBUTE_TANGENT.at_shader_location(4)],
+            vec![
+                Mesh::ATTRIBUTE_UV_1.at_shader_location(3),
+                Mesh::ATTRIBUTE_TANGENT.at_shader_location(4),
+                Mesh::ATTRIBUTE_COLOR.at_shader_location(5),
+            ],
+        ] {
+            let mut attributes = vec![
+                Mesh::ATTRIBUTE_POSITION.at_shader_location(0),
+                Mesh::ATTRIBUTE_NORMAL.at_shader_location(1),
+                Mesh::ATTRIBUTE_UV_0.at_shader_location(2),
+            ];
+            attributes.extend(optional);
+            let native = native_layout.0.get_layout(&attributes).unwrap();
+            let instances = instance_vertex_buffer_layout();
+            let mut locations = HashSet::new();
+            for attribute in native.attributes.iter().chain(&instances.attributes) {
+                assert!(
+                    locations.insert(attribute.shader_location),
+                    "duplicate vertex shader location {}",
+                    attribute.shader_location
+                );
+            }
+        }
+    }
+
+    #[test]
     fn lod_transition_completes_and_releases_the_outgoing_entity() {
         let mut app = App::new();
         app.init_resource::<Time>();

@@ -172,7 +172,11 @@ fn build_physics(
             &consist,
         )?,
         power_supply: crate::power_supply::PowerTrainConfig::from_consist(&consist),
-        rail_adhesion: if weather_track {
+        rail_adhesion: if weather_track
+            || consist
+                .aggregate_steam_params()
+                .is_some_and(|p| p.operation.native_or161.is_some())
+        {
             Some(crate::adhesion::RailAdhesionConfig::load(
                 consist_path,
                 consist_root(consist_path),
@@ -330,7 +334,8 @@ pub fn run_scenario_multi_train(
             .map(|p| crate::steam::BoilerState::from_params(&p));
         if let Some(consist) = loaded_consist.as_ref() {
             physics.mass_kg = consist.total_mass_kg();
-            crate::steam_equipment::configure(&mut state, consist).map_err(SimError::Msg)?;
+            crate::steam_equipment::configure(&mut state, consist, &physics)
+                .map_err(SimError::Msg)?;
             let engines = consist.diesel_traction_models();
             if !engines.is_empty() {
                 state.diesel_rpm = engines.iter().map(|e| e.idle_rpm()).collect();
@@ -475,7 +480,8 @@ pub fn run_scenario_multi_train(
             .map(|p| crate::steam::BoilerState::from_params(&p));
         if let Some(consist) = loaded_consist2.as_ref() {
             physics.mass_kg = consist.total_mass_kg();
-            crate::steam_equipment::configure(&mut state, consist).map_err(SimError::Msg)?;
+            crate::steam_equipment::configure(&mut state, consist, &physics)
+                .map_err(SimError::Msg)?;
             let engines = consist.diesel_traction_models();
             if !engines.is_empty() {
                 state.diesel_rpm = engines.iter().map(|e| e.idle_rpm()).collect();
@@ -951,7 +957,8 @@ impl LiveMultiSim {
                     &mut consist,
                     &scenario.train.vehicle_profiles,
                 )?;
-                crate::steam_equipment::configure(&mut state, &consist).map_err(SimError::Msg)?;
+                crate::steam_equipment::configure(&mut state, &consist, &physics)
+                    .map_err(SimError::Msg)?;
                 state.init_multi_body_if_enabled(
                     &consist,
                     scenario.simulation.multi_body,
@@ -1036,7 +1043,8 @@ impl LiveMultiSim {
                     &mut consist,
                     &scenario.train.vehicle_profiles,
                 )?;
-                crate::steam_equipment::configure(&mut state, &consist).map_err(SimError::Msg)?;
+                crate::steam_equipment::configure(&mut state, &consist, &physics)
+                    .map_err(SimError::Msg)?;
                 state.init_multi_body_if_enabled(
                     &consist,
                     scenario.simulation.multi_body,

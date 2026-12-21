@@ -8,6 +8,9 @@ use serde::{Deserialize, Serialize};
 
 use crate::player_settings::{atomic_write, player_data_dir};
 
+#[path = "playable_catalogue.rs"]
+mod playable_catalogue;
+
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum PlayerWeather {
@@ -49,12 +52,25 @@ pub struct ServiceChoice {
     pub native_activity: bool,
     pub native_timetable: Option<String>,
     pub edition: Option<String>,
+    pub content: crate::service_content::ServiceContent,
+}
+
+impl ServiceChoice {
+    fn inspect_content(&mut self) {
+        self.content = crate::service_content::ServiceContent::inspect(
+            &self.source,
+            &self.route_dir,
+            self.scenery_root.as_deref(),
+            self.native_activity,
+        );
+    }
 }
 
 /// Small menu metadata, read with the service choices, without importing scenery.
 #[derive(Debug, Default)]
 pub struct ServicePreview {
     pub author_consist: Option<PathBuf>,
+    pub electric_pickups: Vec<openrailsrs_core::electrification::ElectricPickupOverride>,
     pub description: String,
     pub stops: Vec<String>,
     pub scheduled_minutes: Option<f64>,
@@ -81,9 +97,12 @@ pub struct PlayerLaunchMenu {
     project_root: PathBuf,
     auditor: openrailsrs_train::ConsistAuditor,
     audits: crate::launch_audits::LaunchAudits,
+    launch_validation: crate::launch_preflight::LaunchPreflight,
     pending_reaudit: Option<PathBuf>,
     stock_sources: Vec<(PathBuf, String)>,
+    original_roots: Vec<(PathBuf, String)>,
     consist_directories: HashMap<PathBuf, Vec<PathBuf>>,
+    catalogue: playable_catalogue::PlayableCatalogue,
 }
 
 impl Default for PlayerLaunchMenu {
@@ -104,23 +123,8 @@ impl PlayerLaunchMenu {
             .or_else(default_chiltern_root);
         services.extend(discover_example_services(project, native.as_deref()));
         for source in files_with_extension(&player_data_dir().join("custom-services"), "toml") {
-            if let Ok(s) = openrailsrs_scenarios::load_scenario(&source)
-                && let Ok(text) = std::fs::read_to_string(&source)
-            {
-                let root = toml::from_str::<toml::Value>(&text).ok().and_then(|v| {
-                    v.get("player_native_root")
-                        .and_then(toml::Value::as_str)
-                        .map(PathBuf::from)
-                });
-                services.push(ServiceChoice {
-                    name: s.scenario.name,
-                    route_dir: PathBuf::from(s.route.path),
-                    source,
-                    scenery_root: root,
-                    native_activity: false,
-                    native_timetable: None,
-                    edition: Some("Servicios propios".into()),
-                });
+            if let Some(choice) = custom_service_choice(&source) {
+                services.push(choice);
             }
         }
         // Native activities use the existing importer and the pinned route graph.
@@ -128,7 +132,7 @@ impl PlayerLaunchMenu {
             && let Some(route_dir) = services
                 .iter()
                 .find(|s| s.scenery_root.as_ref() == Some(root))
-                .map(|s| s.route_dir.clone())
+                .map(|s| dispatch_network_dir(&s.route_dir))
         {
             services.extend(native_timetable_choices(root, &route_dir, None));
             for source in files_with_extension(&root.join("ACTIVITIES"), "act") {
@@ -145,6 +149,7 @@ impl PlayerLaunchMenu {
                     native_activity: true,
                     native_timetable: None,
                     edition: None,
+                    content: Default::default(),
                 });
             }
         }
@@ -166,8 +171,12 @@ impl PlayerLaunchMenu {
                     native_activity: true,
                     native_timetable: None,
                     edition: route.edition.clone(),
+                    content: Default::default(),
                 });
             }
+        }
+        for service in &mut services {
+            service.inspect_content();
         }
         let routes = services
             .iter()
@@ -216,9 +225,12 @@ impl PlayerLaunchMenu {
             consist_audits: HashMap::new(),
             project_root: absolute(project),
             audits: crate::launch_audits::LaunchAudits::new(),
+            launch_validation: crate::launch_preflight::LaunchPreflight::new(),
             pending_reaudit: None,
             stock_sources,
+            original_roots: crate::official_content::installed_content_roots(),
             consist_directories: HashMap::new(),
+            catalogue: Default::default(),
             auditor: openrailsrs_train::ConsistAuditor::new(
                 native
                     .as_deref()
@@ -229,6 +241,7 @@ impl PlayerLaunchMenu {
             ),
         };
         menu.refresh_choices();
+        menu.refresh_playable_catalogue();
         menu
     }
     pub fn project_path(&self) -> &Path {
@@ -293,13 +306,126 @@ impl PlayerLaunchMenu {
         self.services
             .iter()
             .enumerate()
-            .filter(|(_, s)| {
-                self.routes
-                    .get(self.route)
-                    .is_some_and(|r| r == &route_label(s))
+            .filter(|(index, s)| {
+                self.service_playable(*index)
+                    && self
+                        .routes
+                        .get(self.route)
+                        .is_some_and(|r| r == &route_label(s))
             })
             .map(|(i, _)| i)
             .collect()
+    }
+    pub fn service_playable(&self, index: usize) -> bool {
+        self.catalogue.ready(index).is_some()
+    }
+    pub fn route_playable(&self, index: usize) -> bool {
+        self.routes.get(index).is_some_and(|label| {
+            self.services
+                .iter()
+                .enumerate()
+                .any(|(i, service)| self.service_playable(i) && &route_label(service) == label)
+        })
+    }
+    pub fn catalogue_pending(&self) -> bool {
+        self.catalogue.pending()
+    }
+    pub fn catalogue_status(&self) -> String {
+        self.catalogue.status()
+    }
+    pub fn catalogue_revision(&self) -> u64 {
+        self.catalogue.revision
+    }
+    pub(crate) fn catalogue_report(&self) -> serde_json::Value {
+        serde_json::json!({
+            "pending": self.catalogue_pending(),
+            "services_checked": self.catalogue.results.len(),
+            "services_total": self.services.len(),
+            "visible_routes": self.routes.iter().enumerate()
+                .filter(|(i, _)| self.route_playable(*i)).map(|(_, name)| name).collect::<Vec<_>>(),
+            "playable_services": self.services.iter().enumerate().filter_map(|(i, service)| {
+                self.catalogue.ready(i).map(|audit| serde_json::json!({
+                    "name": service.name, "source": service.source, "train": audit.path,
+                }))
+            }).collect::<Vec<_>>(),
+            "selected_service": self.current().map(|s| &s.source),
+            "selected_train": self.consists.get(self.consist),
+        })
+    }
+    fn refresh_playable_catalogue(&mut self) {
+        for service in &mut self.services {
+            service.inspect_content();
+        }
+        self.routes =
+            self.services
+                .iter()
+                .map(route_label)
+                .fold(Vec::new(), |mut routes, label| {
+                    if !routes.contains(&label) {
+                        routes.push(label);
+                    }
+                    routes
+                });
+        self.route = self
+            .current()
+            .and_then(|service| {
+                self.routes
+                    .iter()
+                    .position(|label| label == &route_label(service))
+            })
+            .unwrap_or(0);
+        self.catalogue = playable_catalogue::PlayableCatalogue::start(
+            self.services.clone(),
+            self.consists.clone(),
+            player_data_dir(),
+        );
+    }
+    fn poll_playable_catalogue(&mut self) -> bool {
+        let was_playable = self.service_playable(self.service);
+        if !self.catalogue.poll() {
+            return false;
+        }
+        if self
+            .catalogue
+            .results
+            .get(&self.service)
+            .is_some_and(Result::is_err)
+            && let Some(index) = (0..self.services.len())
+                .filter(|&i| self.service_playable(i))
+                // Let the first offered trip include a model and landscape.
+                // Generic physics exercises remain available by explicit choice.
+                .filter(|&i| {
+                    !self.catalogue.pending() || self.default_trip_quality(i) == (false, false)
+                })
+                .min_by_key(|&i| self.default_trip_quality(i))
+        {
+            self.service = index;
+            let label = route_label(&self.services[index]);
+            self.route = self.routes.iter().position(|r| r == &label).unwrap_or(0);
+            self.refresh_choices();
+        } else if !was_playable && self.service_playable(self.service) {
+            let time = self.start_time_s;
+            let season = self.season;
+            self.refresh_choices();
+            self.start_time_s = time;
+            self.season = season;
+        }
+        true
+    }
+    fn default_trip_quality(&self, index: usize) -> (bool, bool) {
+        let model = self.catalogue.ready(index).is_some_and(|audit| {
+            audit.resource_sizes.iter().any(|resource| {
+                resource
+                    .path
+                    .extension()
+                    .is_some_and(|ext| ext.eq_ignore_ascii_case("s"))
+            })
+        });
+        let landscape = self
+            .services
+            .get(index)
+            .is_some_and(|s| s.content.world && s.content.terrain);
+        (!model, !landscape)
     }
     pub fn cycle_route(&mut self, delta: i32) {
         self.route = cycle(self.route, self.routes.len(), delta);
@@ -338,9 +464,16 @@ impl PlayerLaunchMenu {
         if let Some(index) = self.consists.iter().position(|p| p == &path) {
             self.cycle_consist(index as i32 - self.consist as i32);
         }
+        self.refresh_playable_catalogue();
     }
     pub fn original_installations(&self) -> Vec<(PathBuf, String)> {
-        let mut result = vec![];
+        let mut result = self.original_roots.clone();
+        for root in openrailsrs_formats::resource_links::configured() {
+            if !result.iter().any(|(path, _)| path == &root) {
+                let name = root.file_name().unwrap_or_default().to_string_lossy();
+                result.push((root.clone(), format!("Instalación original · {name}")));
+            }
+        }
         for (directory, label) in &self.stock_sources {
             if directory.parent().is_some_and(|p| {
                 p.file_name()
@@ -380,6 +513,8 @@ impl PlayerLaunchMenu {
     }
     /// Re-read manually completed resources without blocking or changing the choices.
     pub fn reaudit_selected(&mut self) -> Result<String, String> {
+        self.launch_validation.invalidate();
+        self.refresh_playable_catalogue();
         let path = self
             .consists
             .get(self.consist)
@@ -407,6 +542,7 @@ impl PlayerLaunchMenu {
     }
     pub(crate) fn cancel_unused_audits(&mut self) {
         self.audits.cancel();
+        self.launch_validation.invalidate();
         self.pending_reaudit = None;
     }
     pub fn audit_error(&self) -> Option<&str> {
@@ -416,22 +552,49 @@ impl PlayerLaunchMenu {
         self.pending_reaudit.is_some()
     }
     pub fn poll_consist_audits(&mut self) -> bool {
-        if !self.audits.poll() {
-            return false;
+        let catalogue_changed = self.poll_playable_catalogue();
+        let audits_changed = self.audits.poll();
+        if audits_changed {
+            self.restore_cached_audits();
         }
-        self.restore_cached_audits();
-        if self.audits.error().is_some() {
+        if audits_changed && self.audits.error().is_some() {
             self.pending_reaudit = None;
             self.update_audit_status();
-        } else if let Some(path) = &self.pending_reaudit
+        } else if audits_changed
+            && let Some(path) = &self.pending_reaudit
             && let Some(audit) = self.consist_audits.get(path)
         {
             self.status = format!("Auditoría actualizada: {}", audit.label());
             self.pending_reaudit = None;
-        } else {
+        } else if audits_changed {
             self.update_audit_status();
         }
-        true
+        let mut changed = catalogue_changed | audits_changed | self.launch_validation.poll();
+        if !self.selected_audit_pending() && self.audit_error().is_none() {
+            let key = self.selection_key();
+            if self.launch_validation.needs_request(&key)
+                && let Ok(selection) = self.launch_selection()
+            {
+                self.launch_validation
+                    .request(key, selection, player_data_dir());
+                changed = true;
+            }
+        }
+        changed
+    }
+
+    fn selection_key(&self) -> SelectionKey {
+        SelectionKey {
+            service: self.service,
+            consist: self.consists.get(self.consist).cloned(),
+            path: self.path,
+            start_time: self.start_time_s.to_bits(),
+            season: self.season,
+        }
+    }
+
+    pub fn launch_validation_reason(&self) -> Option<&str> {
+        self.launch_validation.reason(&self.selection_key())
     }
     fn restore_cached_audits(&mut self) {
         for path in &self.consists {
@@ -450,6 +613,8 @@ impl PlayerLaunchMenu {
         };
     }
     fn refresh_choices_with_library(&mut self, library: &Path) {
+        self.launch_validation.invalidate();
+        self.audits.cancel();
         self.pending_reaudit = None;
         self.consists.clear();
         self.paths.clear();
@@ -462,87 +627,15 @@ impl PlayerLaunchMenu {
         };
         // Resolve rolling stock in the selected content pack, including routes
         // that reuse a folder name from another pack.
-        self.auditor = openrailsrs_train::ConsistAuditor::new(
-            choice
-                .scenery_root
-                .as_deref()
-                .and_then(Path::parent)
-                .and_then(Path::parent)
-                .map(|p| vec![p.join("TRAINS/TRAINSET")])
-                .unwrap_or_default(),
-        );
-        self.auditor.trainset_roots.extend(
-            openrailsrs_formats::resource_links::configured()
-                .into_iter()
-                .map(|r| r.join("TRAINS/TRAINSET")),
-        );
+        self.auditor = openrailsrs_train::ConsistAuditor::new(trainset_roots(&choice));
         self.consist_audits.clear();
         // Original author packages may supply rolling stock independently of a
         // route. Keep their native TRAINS layout in the user's writable library.
-        if !choice.native_activity
-            && let Ok(s) = load_scenario(&choice.source)
-        {
-            self.preview = ServicePreview {
-                author_consist: Some(absolute(
-                    &choice.source.parent().unwrap().join(&s.train.consist),
-                )),
-                description: s.scenario.description.clone(),
-                stops: s
-                    .route
-                    .stops
-                    .iter()
-                    .map(|stop| stop.name.clone().unwrap_or_else(|| stop.node.clone()))
-                    .collect(),
-                scheduled_minutes: s.route.stops.last().map(|stop| stop.depart_s / 60.0),
-            };
-            self.consists.push(absolute(
-                &choice.source.parent().unwrap().join(&s.train.consist),
-            ));
-            self.start_time_s = s.scenario.start_time_s.unwrap_or(43200.0);
-            self.season = match s.scenario.season.as_deref() {
-                Some("summer") => 1,
-                Some("autumn") => 2,
-                Some("winter") => 3,
-                _ => 0,
-            };
-        } else if let Some(id) = &choice.native_timetable {
-            if let Some(root) = &choice.scenery_root {
-                match openrailsrs_msts::prepare_timetable_consist(
-                    root,
-                    &choice.source,
-                    id,
-                    &player_data_dir().join("cache/timetable"),
-                ) {
-                    Ok(consist) => {
-                        self.preview.author_consist = Some(consist.clone());
-                        self.consists.push(consist);
-                    }
-                    Err(error) => self.preview.description = error.to_string(),
-                }
-                if let Ok(table) =
-                    openrailsrs_formats::timetable::NativeTimetable::from_path(&choice.source)
-                    && let Some(service) = table.services.iter().find(|s| s.id == *id)
-                {
-                    self.preview.stops = service
-                        .stops
-                        .iter()
-                        .map(|s| s.station.split('$').next().unwrap_or("").trim().to_string())
-                        .collect();
-                    self.start_time_s = openrailsrs_formats::timetable::timetable_time_s(
-                        service.start.split('$').next().unwrap_or("").trim(),
-                    )
-                    .unwrap_or(43200.0);
-                    if self.preview.description.is_empty() {
-                        self.preview.description =
-                            format!("Horario original · {}", table.description);
-                    }
-                }
-            }
-        } else if choice.native_activity {
-            self.preview.description =
-                "Actividad original. La libreta muestra el horario y las paradas al iniciar."
-                    .into();
-        }
+        let setup = service_setup(&choice, &player_data_dir());
+        self.preview = setup.preview;
+        self.consists = setup.consists;
+        self.start_time_s = setup.start_time_s;
+        self.season = setup.season;
         if let Some(root) = &choice.scenery_root {
             if let Some(content) = root.parent().and_then(Path::parent) {
                 for con in files_with_extension(&content.join("TRAINS/CONSISTS"), "con") {
@@ -589,10 +682,25 @@ impl PlayerLaunchMenu {
                 self.consists.push(con);
             }
         }
+        // A service enters the picker only after this train passes full launch
+        // validation. Start its list on that train rather than a missing author CON.
+        if let Some(audit) = self.catalogue.ready(self.service)
+            && let Some(index) = self.consists.iter().position(|p| p == &audit.path)
+        {
+            self.consist = index;
+            self.consist_audits
+                .insert(audit.path.clone(), audit.clone());
+            self.audits
+                .remember(self.auditor.trainset_roots.clone(), audit.clone());
+        }
         // Parsing every shared vehicle, shape and cab used to freeze this frame.
         // Audit the selected formation first; reuse completed reports on return.
+        let mut prioritized = self.consists.clone();
+        if self.consist < prioritized.len() {
+            prioritized.swap(0, self.consist);
+        }
         self.audits
-            .request(self.auditor.trainset_roots.clone(), &self.consists, false);
+            .request(self.auditor.trainset_roots.clone(), &prioritized, false);
         self.restore_cached_audits();
         self.update_audit_status();
     }
@@ -706,6 +814,33 @@ impl PlayerLaunchMenu {
                 .collect::<Vec<_>>(),
         )
     }
+    fn launch_selection(&self) -> Result<LaunchSelection, String> {
+        if self.path > self.paths.len() {
+            return Err("Recorrido desconocido".into());
+        }
+        Ok(LaunchSelection {
+            choice: self
+                .current()
+                .cloned()
+                .ok_or("No hay un servicio seleccionado")?,
+            consist: self.consists.get(self.consist).cloned(),
+            selected_audit: self
+                .consists
+                .get(self.consist)
+                .and_then(|p| self.consist_audits.get(p))
+                .cloned(),
+            path: self
+                .path
+                .checked_sub(1)
+                .and_then(|i| self.paths.get(i))
+                .cloned(),
+            path_label: self.path_label(),
+            start_time_s: self.start_time_s,
+            season: self.season,
+            auditor: self.auditor.clone(),
+        })
+    }
+
     fn prepare_setup_in(
         &self,
         data_dir: &Path,
@@ -716,16 +851,274 @@ impl PlayerLaunchMenu {
         if self.selected_audit_pending() {
             return Err("La formación todavía se está revisando; esperá su diagnóstico".into());
         }
+        let (_, value) = self
+            .launch_selection()?
+            .scenario(data_dir, setup, weather, profiles)?;
         let choice = self.current().ok_or("No hay un servicio seleccionado")?;
-        let imported_dir = dispatch_network_dir(&choice.route_dir);
+        let text = toml::to_string_pretty(&value).map_err(|e| e.to_string())?;
+        let path = absolute(&data_dir.join("launch.toml"));
+        atomic_write(&path, text.as_bytes())?;
+        Ok(QueuedPlayerLaunch {
+            path,
+            route_root: choice.scenery_root.clone(),
+            weather: self.weather,
+            environment: crate::environment::EnvironmentSelection {
+                manual_weather: self.weather,
+                ..self.environment
+            },
+            resume: None,
+            weather_checkpoint: None,
+            player_options: None,
+        })
+    }
+}
+
+#[derive(Default)]
+struct ServiceSetup {
+    preview: ServicePreview,
+    consists: Vec<PathBuf>,
+    start_time_s: f64,
+    season: usize,
+}
+
+fn service_setup(choice: &ServiceChoice, data_dir: &Path) -> ServiceSetup {
+    let mut setup = ServiceSetup {
+        start_time_s: 43200.0,
+        ..Default::default()
+    };
+    if !choice.native_activity
+        && let Ok(s) = load_scenario(&choice.source)
+    {
+        setup.preview = ServicePreview {
+            electric_pickups: s.train.electric_pickups.clone(),
+            author_consist: Some(absolute(
+                &choice.source.parent().unwrap().join(&s.train.consist),
+            )),
+            description: s.scenario.description.clone(),
+            stops: s
+                .route
+                .stops
+                .iter()
+                .map(|stop| stop.name.clone().unwrap_or_else(|| stop.node.clone()))
+                .collect(),
+            scheduled_minutes: s.route.stops.last().map(|stop| stop.depart_s / 60.0),
+        };
+        setup.consists.push(absolute(
+            &choice.source.parent().unwrap().join(&s.train.consist),
+        ));
+        setup.start_time_s = s.scenario.start_time_s.unwrap_or(43200.0);
+        setup.season = match s.scenario.season.as_deref() {
+            Some("summer") => 1,
+            Some("autumn") => 2,
+            Some("winter") => 3,
+            _ => 0,
+        };
+    } else if let Some(id) = &choice.native_timetable {
+        if let Some(root) = &choice.scenery_root {
+            match openrailsrs_msts::prepare_timetable_consist(
+                root,
+                &choice.source,
+                id,
+                &data_dir.join("cache/timetable"),
+            ) {
+                Ok(consist) => {
+                    setup.preview.author_consist = Some(consist.clone());
+                    setup.consists.push(consist);
+                }
+                Err(error) => setup.preview.description = error.to_string(),
+            }
+            if let Ok(table) =
+                openrailsrs_formats::timetable::NativeTimetable::from_path(&choice.source)
+                && let Some(service) = table.services.iter().find(|s| s.id == *id)
+            {
+                setup.preview.stops = service
+                    .stops
+                    .iter()
+                    .map(|s| s.station.split('$').next().unwrap_or("").trim().to_string())
+                    .collect();
+                setup.start_time_s = openrailsrs_formats::timetable::timetable_time_s(
+                    service.start.split('$').next().unwrap_or("").trim(),
+                )
+                .unwrap_or(43200.0);
+                if setup.preview.description.is_empty() {
+                    setup.preview.description = format!("Horario original · {}", table.description);
+                }
+            }
+        }
+    } else if choice.native_activity {
+        match openrailsrs_formats::ActivityFile::from_path(&choice.source) {
+            Ok(activity) => {
+                setup.start_time_s = activity.start_time_s;
+                setup.season = match activity
+                    .season
+                    .as_deref()
+                    .map(str::to_ascii_lowercase)
+                    .as_deref()
+                {
+                    Some("summer") => 1,
+                    Some("autumn") => 2,
+                    Some("winter") => 3,
+                    _ => 0,
+                };
+                setup.preview.description = format!(
+                    "Actividad original · {} paradas en el horario del autor. La libreta muestra sus nombres al iniciar.",
+                    activity.player_stops.len()
+                );
+                if let Some(root) = &choice.scenery_root {
+                    let con = if !activity.player_consist.trim().is_empty() {
+                        Some(activity.player_consist.clone())
+                    } else {
+                        activity
+                            .player_service_id
+                            .as_deref()
+                            .and_then(|id| {
+                                openrailsrs_formats::ActivityFile::train_config_from_service(
+                                    root, id,
+                                )
+                            })
+                            .map(|name| format!("{name}.con"))
+                    };
+                    if let Some(con) = con {
+                        let normalized = con.replace('\\', "/");
+                        if let Some(name) = Path::new(&normalized).file_name() {
+                            let candidate = root
+                                .parent()
+                                .and_then(Path::parent)
+                                .unwrap_or(root)
+                                .join("TRAINS/CONSISTS")
+                                .join(name);
+                            let con =
+                                openrailsrs_formats::resolve_path_case_insensitive(&candidate)
+                                    .unwrap_or(candidate);
+                            setup.preview.author_consist = Some(con.clone());
+                            setup.consists.push(con);
+                        }
+                    }
+                }
+            }
+            Err(error) => {
+                setup.preview.description =
+                    format!("No se pudo leer la actividad original: {error}")
+            }
+        }
+    }
+    setup
+}
+
+fn trainset_roots(choice: &ServiceChoice) -> Vec<PathBuf> {
+    let mut roots: Vec<_> = choice
+        .scenery_root
+        .as_deref()
+        .and_then(Path::parent)
+        .and_then(Path::parent)
+        .map(|p| vec![p.join("TRAINS/TRAINSET")])
+        .unwrap_or_default();
+    roots.extend(
+        openrailsrs_formats::resource_links::configured()
+            .into_iter()
+            .map(|r| r.join("TRAINS/TRAINSET")),
+    );
+    roots
+}
+
+#[cfg(test)]
+impl PlayerLaunchMenu {
+    pub(crate) fn test_refresh_catalogue(&mut self) {
+        self.refresh_choices();
+        self.refresh_playable_catalogue();
+        self.test_wait_for_catalogue();
+    }
+    pub(crate) fn test_wait_for_catalogue(&mut self) {
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
+        while self.catalogue_pending() {
+            assert!(std::time::Instant::now() < deadline, "catalogue timed out");
+            self.poll_playable_catalogue();
+            std::thread::sleep(std::time::Duration::from_millis(1));
+        }
+    }
+    pub(crate) fn test_playable_routes(&mut self, labels: Vec<String>) {
+        let project = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let fixture = discover_example_services(&project, None)
+            .into_iter()
+            .find(|s| s.source.ends_with("player_lab/scenario.toml"))
+            .unwrap();
+        self.services = labels
+            .iter()
+            .map(|label| {
+                let mut service = fixture.clone();
+                service.edition = Some(label.clone());
+                service
+            })
+            .collect();
+        self.routes = labels;
+        self.route = 0;
+        self.service = 0;
+        self.test_refresh_catalogue();
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct SelectionKey {
+    service: usize,
+    consist: Option<PathBuf>,
+    path: usize,
+    start_time: u64,
+    season: usize,
+}
+
+#[derive(Clone, Debug)]
+pub(crate) struct LaunchSelection {
+    choice: ServiceChoice,
+    consist: Option<PathBuf>,
+    selected_audit: Option<openrailsrs_train::ConsistAudit>,
+    path: Option<PathBuf>,
+    path_label: String,
+    start_time_s: f64,
+    season: usize,
+    auditor: openrailsrs_train::ConsistAuditor,
+}
+impl LaunchSelection {
+    pub(crate) fn validate(&self, data_dir: &Path) -> Result<(), String> {
+        self.scenario(data_dir, &Default::default(), None, &[])
+            .map(|_| ())
+    }
+
+    fn scenario(
+        &self,
+        data_dir: &Path,
+        setup: &crate::journey_setup::JourneySetup,
+        weather: Option<&openrailsrs_scenarios::weather_track::WeatherTrack>,
+        profiles: &[openrailsrs_core::vehicle_profile::VehicleProfile],
+    ) -> Result<(ScenarioFile, toml::Value), String> {
+        let choice = &self.choice;
+        crate::content_package::check_dependencies(&choice.source)?;
+        if let Some(reason) = choice.content.blocking_reason() {
+            return Err(reason);
+        }
+        if let Some(audit) = self.selected_audit.as_ref()
+            && !audit.player_ready()
+        {
+            return Err(audit.label());
+        }
+        let imported_dir = if choice.native_activity {
+            native_launch_network(
+                choice
+                    .scenery_root
+                    .as_deref()
+                    .ok_or("Falta la ruta original")?,
+                data_dir,
+            )?
+        } else {
+            dispatch_network_dir(&choice.route_dir)
+        };
         let (mut value, mut scenario) = if let Some(id) = &choice.native_timetable {
             let root = choice
                 .scenery_root
                 .as_deref()
                 .ok_or("Falta la ruta original")?;
             let con = self
-                .consists
-                .get(self.consist)
+                .consist
+                .as_ref()
                 .ok_or("Falta la formación del horario")?;
             let scenario = openrailsrs_msts::import_native_timetable_with_consist(
                 root,
@@ -762,7 +1155,7 @@ impl PlayerLaunchMenu {
                 load_scenario(&choice.source).map_err(|e| e.to_string())?,
             )
         };
-        scenario.route.path = if choice.native_activity || self.path != 0 {
+        scenario.route.path = if choice.native_activity || self.path.is_some() {
             &imported_dir
         } else {
             &choice.route_dir
@@ -798,12 +1191,17 @@ impl PlayerLaunchMenu {
                     .to_string_lossy()
                     .into_owned();
             }
-            let audit = self.auditor.clone().inspect(Path::new(&service.consist));
-            if !audit.player_ready() {
+            crate::content_package::check_dependencies(Path::new(&service.consist))?;
+            let audit = self.auditor.inspect_traffic(Path::new(&service.consist));
+            if !(if service.parked {
+                audit.content_valid()
+            } else {
+                audit.player_ready()
+            }) {
                 return Err(format!("{}: {}", service.id, audit.label()));
             }
         }
-        if let Some(con) = self.consists.get(self.consist) {
+        if let Some(con) = self.consist.as_ref() {
             let authored = if Path::new(&scenario.train.consist).is_absolute() {
                 PathBuf::from(&scenario.train.consist)
             } else {
@@ -830,10 +1228,11 @@ impl PlayerLaunchMenu {
                 .into_owned();
         }
         let con = Path::new(&scenario.train.consist);
+        crate::content_package::check_dependencies(con)?;
         let audit = self
-            .consist_audits
-            .get(con)
-            .cloned()
+            .selected_audit
+            .clone()
+            .filter(|audit| audit.path == con)
             .unwrap_or_else(|| self.auditor.clone().inspect(con));
         if !audit.player_ready() {
             return Err(audit.label());
@@ -843,7 +1242,19 @@ impl PlayerLaunchMenu {
             openrailsrs_train::consist_asset_root(con),
         )
         .map_err(|e| e.to_string())?;
-        let original_path = self.path == 0;
+        let railway = crate::train_availability::railway_info(
+            choice.scenery_root.as_deref().unwrap_or(&choice.route_dir),
+            (!choice.native_activity).then_some(choice.source.as_path()),
+        );
+        let compatibility = crate::train_availability::route_status(
+            &audit,
+            &railway,
+            &scenario.train.electric_pickups,
+        );
+        if let Some(reason) = compatibility.reasons.first() {
+            return Err(reason.clone());
+        }
+        let original_path = self.path.is_none();
         let length = consist
             .vehicles
             .iter()
@@ -868,10 +1279,7 @@ impl PlayerLaunchMenu {
             scenario.route.path = imported_dir.to_string_lossy().into_owned();
         }
         if !original_path {
-            let pat_path = self
-                .paths
-                .get(self.path - 1)
-                .ok_or("Recorrido desconocido")?;
+            let pat_path = self.path.as_ref().ok_or("Recorrido desconocido")?;
             let loaded =
                 openrailsrs_route::load_route_from_dir(&imported_dir).map_err(|e| e.to_string())?;
             let pat =
@@ -898,7 +1306,7 @@ impl PlayerLaunchMenu {
             scenario.route.start_offset_m = Some(hints.start_offset_m);
             scenario.route.switches = hints.switches;
             scenario.route.stops.clear(); // A replacement PAT is an exploration, not the original stopping timetable.
-            scenario.scenario.name = format!("Exploración · {}", self.path_label());
+            scenario.scenario.name = format!("Exploración · {}", self.path_label);
             scenario.scenario.description="Recorrido libre hasta el final del itinerario seleccionado. Respetá las señales y los límites de velocidad.".into();
         }
         scenario.scenario.start_time_s = Some(self.start_time_s.rem_euclid(86400.0));
@@ -922,8 +1330,7 @@ impl PlayerLaunchMenu {
             scenario.simulation.weather_track = Some(track.clone());
         }
         // Validate content and stopping order before submitting a background scene load.
-        openrailsrs_sim::LiveDriveSession::from_scenario(Path::new("."), &scenario)
-            .map_err(|e| e.to_string())?;
+        openrailsrs_sim::LiveTraffic::validate_scenario(Path::new("."), &scenario)?;
         let updated = toml::Value::try_from(&scenario).map_err(|e| e.to_string())?;
         for (key, entry) in updated.as_table().ok_or("Servicio inválido")? {
             value
@@ -935,21 +1342,7 @@ impl PlayerLaunchMenu {
             "player_setup".into(),
             toml::Value::try_from(setup).map_err(|e| e.to_string())?,
         );
-        let text = toml::to_string_pretty(&value).map_err(|e| e.to_string())?;
-        let path = absolute(&data_dir.join("launch.toml"));
-        atomic_write(&path, text.as_bytes())?;
-        Ok(QueuedPlayerLaunch {
-            path,
-            route_root: choice.scenery_root.clone(),
-            weather: self.weather,
-            environment: crate::environment::EnvironmentSelection {
-                manual_weather: self.weather,
-                ..self.environment
-            },
-            resume: None,
-            weather_checkpoint: None,
-            player_options: None,
-        })
+        Ok((scenario, value))
     }
 }
 
@@ -975,6 +1368,39 @@ fn curated_pullman(route: &Path) -> Option<PathBuf> {
                         .eq_ignore_ascii_case("Birmingham Pullman.con")
                 })
         })
+}
+
+/// User services reference local assets; their display identity travels with
+/// the service rather than grouping every installed route under one name.
+fn custom_service_choice(source: &Path) -> Option<ServiceChoice> {
+    let scenario = load_scenario(source).ok()?;
+    let text = std::fs::read_to_string(source).ok()?;
+    let value: toml::Value = toml::from_str(&text).ok()?;
+    let parent = source.parent()?;
+    let root = value
+        .get("player_native_root")
+        .and_then(toml::Value::as_str)
+        .map(|path| absolute(&parent.join(path)));
+    let label = value
+        .get("player_route_label")
+        .and_then(toml::Value::as_str)
+        .map(str::trim)
+        .filter(|label| {
+            !label.is_empty()
+                && label.chars().count() <= 100
+                && !label.chars().any(char::is_control)
+        })
+        .unwrap_or("Servicios propios");
+    Some(ServiceChoice {
+        name: scenario.scenario.name,
+        route_dir: absolute(&parent.join(scenario.route.path)),
+        source: source.to_path_buf(),
+        scenery_root: root,
+        native_activity: false,
+        native_timetable: None,
+        edition: Some(label.into()),
+        content: Default::default(),
+    })
 }
 
 fn discover_example_services(project: &Path, chiltern: Option<&Path>) -> Vec<ServiceChoice> {
@@ -1056,7 +1482,11 @@ fn discover_example_services(project: &Path, chiltern: Option<&Path>) -> Vec<Ser
             native_activity: false,
             native_timetable: None,
             edition: None,
+            content: Default::default(),
         });
+    }
+    for service in &mut services {
+        service.inspect_content();
     }
     let mut names = HashMap::<String, usize>::new();
     for service in &services {
@@ -1074,10 +1504,9 @@ fn discover_example_services(project: &Path, chiltern: Option<&Path>) -> Vec<Ser
     services
 }
 fn route_label(s: &ServiceChoice) -> String {
-    if let Some(edition) = &s.edition {
-        return edition.clone();
-    }
-    if let Some(root) = &s.scenery_root {
+    let label = if let Some(edition) = &s.edition {
+        edition.clone()
+    } else if let Some(root) = &s.scenery_root {
         root.file_name()
             .unwrap_or_default()
             .to_string_lossy()
@@ -1090,6 +1519,11 @@ fn route_label(s: &ServiceChoice) -> String {
             .unwrap_or_default()
             .to_string_lossy()
             .into_owned()
+    };
+    if s.content.laboratory {
+        format!("Laboratorio · {label}")
+    } else {
+        label
     }
 }
 
@@ -1143,6 +1577,7 @@ fn native_timetable_choices(
                     native_activity: true,
                     native_timetable: Some(service.id),
                     edition: edition.clone(),
+                    content: Default::default(),
                 });
             }
         }
@@ -1201,8 +1636,37 @@ pub struct ActivePlayerContent {
 }
 
 /// Use the full imported network for dispatch/PAT choices on a compact service corridor.
+// Activities always use their own original TDB lengths and topology. The
+// packaged Chiltern reference graph also contains calibrated physics sections;
+// neither that graph nor a compact practice corridor is an activity database.
+// Generated formations stay in the player's cache, including read-only packs.
+fn native_launch_network(native: &Path, data_dir: &Path) -> Result<PathBuf, String> {
+    use sha2::{Digest, Sha256};
+    // import_route's verified source cache includes TDB, TSection overlays,
+    // signal scripts and the importer's compiler fingerprint.
+    let track = openrailsrs_msts::import_route(native)
+        .map_err(|e| format!("No se pudo preparar la red original: {e}"))?;
+    let mut digest = Sha256::new();
+    digest.update(b"native-launch-network-v1");
+    digest.update(absolute(native).as_os_str().as_encoded_bytes());
+    digest.update(track.as_bytes());
+    let cache = data_dir
+        .join("native-routes")
+        .join(hex::encode(digest.finalize()));
+    let graph = cache.join("track.toml");
+    if std::fs::read_to_string(&graph).ok().as_deref() != Some(track.as_str()) {
+        atomic_write(&graph, track.as_bytes())?;
+    }
+    Ok(cache)
+}
+
 pub fn dispatch_network_dir(corridor: &Path) -> PathBuf {
-    if corridor.file_name().is_some_and(|n| n == "chiltern_local") {
+    if corridor.file_name().is_some_and(|n| {
+        matches!(
+            n.to_str(),
+            Some("chiltern_local" | "chiltern_extended" | "chiltern_traffic")
+        )
+    }) {
         let full = corridor.parent().unwrap_or(Path::new(".")).join("chiltern");
         if full.join("track.toml").is_file() {
             return full;
@@ -1214,6 +1678,97 @@ pub fn dispatch_network_dir(corridor: &Path) -> PathBuf {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn menu_activity_check_cancels_old_replies_and_reaudit_invalidates_readiness() {
+        let temp = tempfile::tempdir().unwrap();
+        let project = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let mut menu = PlayerLaunchMenu::discover(temp.path(), None);
+        menu.services = vec![ServiceChoice {
+            name: "Own".into(),
+            source: project.join("examples/smoke/scenario.toml"),
+            route_dir: project.join("examples/smoke/routes/test"),
+            scenery_root: None,
+            native_activity: false,
+            native_timetable: None,
+            edition: None,
+            content: Default::default(),
+        }];
+        menu.service = 0;
+        menu.consists = vec![temp.path().join("own.con")];
+        menu.consist_audits.insert(
+            menu.consists[0].clone(),
+            openrailsrs_train::ConsistAudit {
+                vehicles: 1,
+                powered_vehicles: 1,
+                ..Default::default()
+            },
+        );
+        let (started, start_rx) = std::sync::mpsc::channel();
+        let (release, release_rx) = std::sync::mpsc::channel();
+        menu.launch_validation =
+            crate::launch_preflight::LaunchPreflight::with_validator(move |_, _| {
+                started.send(()).unwrap();
+                release_rx.recv().unwrap();
+                Ok(())
+            });
+        let first = menu.selection_key();
+        menu.launch_validation.request(
+            first.clone(),
+            menu.launch_selection().unwrap(),
+            temp.path().into(),
+        );
+        start_rx
+            .recv_timeout(std::time::Duration::from_secs(5))
+            .unwrap();
+        assert!(menu.launch_validation_reason().is_some());
+        menu.start_time_s += 900.;
+        let next = menu.selection_key();
+        menu.launch_validation
+            .request(next, menu.launch_selection().unwrap(), temp.path().into());
+        release.send(()).unwrap();
+        start_rx
+            .recv_timeout(std::time::Duration::from_secs(5))
+            .unwrap();
+        menu.launch_validation.poll();
+        assert!(
+            menu.launch_validation_reason().is_some(),
+            "old successful result must not enable the new selection"
+        );
+        release.send(()).unwrap();
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        while menu.launch_validation_reason().is_some() {
+            assert!(std::time::Instant::now() < deadline);
+            menu.launch_validation.poll();
+            std::thread::sleep(std::time::Duration::from_millis(1));
+        }
+        assert!(menu.launch_validation.reason(&first).is_some());
+        menu.launch_validation.invalidate();
+        assert!(menu.launch_validation_reason().is_some());
+        assert!(!temp.path().join("launch.toml").exists());
+    }
+    #[test]
+    fn custom_local_service_keeps_its_route_identity_and_relative_paths() {
+        let temp = tempfile::tempdir().unwrap();
+        let source = temp.path().join("local.toml");
+        let example =
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/smoke/scenario.toml");
+        let scenario = std::fs::read_to_string(example).unwrap();
+        std::fs::write(&source, format!("player_route_label = \"Mitre · Retiro–Tigre · local\"\nplayer_native_root = \"original/ROUTES/RET-TIG\"\n{scenario}")).unwrap();
+        let choice = custom_service_choice(&source).unwrap();
+        assert_eq!(route_label(&choice), "Mitre · Retiro–Tigre · local");
+        assert_eq!(choice.route_dir, temp.path().join("routes/test"));
+        assert_eq!(
+            choice.scenery_root,
+            Some(temp.path().join("original/ROUTES/RET-TIG"))
+        );
+        let unlabelled = temp.path().join("unlabelled.toml");
+        std::fs::write(&unlabelled, scenario).unwrap();
+        assert_eq!(
+            route_label(&custom_service_choice(&unlabelled).unwrap()),
+            "Servicios propios"
+        );
+    }
+
     fn wait_for_audits(menu: &mut PlayerLaunchMenu) {
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
         while menu.consist_audits.len() < menu.consists.len() {
@@ -1331,7 +1886,9 @@ mod tests {
             native_activity: true,
             native_timetable: None,
             edition: None,
+            content: Default::default(),
         }];
+        menu.services[0].inspect_content();
         menu.routes = vec!["SCE".into()];
         menu.route = 0;
         menu.service = 0;
@@ -1465,6 +2022,7 @@ mod tests {
                 native_activity: true,
                 native_timetable: None,
                 edition: None,
+                content: Default::default(),
             });
         }
         menu.routes = menu.services.iter().map(route_label).collect();
@@ -1520,11 +2078,74 @@ mod tests {
         assert!(std::fs::read_dir(temp.path()).unwrap().next().is_none());
     }
     #[test]
+    fn native_activity_selection_uses_authors_formation_clock_and_season() {
+        let temp = tempfile::tempdir().unwrap();
+        let native = temp.path().join("ROUTES/Own");
+        let consists = temp.path().join("TRAINS/CONSISTS");
+        std::fs::create_dir_all(native.join("ACTIVITIES")).unwrap();
+        std::fs::create_dir_all(native.join("SERVICES")).unwrap();
+        std::fs::create_dir_all(&consists).unwrap();
+        let source = native.join("ACTIVITIES/own.act");
+        std::fs::write(&source, "Tr_Activity ( Tr_Activity_Header ( Name ( Own ) StartTime ( 6 15 0 ) Season ( Winter ) ) Player_Service_Definition ( author Player_Traffic_Definition ( 22500 ) ) )").unwrap();
+        std::fs::write(
+            native.join("SERVICES/author.srv"),
+            "Tr_Service_Definition ( Train_Config ( Authors_Own ) )",
+        )
+        .unwrap();
+        let original = consists.join("AUTHORS_OWN.CON");
+        std::fs::write(&original, "Train ( TrainCfg ( Own ) )").unwrap();
+        let mut menu = PlayerLaunchMenu::discover(temp.path(), None);
+        menu.services = vec![ServiceChoice {
+            name: "Own".into(),
+            source,
+            route_dir: native.clone(),
+            scenery_root: Some(native),
+            native_activity: true,
+            native_timetable: None,
+            edition: None,
+            content: Default::default(),
+        }];
+        menu.service = 0;
+        menu.start_time_s = 43200.;
+        menu.season = 0;
+        menu.refresh_choices_with_library(&temp.path().join("empty"));
+        assert_eq!(menu.start_time_s, 22500.);
+        assert_eq!(menu.season, 3);
+        assert_eq!(menu.preview.author_consist.as_ref(), Some(&original));
+        assert_eq!(menu.consists.first(), Some(&original));
+    }
+
+    #[test]
+    fn native_launch_cache_uses_original_lengths_and_tracks_source_edits() {
+        let temp = tempfile::tempdir().unwrap();
+        let native = temp.path().join("author");
+        let data = temp.path().join("player");
+        std::fs::create_dir(&native).unwrap();
+        let fixture = include_str!("../../openrailsrs-msts/tests/fixtures/minimal.tdb");
+        std::fs::write(native.join("route.tdb"), fixture).unwrap();
+        let first = native_launch_network(&native, &data).unwrap();
+        let track = std::fs::read_to_string(first.join("track.toml")).unwrap();
+        assert!(first.starts_with(&data));
+        assert_eq!(first, native_launch_network(&native, &data).unwrap());
+        std::fs::write(native.join("route.tdb"), fixture.replace("1000.0", "800.0")).unwrap();
+        let changed = native_launch_network(&native, &data).unwrap();
+        assert_ne!(first, changed);
+        assert_ne!(
+            track,
+            std::fs::read_to_string(changed.join("track.toml")).unwrap()
+        );
+        assert_eq!(std::fs::read_dir(&native).unwrap().count(), 1);
+    }
+
+    #[test]
     fn extended_and_traffic_examples_keep_native_chiltern_scenery() {
         let project = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         let content = tempfile::tempdir().unwrap();
         let native = content.path().join("ROUTES/Chiltern");
         std::fs::create_dir_all(native.join("WORLD")).unwrap();
+        std::fs::create_dir_all(native.join("ACTIVITIES")).unwrap();
+        let activity = native.join("ACTIVITIES/author.act");
+        std::fs::write(&activity, "").unwrap();
         let menu = PlayerLaunchMenu::discover(&project, Some(native.clone()));
         assert_eq!(menu.routes[0], "Chiltern");
         assert_eq!(menu.current().unwrap().scenery_root.as_ref(), Some(&native));
@@ -1537,6 +2158,18 @@ mod tests {
             let source = absolute(&project.join("examples").join(folder).join("scenario.toml"));
             let service = menu.services.iter().find(|s| s.source == source).unwrap();
             assert_eq!(service.scenery_root.as_ref(), Some(&native), "{folder}");
+        }
+        let imported = absolute(&project.join("examples/chiltern"));
+        let original = menu.services.iter().find(|s| s.source == activity).unwrap();
+        assert!(original.native_activity);
+        assert_eq!(original.route_dir, imported);
+        for folder in ["chiltern_local", "chiltern_extended", "chiltern_traffic"] {
+            assert_eq!(
+                absolute(&dispatch_network_dir(
+                    &project.join("examples").join(folder)
+                )),
+                imported
+            );
         }
     }
     #[test]
@@ -1635,6 +2268,8 @@ mod tests {
             .position(|s| s.source.ends_with("chiltern_traffic/scenario.toml"))
             .unwrap();
         menu.refresh_choices();
+        // This fixture verifies authored rolling stock, not a downloaded landscape.
+        menu.services[menu.service].content.laboratory = true;
         menu.consists = vec![original.clone()];
         menu.consist = 0;
         menu.consist_audits
@@ -1688,6 +2323,7 @@ mod tests {
         let source = dir.path().join("traffic.toml");
         std::fs::write(&source, toml::to_string_pretty(&authored).unwrap()).unwrap();
         menu.services[menu.service].source = source.clone();
+        menu.services[menu.service].content.laboratory = true;
         menu.consist_audits
             .insert(con.clone(), menu.auditor.inspect(&con));
         menu.consists = vec![con];
@@ -1708,6 +2344,22 @@ mod tests {
                 .iter()
                 .all(|s| Path::new(&s.consist).is_absolute())
         );
+
+        let wagon = stock.join("static.wag");
+        std::fs::write(&wagon, "Wagon ( static Mass ( 20t ) Size ( 3m 4m 18m ) )").unwrap();
+        let parked = cons.join("parked.con");
+        std::fs::write(
+            &parked,
+            "Train ( TrainCfg ( parked Wagon ( WagonData ( static DMU ) UiD ( 1 ) ) ) )",
+        )
+        .unwrap();
+        authored.extra_trains[0].consist = parked.to_string_lossy().into_owned();
+        authored.extra_trains[0].parked = true;
+        std::fs::write(&source, toml::to_string_pretty(&authored).unwrap()).unwrap();
+        let parked_request = menu.prepare_in(dir.path()).unwrap();
+        let parked_launch = load_scenario(parked_request.path).unwrap();
+        assert!(parked_launch.extra_trains[0].parked);
+        assert_eq!(Path::new(&parked_launch.extra_trains[0].consist), parked);
 
         let previous_launch = std::fs::read(&request.path).unwrap();
         authored.extra_trains[0].consist = dir

@@ -6,6 +6,7 @@ use std::{
 };
 pub const CATALOG: &str = include_str!("../../../docs/fixtures/content/official-catalog.json");
 const INSTALLER: &[u8] = include_bytes!("../../../scripts/download_official_content.py");
+const PACKAGE_FORMAT: &[u8] = include_bytes!("../../../scripts/content_package.py");
 pub mod source_cache;
 mod storage;
 pub use storage::{content_dir, content_roots, select_content_dir};
@@ -145,6 +146,7 @@ fn installer_command_in(directory: &Path) -> Result<Command, String> {
     std::fs::create_dir_all(directory).map_err(|e| e.to_string())?;
     let script = directory.join("download_official_content.py");
     write_resource(&script, INSTALLER)?;
+    write_resource(&directory.join("content_package.py"), PACKAGE_FORMAT)?;
     write_resource(&directory.join("official-catalog.json"), CATALOG.as_bytes())?;
     let mut command =
         Command::new(std::env::var_os("OPENRAILSRS_PYTHON").unwrap_or("python3".into()));

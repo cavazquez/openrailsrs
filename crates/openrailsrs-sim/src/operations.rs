@@ -17,7 +17,7 @@ use crate::{
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct CarOperationState {
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub activity_uid: Option<u32>,
+    pub activity_uid: Option<u64>,
     #[serde(default = "train_bus_connected_default")]
     pub train_bus_connected: bool,
     pub name: String,

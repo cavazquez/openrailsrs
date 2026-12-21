@@ -271,6 +271,7 @@ pub struct PlayerUiState {
     new_game_step: NewGameStep,
     country_chosen: bool,
     new_game_advanced: bool,
+    compact_layout: bool,
     choice_search: [ChoiceSearch; 3],
     choice_focus: Option<ChoiceKind>,
     library_focus: Option<usize>,
@@ -310,6 +311,7 @@ impl Default for PlayerUiState {
             new_game_step: NewGameStep::Country,
             country_chosen: false,
             new_game_advanced: false,
+            compact_layout: false,
             choice_search: default(),
             choice_focus: None,
             library_focus: None,
@@ -530,6 +532,7 @@ enum UiCommand {
     BackupExport,
     PortableExport,
     LinkInstallation(usize),
+    LinkInstallationFolder,
     BackupImport(usize),
     ApplyBackupSettings,
     InspectRemoval(usize),
@@ -1302,9 +1305,16 @@ fn handle_buttons(
             UiCommand::FormationEdit(operation,index)=>formation.edit(*operation,*index).and_then(|()|formation.save(&player_data_dir())).map(|path|menu.select_custom_consist(path)),
             UiCommand::FormationUndo=>formation.undo().and_then(|()|formation.save(&player_data_dir())).map(|path|menu.select_custom_consist(path)),
             UiCommand::FormationSave=>formation.save(&player_data_dir()).map(|path|menu.select_custom_consist(path)),
+            UiCommand::LinkInstallationFolder=>{
+                let root=std::path::PathBuf::from(ui.library_folder.trim());
+                if !root.is_absolute(){Err("Indicá la ruta absoluta de tu instalación original".into())}else{root.canonicalize().map_err(|e|e.to_string()).and_then(|root|{
+                    let mut roots=settings.shared_installations.clone();if !roots.contains(&root){roots.push(root);}
+                    openrailsrs_formats::resource_links::configure(&roots)?;settings.shared_installations=roots;menu.refresh_installed_content();ui.notice="Instalación original vinculada. Guardá los ajustes en F10 para conservarla.".into();Ok(())
+                })}
+            },
             UiCommand::LinkInstallation(index)=>menu.original_installations().get(*index).map(|(root,_)|root.clone()).ok_or("Instalación no disponible".into()).and_then(|root|{
                 let mut roots=settings.shared_installations.clone();if let Some(i)=roots.iter().position(|r|r==&root){roots.remove(i);}else{roots.push(root);}
-                openrailsrs_formats::resource_links::configure(&roots)?;settings.shared_installations=roots;menu.refresh_choices();Ok(())
+                openrailsrs_formats::resource_links::configure(&roots)?;settings.shared_installations=roots;menu.refresh_installed_content();Ok(())
             }),
             UiCommand::PortableExport=>{let mut roots=menu.original_installations().into_iter().map(|(r,_)|r).collect::<Vec<_>>();roots.push(menu.project_path().join("examples"));roots.extend(settings.shared_installations.clone());tools.request(crate::library_tools::Action::ExportPortable(roots))},
             UiCommand::BackupExport=>tools.request(crate::library_tools::Action::Export),
@@ -1350,7 +1360,7 @@ fn handle_buttons(
                     ui.rebuild = true;
                     continue;
                 }
-                let availability = train_selection::assess(&menu, menu.consist, previews.railway.as_ref());
+                let availability = train_selection::launch_status(&menu, previews.railway.as_ref());
                 if !availability.can_run() {
                     ui.notice = availability.reasons.join(" · ");
                     ui.rebuild = true;
@@ -1746,12 +1756,20 @@ fn build_panel(
     formation: Res<crate::formation_builder::FormationBuilder>,
     editor: EditorPanels,
     water: Query<&crate::water::WaterSurface>,
+    windows: Query<&Window, With<bevy::window::PrimaryWindow>>,
 ) {
     let EditorPanels {
         service,
         campaigns,
         recording,
     } = editor;
+    let compact = windows.iter().next().is_some_and(|window| {
+        window.height() / settings.ui_scale < 540.0 || window.width() / settings.ui_scale < 700.0
+    });
+    if ui.compact_layout != compact {
+        ui.compact_layout = compact;
+        ui.rebuild = true;
+    }
     if !ui.rebuild {
         return;
     }
@@ -1774,13 +1792,13 @@ fn build_panel(
         .spawn((
             Node {
                 position_type: PositionType::Absolute,
-                left: Val::Percent(6.0),
-                right: Val::Percent(6.0),
-                top: Val::Percent(6.0),
-                bottom: Val::Percent(6.0),
-                padding: UiRect::all(Val::Px(18.0)),
+                left: Val::Percent(if compact { 2.0 } else { 6.0 }),
+                right: Val::Percent(if compact { 2.0 } else { 6.0 }),
+                top: Val::Percent(if compact { 2.0 } else { 6.0 }),
+                bottom: Val::Percent(if compact { 2.0 } else { 6.0 }),
+                padding: UiRect::all(Val::Px(if compact { 8.0 } else { 18.0 })),
                 flex_direction: FlexDirection::Column,
-                row_gap: Val::Px(8.0),
+                row_gap: Val::Px(if compact { 5.0 } else { 8.0 }),
                 border_radius: BorderRadius::all(Val::Px(8.0)),
                 ..default()
             },
@@ -1818,7 +1836,7 @@ fn build_panel(
                         PlayerPanel::IssueReport=>"INFORME DE ERROR",
                         _ => "AYUDA Y CONTROLES",
                     },
-                    22.0,
+                    if compact { 18.0 } else { 22.0 },
                     ACCENT,
                 );
                 if panel != PlayerPanel::Menu {
@@ -1845,7 +1863,7 @@ fn build_panel(
                     min_width: Val::Px(0.0),
                     overflow: Overflow::scroll_y(),
                     flex_direction: FlexDirection::Column,
-                    row_gap: Val::Px(12.0),
+                    row_gap: Val::Px(if compact { 6.0 } else { 12.0 }),
                     ..default()
                 },
                 ScrollPosition::default(),
@@ -2012,7 +2030,7 @@ fn build_panel(
                 PlayerPanel::None => {}
             });
             match panel {
-                PlayerPanel::NewGame => launcher::build_launch_footer(p, &ui, &menu, &settings, previews.as_deref().and_then(|p|p.railway.as_ref())),
+                PlayerPanel::NewGame => launcher::build_launch_footer(p, &ui, &menu, &settings, previews.as_deref()),
                 PlayerPanel::Menu => { button(p, "Salir", UiCommand::Exit); }
                 PlayerPanel::Settings => {
                     row(p, |p| {
@@ -2091,6 +2109,10 @@ fn content_diagnostics(p: &mut ChildSpawnerCommands<'_>, menu: &PlayerLaunchMenu
         }
     });
     if let Some(service) = menu.current() {
+        label(p, service.content.label(), 13., TEXT);
+        if let Some(reason) = service.content.blocking_reason() {
+            label(p, reason, 13., CAUTION);
+        }
         label(
             p,
             format!(
@@ -2222,14 +2244,20 @@ fn poll_content_download(
 }
 
 fn poll_menu_audits(mut menu: ResMut<PlayerLaunchMenu>, mut ui: ResMut<PlayerUiState>) {
+    let catalogue_revision = menu.catalogue_revision();
     let reauditing = menu.reaudit_pending();
     let pending = menu.selected_audit_pending();
     let status = menu.status.clone();
+    let validation = menu.launch_validation_reason().map(str::to_owned);
     if menu.poll_consist_audits() {
         if reauditing && !menu.reaudit_pending() {
             ui.notice = menu.status.clone();
         }
-        if (pending != menu.selected_audit_pending() || status != menu.status || reauditing)
+        if (catalogue_revision != menu.catalogue_revision()
+            || pending != menu.selected_audit_pending()
+            || status != menu.status
+            || reauditing
+            || validation.as_deref() != menu.launch_validation_reason())
             && matches!(
                 ui.panel,
                 PlayerPanel::NewGame | PlayerPanel::MissingResources | PlayerPanel::Content
@@ -4287,8 +4315,10 @@ fn car_text(s: &LiveDriveSession, index: usize) -> String {
             })
             .unwrap_or("—")
     );
-    if let Some(uid) = c.activity_uid {
-        text += &format!("\nUID ACT {} - {} ({uid})", uid >> 16, uid & 65535);
+    if let Some(uid) = c.activity_uid
+        && let Some((service, vehicle)) = openrailsrs_core::activity::native_vehicle_identity(uid)
+    {
+        text += &format!("\nUID ACT {service} - {vehicle}");
     }
     if let Some((load, capacity)) = s.cargo_load_kg(index) {
         text += &format!(
@@ -4835,6 +4865,7 @@ pub(crate) fn apply_weather(
 
 fn activate_resource_links(
     settings: Res<PlayerSettings>,
+    mut menu: ResMut<PlayerLaunchMenu>,
     mut ui: ResMut<PlayerUiState>,
     mut previous: Local<Option<Vec<std::path::PathBuf>>>,
 ) {
@@ -4842,10 +4873,11 @@ fn activate_resource_links(
         return;
     }
     *previous = Some(settings.shared_installations.clone());
-    if let Err(error) =
-        openrailsrs_formats::resource_links::configure(&settings.shared_installations)
-    {
-        ui.notice = format!("Recursos compartidos: {error}");
+    if openrailsrs_formats::resource_links::configured() != settings.shared_installations {
+        match openrailsrs_formats::resource_links::configure(&settings.shared_installations) {
+            Ok(()) => menu.refresh_installed_content(),
+            Err(error) => ui.notice = format!("Recursos compartidos: {error}"),
+        }
         ui.rebuild = true;
     }
 }
@@ -4854,6 +4886,22 @@ fn activate_resource_links(
 mod tests {
     use super::*;
     fn menu_app() -> App {
+        let mut menu = PlayerLaunchMenu::discover(
+            &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."),
+            None,
+        );
+        // Navigation tests use a complete, owned laboratory with a country
+        // label; an uninstalled Mitre pilot must not count as a playable route.
+        let mut fixture = menu
+            .services
+            .iter()
+            .find(|s| s.source.ends_with("player_lab/scenario.toml"))
+            .unwrap()
+            .clone();
+        fixture.edition = Some("Mitre · navegación de prueba".into());
+        menu.routes.push(fixture.edition.clone().unwrap());
+        menu.services.push(fixture);
+        menu.test_refresh_catalogue();
         let mut app = App::new();
         app.add_plugins(bevy::state::app::StatesPlugin)
             .insert_state(ViewerAppState::Menu)
@@ -4871,10 +4919,7 @@ mod tests {
             .init_resource::<crate::service_builder::ServiceBuilder>()
             .init_resource::<crate::campaign_play::CampaignPlay>()
             .init_resource::<crate::incident_recording::IncidentRecording>()
-            .insert_resource(PlayerLaunchMenu::discover(
-                &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."),
-                None,
-            ))
+            .insert_resource(menu)
             .init_resource::<crate::official_content::OfficialContent>()
             .init_resource::<PlayerSettings>()
             .init_resource::<PlayerLaunchQueue>()
@@ -5108,6 +5153,22 @@ mod tests {
         click(&mut app, |cmd| matches!(cmd, UiCommand::SelectCountry(0)));
         {
             let mut menu = app.world_mut().resource_mut::<PlayerLaunchMenu>();
+            // Installed author packs can change the first route. Exercise the
+            // list/supply rules against a known complete owned laboratory.
+            let service = menu
+                .services
+                .iter()
+                .position(|s| s.source.ends_with("examples/player_lab/scenario.toml"))
+                .expect("Owned player laboratory is available");
+            menu.service = service;
+            for route in 0..menu.routes.len() {
+                menu.route = route;
+                if menu.service_indices().contains(&service) {
+                    break;
+                }
+            }
+            menu.refresh_choices();
+            assert!(menu.current().unwrap().content.laboratory);
             menu.consists = (0..8)
                 .map(|i| std::path::PathBuf::from(format!("/own/train_{i}.con")))
                 .collect();
@@ -5226,8 +5287,18 @@ mod tests {
             app.world().resource::<PlayerUiState>().choice_search[2].train_pages[0],
             1
         );
+        // The audit stub describes a compatible train, but /own/train_7.con
+        // is deliberately not a real formation. Its activity still requires
+        // the background check before the launch button can be enabled.
+        let menu = app.world().resource::<PlayerLaunchMenu>();
+        let railway = app
+            .world()
+            .resource::<previews::Previews>()
+            .railway
+            .as_ref();
+        assert!(train_selection::assess(menu, menu.consist, railway).can_run());
         assert!(
-            query
+            !query
                 .iter(app.world())
                 .any(|(_, cmd)| matches!(cmd, UiCommand::Start))
         );
@@ -5271,10 +5342,16 @@ mod tests {
         let mut app = menu_app();
         {
             let mut menu = app.world_mut().resource_mut::<PlayerLaunchMenu>();
-            let mut service = menu.services[0].clone();
+            let mut service = menu
+                .services
+                .iter()
+                .find(|s| s.source.ends_with("player_lab/scenario.toml"))
+                .unwrap()
+                .clone();
             service.edition = Some("Unlisted country fixture".into());
             menu.services.push(service);
             menu.routes.push("Unlisted country fixture".into());
+            menu.test_refresh_catalogue();
             // France has no route in this fixture; installing a French train
             // cannot make an existing route French.
             assert!(
@@ -5342,7 +5419,9 @@ mod tests {
                 app.world().resource::<PlayerSettings>()
             )
             .len(),
-            menu.routes.len()
+            (0..menu.routes.len())
+                .filter(|&i| menu.route_playable(i))
+                .count()
         );
     }
     #[test]
@@ -5651,8 +5730,18 @@ mod tests {
             let mut start = buttons
                 .iter(app.world())
                 .find(|(_, cmd)| matches!(cmd, UiCommand::Start))
-                .unwrap()
-                .0;
+                .map(|(entity, _)| entity)
+                .unwrap_or_else(|| {
+                    // A pending/failed activity check shows a fixed disabled
+                    // launch panel instead of a button. It stays in the same
+                    // footer and must not scroll out of view either.
+                    let mut names = app.world_mut().query::<(Entity, &Name)>();
+                    names
+                        .iter(app.world())
+                        .find(|(_, name)| name.as_str() == "launch-unavailable")
+                        .unwrap()
+                        .0
+                });
             while start != footer {
                 assert!(
                     app.world().get::<PlayerScroll>(start).is_none(),

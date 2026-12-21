@@ -164,7 +164,7 @@ impl ActivityFile {
         let duration_s = parse_duration(ast);
         let season = find_string_field(ast, &["Season"]);
         let mut services = Vec::new();
-        collect_service_defs(ast, &mut services)?;
+        collect_service_defs(ast, &mut services, false)?;
         let failed_signals = collect_failed_signals(ast);
         let restricted_zones = collect_restricted_zones(ast);
         let activity_objects = collect_activity_objects(ast);
@@ -251,7 +251,7 @@ impl ActivityFile {
             let text = crate::encoding::read_msts_file_to_string(&traffic_path)?;
             let traffic = crate::parse_activity_text(&text)?;
             let mut definitions = Vec::new();
-            collect_service_defs(&traffic, &mut definitions)?;
+            collect_service_defs(&traffic, &mut definitions, true)?;
             for definition in definitions {
                 if let Some(existing) = file.services.iter_mut().find(|s| {
                     s.name == definition.name
@@ -492,68 +492,101 @@ fn collect_player_stops(ast: &Ast) -> Result<Vec<PlayerStationStop>, FormatError
     let mut stops = Vec::new();
     for service in named_blocks(ast, "Player_Service_Definition") {
         for traffic in named_blocks(service, "Player_Traffic_Definition") {
-            let values = |key: &str| -> Result<Vec<f64>, FormatError> {
-                named_blocks(traffic, key)
-                    .into_iter()
-                    .map(|block| {
-                        let number = match block {
-                            Ast::List(items) => items.iter().find_map(|item| match item {
-                                Ast::Atom(atom) => atom_to_number(atom),
-                                _ => None,
-                            }),
-                            _ => None,
-                        };
-                        number
-                            .filter(|number| number.is_finite() && *number >= 0.0)
-                            .ok_or_else(|| FormatError::UnexpectedAtom {
-                                key: key.into(),
-                                context: "Player_Traffic_Definition".into(),
-                                expected: "one finite, nonnegative number".into(),
-                            })
-                    })
-                    .collect()
-            };
-            let platforms = values("PlatformStartID")?;
-            let arrivals = values("ArrivalTime")?;
-            let departures = values("DepartTime")?;
-            let distances = values("DistanceDownPath")?;
-            if [arrivals.len(), departures.len(), distances.len()]
-                .iter()
-                .any(|n| *n != platforms.len())
-            {
-                return Err(FormatError::UnexpectedAtom {
-                    key: "station timetable".into(),
-                    context: "Player_Traffic_Definition".into(),
-                    expected: "one arrival, departure and distance per PlatformStartID".into(),
+            stops.extend(parse_station_records(traffic, false)?);
+        }
+    }
+    Ok(stops)
+}
+
+// OR 1.6.1 ActivityFile.cs / TrafficFile.cs emit a record on PlatformStartID.
+// Each field retains its previous value. TRF integer clocks may be negative;
+// the player's DateTime clock cannot precede its midnight origin.
+fn parse_station_records(
+    traffic: &Ast,
+    signed_clock: bool,
+) -> Result<Vec<PlayerStationStop>, FormatError> {
+    let Ast::List(items) = traffic else {
+        return Ok(Vec::new());
+    };
+    let mut arrival = 0.0;
+    let mut departure = 0.0;
+    let mut distance = 0.0;
+    let mut stops = Vec::new();
+    let mut index = 0;
+    while index < items.len() {
+        let field = match &items[index] {
+            Ast::Atom(Atom::Symbol(key)) if matches!(items.get(index + 1), Some(Ast::List(_))) => {
+                index += 1;
+                Some((key.as_str(), &items[index]))
+            }
+            Ast::List(body) => match body.first() {
+                Some(Ast::Atom(Atom::Symbol(key))) => Some((key.as_str(), &items[index])),
+                _ => None,
+            },
+            _ => None,
+        };
+        index += 1;
+        let Some((key, body)) = field else { continue };
+        let is_clock =
+            key.eq_ignore_ascii_case("ArrivalTime") || key.eq_ignore_ascii_case("DepartTime");
+        if !is_clock
+            && !key.eq_ignore_ascii_case("DistanceDownPath")
+            && !key.eq_ignore_ascii_case("PlatformStartID")
+        {
+            continue;
+        }
+        let Ast::List(values) = body else {
+            unreachable!()
+        };
+        let skip = usize::from(
+            matches!(values.first(), Some(Ast::Atom(Atom::Symbol(name))) if name.eq_ignore_ascii_case(key)),
+        );
+        let number = match &values[skip..] {
+            [Ast::Atom(atom)] => atom_to_number(atom),
+            _ => None,
+        }
+        .filter(|n| n.is_finite() && ((signed_clock && is_clock) || *n >= 0.0))
+        .ok_or_else(|| FormatError::UnexpectedAtom {
+            key: key.into(),
+            context: "native station record".into(),
+            expected: "one finite number with a valid clock or distance".into(),
+        })?;
+        if key.eq_ignore_ascii_case("ArrivalTime") {
+            arrival = if signed_clock { number.trunc() } else { number };
+        } else if key.eq_ignore_ascii_case("DepartTime") {
+            departure = if signed_clock { number.trunc() } else { number };
+        } else if key.eq_ignore_ascii_case("DistanceDownPath") {
+            distance = number;
+        } else {
+            if number.fract() != 0.0 || number > u32::MAX as f64 {
+                return Err(FormatError::InvalidNumber {
+                    offset: 0,
+                    text: format!("PlatformStartID {number}"),
                 });
             }
-            for (i, id) in platforms.into_iter().enumerate() {
-                if id.fract() != 0.0 || id > u32::MAX as f64 {
-                    return Err(FormatError::InvalidNumber {
-                        offset: 0,
-                        text: format!("PlatformStartID {id}"),
-                    });
-                }
-                stops.push(PlayerStationStop {
-                    platform_start_id: id as u32,
-                    arrival_time_s: arrivals[i],
-                    departure_time_s: departures[i],
-                    distance_down_path_m: distances[i],
-                });
-            }
+            stops.push(PlayerStationStop {
+                platform_start_id: number as u32,
+                arrival_time_s: arrival,
+                departure_time_s: departure,
+                distance_down_path_m: distance,
+            });
         }
     }
     Ok(stops)
 }
 
 /// Recursively walk the AST collecting every `Service_Definition` block.
-fn collect_service_defs(ast: &Ast, out: &mut Vec<TrafficServiceDef>) -> Result<(), FormatError> {
+fn collect_service_defs(
+    ast: &Ast,
+    out: &mut Vec<TrafficServiceDef>,
+    traffic_file: bool,
+) -> Result<(), FormatError> {
     let Ast::List(items) = ast else { return Ok(()) };
 
     if let Some(Ast::Atom(Atom::Symbol(head))) = items.first()
         && head.eq_ignore_ascii_case("Service_Definition")
     {
-        if let Some(svc) = parse_one_service(items)? {
+        if let Some(svc) = parse_one_service(items, traffic_file)? {
             out.push(svc);
         }
         return Ok(());
@@ -566,13 +599,13 @@ fn collect_service_defs(ast: &Ast, out: &mut Vec<TrafficServiceDef>) -> Result<(
             let normalized = std::iter::once(pair[0].clone())
                 .chain(body.iter().cloned())
                 .collect::<Vec<_>>();
-            if let Some(service) = parse_one_service(&normalized)? {
+            if let Some(service) = parse_one_service(&normalized, traffic_file)? {
                 out.push(service);
             }
         }
     }
     for child in items {
-        collect_service_defs(child, out)?;
+        collect_service_defs(child, out, traffic_file)?;
     }
     Ok(())
 }
@@ -581,7 +614,10 @@ fn collect_service_defs(ast: &Ast, out: &mut Vec<TrafficServiceDef>) -> Result<(
 ///
 /// Returns `None` when no `.pat` reference can be found anywhere inside the
 /// service body — those entries are unusable for an `extra_trains` import.
-fn parse_one_service(items: &[Ast]) -> Result<Option<TrafficServiceDef>, FormatError> {
+fn parse_one_service(
+    items: &[Ast],
+    traffic_file: bool,
+) -> Result<Option<TrafficServiceDef>, FormatError> {
     let name = items
         .iter()
         .skip(1)
@@ -607,16 +643,18 @@ fn parse_one_service(items: &[Ast]) -> Result<Option<TrafficServiceDef>, FormatE
     Ok(Some(TrafficServiceDef {
         uid: super::activity_events::service_uid(&Ast::List(items.to_vec()))?,
         stops: {
-            let mut body = items.to_vec();
-            body[0] = Ast::Atom(Atom::Symbol("Player_Traffic_Definition".into()));
-            let wrapper = Ast::List(vec![
-                Ast::Atom(Atom::Symbol("Player_Service_Definition".into())),
-                Ast::List(body),
-            ]);
-            if named_blocks(&wrapper, "ArrivalTime").is_empty() {
-                Vec::new()
+            let body = Ast::List(items.to_vec());
+            // ACT Service_Item records carry efficiency and distances, not
+            // station clocks. Without a matching TRF, OR BuildStationList
+            // has no TrafficService. Preserve the compact inline-clock
+            // extension, but never invent midnight stops from ACT metadata.
+            if traffic_file
+                || !named_blocks(&body, "ArrivalTime").is_empty()
+                || !named_blocks(&body, "DepartTime").is_empty()
+            {
+                parse_station_records(&body, true)?
             } else {
-                collect_player_stops(&wrapper)?
+                Vec::new()
             }
         },
         name,
@@ -1025,7 +1063,7 @@ mod timetable_tests {
     }
 
     #[test]
-    fn incomplete_timetable_is_rejected_instead_of_pairing_wrong_stations() {
+    fn omitted_station_fields_retain_the_last_native_values() {
         let ast = parse_from_first_paren(
             r#"(Player_Service_Definition "local"
             (Player_Traffic_Definition 0
@@ -1033,7 +1071,19 @@ mod timetable_tests {
                 (ArrivalTime 60) (PlatformStartID 2)))"#,
         )
         .unwrap();
-        assert!(ActivityFile::from_ast(&ast).is_err());
+        let activity = ActivityFile::from_ast(&ast).unwrap();
+        assert_eq!(activity.player_stops.len(), 2);
+        assert_eq!(activity.player_stops[1].arrival_time_s, 60.0);
+        assert_eq!(activity.player_stops[1].departure_time_s, 30.0);
+        assert_eq!(activity.player_stops[1].distance_down_path_m, 100.0);
+        assert_eq!(activity.player_stops[1].platform_start_id, 2);
+        let duplicate = parse_from_first_paren("(Player_Service_Definition local (Player_Traffic_Definition 0 (ArrivalTime 30) (DepartTime 30) (DistanceDownPath 99) (DistanceDownPath 100) (PlatformStartID 1)))").unwrap();
+        assert_eq!(
+            ActivityFile::from_ast(&duplicate).unwrap().player_stops[0].distance_down_path_m,
+            100.0
+        );
+        let invalid = parse_from_first_paren("(Player_Service_Definition local (Player_Traffic_Definition 0 (ArrivalTime -40) (PlatformStartID 1)))").unwrap();
+        assert!(ActivityFile::from_ast(&invalid).is_err());
     }
 }
 
@@ -1041,7 +1091,28 @@ mod timetable_tests {
 mod traffic_file_tests {
     use super::*;
     #[test]
-    fn resolves_original_trf_clock_and_station_records_and_rejects_traversal_or_incomplete_times() {
+    fn unmatched_act_station_metadata_does_not_invent_ai_clock_records() {
+        let temp = tempfile::tempdir().unwrap();
+        std::fs::create_dir(temp.path().join("ACTIVITIES")).unwrap();
+        std::fs::create_dir(temp.path().join("TRAFFIC")).unwrap();
+        let act = temp.path().join("ACTIVITIES/own.act");
+        let trf = temp.path().join("TRAFFIC/own.trf");
+        std::fs::write(&act, "Tr_Activity ( Traffic_Definition ( own Service_Definition ( express 100 UiD ( 1 ) DistanceDownPath ( 20 ) PlatformStartID ( 4 ) ) ) )").unwrap();
+        std::fs::write(&trf, "Traffic_Definition ( own Service_Definition ( express 200 DistanceDownPath ( 20 ) PlatformStartID ( 4 ) ) )").unwrap();
+        assert!(
+            ActivityFile::from_path(&act).unwrap().services[0]
+                .stops
+                .is_empty()
+        );
+        // A matching original TRF really does default omitted clocks to zero.
+        std::fs::write(&trf, "Traffic_Definition ( own Service_Definition ( express 100 DistanceDownPath ( 20 ) PlatformStartID ( 4 ) ) )").unwrap();
+        let matched = ActivityFile::from_path(&act).unwrap();
+        assert_eq!(matched.services[0].stops.len(), 1);
+        assert_eq!(matched.services[0].stops[0].arrival_time_s, 0.);
+    }
+
+    #[test]
+    fn resolves_native_trf_signed_clocks_retained_fields_and_confined_references() {
         let t = tempfile::tempdir().unwrap();
         std::fs::create_dir_all(t.path().join("ACTIVITIES")).unwrap();
         std::fs::create_dir_all(t.path().join("TRAFFIC")).unwrap();
@@ -1068,7 +1139,21 @@ mod traffic_file_tests {
             "TRF templates absent from the ACT must not become live trains"
         );
         std::fs::write(&trf, text.replace("DepartTime ( 32630 )", "")).unwrap();
-        assert!(ActivityFile::from_path(&act).is_err());
+        assert_eq!(
+            ActivityFile::from_path(&act).unwrap().services[0].stops[0].departure_time_s,
+            0.0
+        );
+        std::fs::write(
+            &trf,
+            text.replace(
+                "ArrivalTime ( 32600 ) DepartTime ( 32630 )",
+                "ArrivalTime ( -1200 ) DepartTime ( -1200 )",
+            ),
+        )
+        .unwrap();
+        let signed = ActivityFile::from_path(&act).unwrap();
+        assert_eq!(signed.services[0].stops[0].arrival_time_s, -1200.0);
+        assert_eq!(signed.services[0].stops[0].departure_time_s, -1200.0);
         std::fs::write(
             &act,
             "Tr_Activity ( Traffic_Definition ( \"../../outside\" ) )",

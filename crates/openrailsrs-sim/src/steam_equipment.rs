@@ -64,6 +64,7 @@ pub fn set_local_regulator(
 pub fn configure(
     state: &mut crate::TrainSimState,
     consist: &openrailsrs_train::Consist,
+    train: &crate::physics::TrainPhysics,
 ) -> Result<(), String> {
     let cars = consist
         .vehicles
@@ -78,13 +79,13 @@ pub fn configure(
         .iter()
         .filter(|(_, p)| p.operation.native_or161.is_some())
         .collect::<Vec<_>>();
-    if native.iter().any(|(_, p)| {
+    if native.iter().any(|(vehicle, p)| {
         p.operation
             .native_or161
             .as_ref()
-            .is_some_and(|p| p.tender_required)
+            .is_some_and(|p| p.tender_required && !has_tender(train, *vehicle))
     }) {
-        return Err("El ciclo de vapor OR 1.6.1 integrado admite locomotoras tanque; el ténder externo requiere vincular su equipo nativo".into());
+        return Err("El ciclo de vapor OR 1.6.1 necesita un vehículo declarado Type(Tender) acoplado junto a la locomotora".into());
     }
     if !native.is_empty()
         && state
@@ -122,6 +123,7 @@ pub fn configure(
         if let Some(boiler) = state.steam_boilers.first_mut()
             && let Some(native) = &mut boiler.boiler.native_or161
         {
+            native.feedback.has_tender_coupled = has_tender(train, boiler.vehicle);
             state.brake_system.initialize_native_steam_vacuum(native)?;
             state.brake = native.hardware.source.initial_train_brake as f64;
         }
@@ -129,11 +131,25 @@ pub fn configure(
     }
     Ok(())
 }
+/// Same adjacency and declared tender type as OR1.6.1
+/// MSTSWagon.ConfirmSteamLocomotiveTender. A passenger car supplies no coal.
+pub fn has_tender(train: &crate::physics::TrainPhysics, vehicle: usize) -> bool {
+    train.rail_adhesion.as_ref().is_some_and(|rail| {
+        [vehicle.checked_add(1), vehicle.checked_sub(1)]
+            .into_iter()
+            .flatten()
+            .any(|i| {
+                i < train.vehicle_lengths_m.len()
+                    && rail.vehicles.get(i).is_some_and(|v| v.profile.is_tender)
+            })
+    })
+}
 /// Propagate the native vacuum pipe before the locomotive's thermal update.
 /// No observed reference values enter this boundary: environment and direction
 /// are taken from the running simulation, pressure from its brake equipment.
 pub(crate) fn prepare_native_brakes(
     state: &mut crate::TrainSimState,
+    train: &crate::physics::TrainPhysics,
     command: f64,
     dt: f64,
     backwards: bool,
@@ -144,6 +160,11 @@ pub(crate) fn prepare_native_brakes(
     let Some(native) = boiler.native_or161.as_mut() else {
         return false;
     };
+    native.feedback.has_tender_coupled = has_tender(train, state.active_cab_vehicle.unwrap_or(0));
+    native.feedback.sander = state
+        .rail_adhesion
+        .as_ref()
+        .is_some_and(|r| r.sander_command);
     native.feedback.outside_c = state.ambient_temperature_c as f32;
     native.feedback.signed_speed_mps = (if backwards {
         -state.velocity_mps

@@ -30,7 +30,7 @@ fn controlled(
         .join("../../examples/activity_operations/scenario.toml");
     let mut scenario = openrailsrs_scenarios::load_scenario(&file).map_err(|e| e.to_string())?;
     scenario.native_activity = Some(ActivityDefinition {
-        vehicle_uids: ids,
+        vehicle_uids: ids.into_iter().map(u64::from).collect(),
         events: vec![event, ending],
         sidings: if siding {
             vec![ActivitySiding {
@@ -113,7 +113,7 @@ fn verify_actors(act: &Path, activity: &ActivityFile, out: &Path) -> Result<usiz
             .iter()
             .map(|e| {
                 e.uid()
-                    .map(|uid| object.id << 16 | uid)
+                    .and_then(|uid| openrailsrs_core::activity::native_vehicle_uid(object.id, uid))
                     .ok_or("Original UiD missing")
             })
             .collect::<Result<Vec<_>, _>>()?;

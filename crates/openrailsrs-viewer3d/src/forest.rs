@@ -220,6 +220,12 @@ pub fn spawn_forest_objects(
             track_clearance,
             focus,
         );
+        // Native WORLD files can contain Forest placeholders with population 0.
+        // An empty mesh has no GPU allocation; uploading its vertex/index data
+        // then trips the renderer's unallocated-key guard during tile streaming.
+        if trees_world.is_empty() {
+            continue;
+        }
         let trees: Vec<TreePlacement> = trees_world
             .iter()
             .map(|t| TreePlacement {
@@ -513,6 +519,44 @@ mod tests {
         assert_eq!(patch.scale_min, 0.8);
         assert!((forest.position.x - 180.0).abs() < 0.1);
         assert!((forest.position.z - (-55.0)).abs() < 0.1);
+    }
+
+    #[test]
+    fn empty_native_forest_does_not_create_a_gpu_mesh_or_entity() {
+        let route_dir =
+            PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/smoke/routes/test");
+        let scene = load_world_from_route_dir(&route_dir);
+        let mut forest = scene
+            .items
+            .iter()
+            .find(|o| o.kind == "Forest")
+            .unwrap()
+            .clone();
+        forest.forest.as_mut().unwrap().population = 0;
+        let mut world = World::new();
+        let mut queue = bevy::ecs::world::CommandQueue::default();
+        let mut commands = Commands::new(&mut queue, &world);
+        let mut meshes = Assets::<Mesh>::default();
+        spawn_forest_objects(
+            &mut commands,
+            &mut meshes,
+            &mut Assets::<Image>::default(),
+            &mut Assets::<OrForestMaterial>::default(),
+            std::slice::from_ref(&forest),
+            &TrackScene::from_graph(TrackGraph::new()),
+            None,
+            &crate::shapes::RouteAssets::new(route_dir),
+            &RouteFocus {
+                center: forest.position,
+                height_origin: 0.0,
+            },
+            &RouteWorldOffset::default(),
+            None,
+            &crate::floating_origin::FloatingOrigin::default(),
+        );
+        queue.apply(&mut world);
+        assert!(meshes.is_empty());
+        assert_eq!(world.query::<&Mesh3d>().iter(&world).count(), 0);
     }
     #[test]
     fn forest_cpu_bounds_enclose_top_and_all_billboard_yaws() {

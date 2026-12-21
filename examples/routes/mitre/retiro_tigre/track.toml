@@ -1,0 +1,3465 @@
+# OpenStreetMap contributors, ODbL 1.0. Practice corridor; no native MSTS scenery.
+[route]
+id = "mitre-retiro-tigre"
+
+[[nodes]]
+id = "n1618345519"
+x_m = 9990.9
+y_m = -4164.1
+[nodes.kind.station]
+name = "Retiro"
+
+[[nodes]]
+id = "n9965183164"
+x_m = 9771.8
+y_m = -4038.9
+
+[[nodes]]
+id = "n1574165673"
+x_m = 9733.0
+y_m = -4018.3
+
+[[nodes]]
+id = "n1618345911"
+x_m = 9672.8
+y_m = -3982.5
+
+[[nodes]]
+id = "n1574165666"
+x_m = 9589.1
+y_m = -3931.6
+
+[[nodes]]
+id = "n9965183144"
+x_m = 9550.3
+y_m = -3906.9
+
+[[nodes]]
+id = "n10717460630"
+x_m = 8257.1
+y_m = -3078.4
+
+[[nodes]]
+id = "n9965183157"
+x_m = 8250.8
+y_m = -3074.7
+
+[[nodes]]
+id = "n96044152"
+x_m = 8156.4
+y_m = -3015.0
+
+[[nodes]]
+id = "n1286992307"
+x_m = 8145.6
+y_m = -3008.1
+
+[[nodes]]
+id = "n6266566201"
+x_m = 8013.4
+y_m = -2933.1
+
+[[nodes]]
+id = "n6266566199"
+x_m = 7944.6
+y_m = -2903.2
+
+[[nodes]]
+id = "n1574392497"
+x_m = 7864.4
+y_m = -2874.4
+
+[[nodes]]
+id = "n1574392480"
+x_m = 7766.0
+y_m = -2842.1
+
+[[nodes]]
+id = "n13059938876"
+x_m = 7718.7
+y_m = -2825.1
+
+[[nodes]]
+id = "n13059938875"
+x_m = 7678.1
+y_m = -2798.4
+
+[[nodes]]
+id = "n2150506873"
+x_m = 7536.6
+y_m = -2697.7
+
+[[nodes]]
+id = "n2150506866"
+x_m = 7523.1
+y_m = -2685.0
+
+[[nodes]]
+id = "n2150491759"
+x_m = 7405.4
+y_m = -2537.4
+
+[[nodes]]
+id = "n2150491604"
+x_m = 7393.9
+y_m = -2519.7
+
+[[nodes]]
+id = "n2150559137"
+x_m = 7201.1
+y_m = -2242.6
+
+[[nodes]]
+id = "n2150559119"
+x_m = 7187.8
+y_m = -2227.6
+
+[[nodes]]
+id = "n6266495983"
+x_m = 7174.5
+y_m = -2213.4
+
+[[nodes]]
+id = "n2152967403"
+x_m = 7076.4
+y_m = -2093.7
+
+[[nodes]]
+id = "n6294858105"
+x_m = 7043.6
+y_m = -2065.4
+
+[[nodes]]
+id = "n2150559125"
+x_m = 7008.7
+y_m = -2032.5
+
+[[nodes]]
+id = "n2152967053"
+x_m = 6987.5
+y_m = -2016.5
+
+[[nodes]]
+id = "n2152967030"
+x_m = 6962.9
+y_m = -1999.5
+
+[[nodes]]
+id = "n2152967028"
+x_m = 6884.8
+y_m = -1952.9
+
+[[nodes]]
+id = "n2152967044"
+x_m = 6790.5
+y_m = -1906.3
+
+[[nodes]]
+id = "n447006639"
+x_m = 6601.7
+y_m = -1842.5
+
+[[nodes]]
+id = "n1239327220"
+x_m = 6499.6
+y_m = -1824.5
+
+[[nodes]]
+id = "n3385068103"
+x_m = 6402.0
+y_m = -1817.2
+
+[[nodes]]
+id = "n1574392003"
+x_m = 6354.4
+y_m = -1816.2
+
+[[nodes]]
+id = "n3385068104"
+x_m = 6295.0
+y_m = -1817.3
+
+[[nodes]]
+id = "n2809271085"
+x_m = 6242.5
+y_m = -1813.1
+
+[[nodes]]
+id = "n3385068100"
+x_m = 6188.3
+y_m = -1809.5
+
+[[nodes]]
+id = "n245195731"
+x_m = 6124.6
+y_m = -1804.3
+
+[[nodes]]
+id = "n30419097"
+x_m = 6059.0
+y_m = -1791.2
+
+[[nodes]]
+id = "n30419096"
+x_m = 5801.5
+y_m = -1665.1
+
+[[nodes]]
+id = "n1239327199"
+x_m = 5743.6
+y_m = -1630.4
+
+[[nodes]]
+id = "n11815599440"
+x_m = 5511.9
+y_m = -1497.6
+
+[[nodes]]
+id = "n6460878107"
+x_m = 4392.1
+y_m = -1254.2
+
+[[nodes]]
+id = "n6802197551"
+x_m = 4307.8
+y_m = -1253.1
+[nodes.kind.station]
+name = "Lisandro de la Torre"
+
+[[nodes]]
+id = "n13131524887"
+x_m = 3863.0
+y_m = -1207.8
+
+[[nodes]]
+id = "n1781552058"
+x_m = 3844.7
+y_m = -1203.2
+
+[[nodes]]
+id = "n11189626950"
+x_m = 3243.8
+y_m = -904.6
+
+[[nodes]]
+id = "n6463425690"
+x_m = 3156.4
+y_m = -844.3
+[nodes.kind.station]
+name = "Belgrano C"
+
+[[nodes]]
+id = "n11189626951"
+x_m = 3063.0
+y_m = -778.7
+
+[[nodes]]
+id = "n6139775007"
+x_m = 3018.3
+y_m = -746.9
+
+[[nodes]]
+id = "n6257149028"
+x_m = 2483.4
+y_m = -371.0
+
+[[nodes]]
+id = "n2953325733"
+x_m = 2327.0
+y_m = -228.5
+
+[[nodes]]
+id = "n1779195706"
+x_m = 2118.9
+y_m = -7.8
+
+[[nodes]]
+id = "n6536152541"
+x_m = 2110.2
+y_m = 2.5
+
+[[nodes]]
+id = "n12065588659"
+x_m = 2033.3
+y_m = 98.6
+
+[[nodes]]
+id = "n290550420"
+x_m = 1890.2
+y_m = 311.8
+[nodes.kind.station]
+name = "Núñez"
+
+[[nodes]]
+id = "n30419079"
+x_m = 1816.7
+y_m = 442.7
+
+[[nodes]]
+id = "n4565860179"
+x_m = 1489.6
+y_m = 1385.5
+
+[[nodes]]
+id = "n30419076"
+x_m = 1407.6
+y_m = 1632.8
+[nodes.kind.station]
+name = "Rivadavia"
+
+[[nodes]]
+id = "n30419070"
+x_m = 969.5
+y_m = 2950.8
+[nodes.kind.station]
+name = "Vicente López"
+
+[[nodes]]
+id = "n11043181959"
+x_m = 934.0
+y_m = 3045.9
+
+[[nodes]]
+id = "n30419066"
+x_m = 340.6
+y_m = 4608.3
+
+[[nodes]]
+id = "n30419065"
+x_m = 255.2
+y_m = 4833.0
+[nodes.kind.station]
+name = "Olivos"
+
+[[nodes]]
+id = "n10717423196"
+x_m = 173.1
+y_m = 5148.9
+
+[[nodes]]
+id = "n10717423195"
+x_m = 160.9
+y_m = 5189.5
+
+[[nodes]]
+id = "n2809271009"
+x_m = -460.2
+y_m = 5961.4
+[nodes.kind.station]
+name = "La Lucila"
+
+[[nodes]]
+id = "n2809270698"
+x_m = -1195.9
+y_m = 6965.9
+[nodes.kind.station]
+name = "Martínez"
+
+[[nodes]]
+id = "n3456384171"
+x_m = -1306.3
+y_m = 7085.4
+
+[[nodes]]
+id = "n2809270690"
+x_m = -1891.7
+y_m = 7936.4
+[nodes.kind.station]
+name = "Acassuso"
+
+[[nodes]]
+id = "n9789441694"
+x_m = -2656.8
+y_m = 8672.0
+
+[[nodes]]
+id = "n3651119570"
+x_m = -2768.2
+y_m = 8813.5
+[nodes.kind.station]
+name = "San Isidro"
+
+[[nodes]]
+id = "n9789441701"
+x_m = -2871.6
+y_m = 8943.4
+
+[[nodes]]
+id = "n2809270672"
+x_m = -3784.9
+y_m = 9861.5
+
+[[nodes]]
+id = "n5565690653"
+x_m = -3792.2
+y_m = 9870.1
+
+[[nodes]]
+id = "n2809270670"
+x_m = -3965.6
+y_m = 10077.0
+[nodes.kind.station]
+name = "Beccar"
+
+[[nodes]]
+id = "n8276861653"
+x_m = -5029.2
+y_m = 10531.8
+
+[[nodes]]
+id = "n4826249544"
+x_m = -5056.0
+y_m = 10534.3
+
+[[nodes]]
+id = "n2809270653"
+x_m = -5116.0
+y_m = 10540.0
+
+[[nodes]]
+id = "n2809270647"
+x_m = -5278.8
+y_m = 10573.9
+[nodes.kind.station]
+name = "Victoria"
+
+[[nodes]]
+id = "n10703253089"
+x_m = -5395.4
+y_m = 10611.7
+
+[[nodes]]
+id = "n10703253151"
+x_m = -5430.1
+y_m = 10625.4
+
+[[nodes]]
+id = "n3655999614"
+x_m = -5480.6
+y_m = 10648.2
+
+[[nodes]]
+id = "n10704611669"
+x_m = -5490.937
+y_m = 10653.772
+
+[[nodes]]
+id = "n2809270643"
+x_m = -5492.989
+y_m = 10654.728
+
+[[nodes]]
+id = "n2809270642"
+x_m = -5526.553
+y_m = 10671.919
+
+[[nodes]]
+id = "n3458518404"
+x_m = -5557.398
+y_m = 10688.72
+
+[[nodes]]
+id = "n6317392252"
+x_m = -5571.74
+y_m = 10697.56
+
+[[nodes]]
+id = "n2809270641"
+x_m = -5629.4
+y_m = 10736.634
+
+[[nodes]]
+id = "n6317392248"
+x_m = -5649.365
+y_m = 10749.822
+
+[[nodes]]
+id = "n2809270640"
+x_m = -5670.438
+y_m = 10765.023
+
+[[nodes]]
+id = "n6317392250"
+x_m = -5710.276
+y_m = 10795.324
+
+[[nodes]]
+id = "n2809270639"
+x_m = -5746.854
+y_m = 10826.047
+
+[[nodes]]
+id = "n2809270638"
+x_m = -5802.279
+y_m = 10874.35
+
+[[nodes]]
+id = "n10704611667"
+x_m = -5811.987
+y_m = 10882.39
+
+[[nodes]]
+id = "n3121000935"
+x_m = -5886.351
+y_m = 10943.948
+
+[[nodes]]
+id = "n10704611610"
+x_m = -5986.24
+y_m = 11029.112
+
+[[nodes]]
+id = "n10704583472"
+x_m = -6022.232
+y_m = 11062.438
+
+[[nodes]]
+id = "n7758138566"
+x_m = -6101.001
+y_m = 11131.279
+
+[[nodes]]
+id = "n2809270636"
+x_m = -6128.43
+y_m = 11154.697
+
+[[nodes]]
+id = "n2809270635"
+x_m = -6168.9
+y_m = 11189.8
+[nodes.kind.station]
+name = "Virreyes"
+
+[[nodes]]
+id = "n2809270633"
+x_m = -6345.589
+y_m = 11339.893
+
+[[nodes]]
+id = "n2809270632"
+x_m = -6410.548
+y_m = 11396.236
+
+[[nodes]]
+id = "n10704611664"
+x_m = -6442.126
+y_m = 11424.246
+
+[[nodes]]
+id = "n13059983804"
+x_m = -6449.507
+y_m = 11430.94
+
+[[nodes]]
+id = "n2809270631"
+x_m = -6493.302
+y_m = 11470.659
+
+[[nodes]]
+id = "n10717423184"
+x_m = -6504.273
+y_m = 11481.712
+
+[[nodes]]
+id = "n2809270630"
+x_m = -6599.647
+y_m = 11577.718
+
+[[nodes]]
+id = "n10704611662"
+x_m = -6692.108
+y_m = 11672.524
+
+[[nodes]]
+id = "n2809270629"
+x_m = -6696.027
+y_m = 11676.538
+
+[[nodes]]
+id = "n13059927300"
+x_m = -6743.137
+y_m = 11727.833
+
+[[nodes]]
+id = "n13912830056"
+x_m = -6757.351
+y_m = 11743.3
+
+[[nodes]]
+id = "n13059983809"
+x_m = -6766.4
+y_m = 11753.1
+
+[[nodes]]
+id = "n10717423167"
+x_m = -6824.737
+y_m = 11816.667
+
+[[nodes]]
+id = "n10704611660"
+x_m = -6837.97
+y_m = 11831.067
+
+[[nodes]]
+id = "n2809270626"
+x_m = -6891.097
+y_m = 11887.843
+
+[[nodes]]
+id = "n3338725240"
+x_m = -6909.129
+y_m = 11904.678
+[nodes.kind.station]
+name = "San Fernando"
+
+[[nodes]]
+id = "n2809270625"
+x_m = -6947.896
+y_m = 11940.216
+
+[[nodes]]
+id = "n2809270624"
+x_m = -6969.39
+y_m = 11959.264
+
+[[nodes]]
+id = "n10704611658"
+x_m = -6974.491
+y_m = 11963.979
+
+[[nodes]]
+id = "n13912830054"
+x_m = -6982.697
+y_m = 11971.562
+
+[[nodes]]
+id = "n10704611653"
+x_m = -7001.554
+y_m = 11988.998
+
+[[nodes]]
+id = "n10704611657"
+x_m = -7010.071
+y_m = 11996.87
+
+[[nodes]]
+id = "n2809270623"
+x_m = -7103.43
+y_m = 12083.18
+
+[[nodes]]
+id = "n13912830063"
+x_m = -7191.504
+y_m = 12165.654
+
+[[nodes]]
+id = "n12259245119"
+x_m = -7331.945
+y_m = 12297.154
+
+[[nodes]]
+id = "n10704611649"
+x_m = -7395.045
+y_m = 12356.244
+
+[[nodes]]
+id = "n10704611650"
+x_m = -7403.763
+y_m = 12364.405
+
+[[nodes]]
+id = "n2809270620"
+x_m = -7473.567
+y_m = 12429.766
+
+[[nodes]]
+id = "n2809270619"
+x_m = -7542.574
+y_m = 12493.982
+
+[[nodes]]
+id = "n2809270618"
+x_m = -7615.913
+y_m = 12566.303
+
+[[nodes]]
+id = "n2809270617"
+x_m = -7695.113
+y_m = 12642.495
+[nodes.kind.station]
+name = "Carupá"
+
+[[nodes]]
+id = "n10710921559"
+x_m = -7767.225
+y_m = 12711.703
+
+[[nodes]]
+id = "n2809270616"
+x_m = -7800.863
+y_m = 12744.35
+
+[[nodes]]
+id = "n11088275531"
+x_m = -7807.567
+y_m = 12752.378
+
+[[nodes]]
+id = "n10704611647"
+x_m = -7810.067
+y_m = 12755.458
+
+[[nodes]]
+id = "n13416286772"
+x_m = -7827.934
+y_m = 12776.997
+
+[[nodes]]
+id = "n2809270615"
+x_m = -7836.278
+y_m = 12787.06
+
+[[nodes]]
+id = "n11088275527"
+x_m = -7846.04
+y_m = 12802.494
+
+[[nodes]]
+id = "n2809270614"
+x_m = -7857.891
+y_m = 12820.908
+
+[[nodes]]
+id = "n2809270613"
+x_m = -7866.994
+y_m = 12838.077
+
+[[nodes]]
+id = "n2809270612"
+x_m = -7877.975
+y_m = 12861.639
+
+[[nodes]]
+id = "n2809270611"
+x_m = -7897.097
+y_m = 12913.167
+
+[[nodes]]
+id = "n7337705265"
+x_m = -7945.251
+y_m = 13037.128
+
+[[nodes]]
+id = "n2809270610"
+x_m = -7970.857
+y_m = 13117.022
+
+[[nodes]]
+id = "n6522453538"
+x_m = -7986.646
+y_m = 13156.43
+
+[[nodes]]
+id = "n10704611644"
+x_m = -8002.206
+y_m = 13186.353
+
+[[nodes]]
+id = "n3934741015"
+x_m = -8004.01
+y_m = 13189.833
+
+[[nodes]]
+id = "n2809270609"
+x_m = -8012.848
+y_m = 13206.735
+
+[[nodes]]
+id = "n2809270608"
+x_m = -8033.371
+y_m = 13240.349
+
+[[nodes]]
+id = "n6522453540"
+x_m = -8044.736
+y_m = 13255.939
+
+[[nodes]]
+id = "n2809270607"
+x_m = -8056.605
+y_m = 13270.372
+
+[[nodes]]
+id = "n2809270606"
+x_m = -8083.466
+y_m = 13298.894
+
+[[nodes]]
+id = "n2809270605"
+x_m = -8197.742
+y_m = 13409.722
+
+[[nodes]]
+id = "n10704611640"
+x_m = -8361.115
+y_m = 13565.463
+
+[[nodes]]
+id = "n6522453542"
+x_m = -8451.955
+y_m = 13655.387
+
+[[nodes]]
+id = "n6522453545"
+x_m = -8460.399
+y_m = 13663.404
+
+[[nodes]]
+id = "n2809270602"
+x_m = -8602.223
+y_m = 13798.107
+
+[[nodes]]
+id = "n10704611642"
+x_m = -8663.574
+y_m = 13857.763
+
+[[nodes]]
+id = "n5082855820"
+x_m = -8672.1
+y_m = 13865.7
+
+[[nodes]]
+id = "n2809270600"
+x_m = -8762.519
+y_m = 13952.591
+
+[[nodes]]
+id = "n13912830053"
+x_m = -8787.127
+y_m = 13976.531
+
+[[nodes]]
+id = "n5082855817"
+x_m = -8839.4
+y_m = 14026.5
+
+[[nodes]]
+id = "n10704611636"
+x_m = -8883.1
+y_m = 14069.7
+
+[[nodes]]
+id = "n31065589"
+x_m = -9002.8
+y_m = 14185.7
+[nodes.kind.station]
+name = "Tigre"
+
+[[edges]]
+id = "w727195977_3_r"
+from = "n1618345519"
+to = "n9965183164"
+length_m = 252.3
+speed_limit_kmh = 80.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w727195977_3_r_return"
+from = "n9965183164"
+to = "n1618345519"
+length_m = 252.3
+speed_limit_kmh = 80.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w727195977_2_r"
+from = "n9965183164"
+to = "n1574165673"
+length_m = 44.0
+speed_limit_kmh = 80.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w727195977_2_r_return"
+from = "n1574165673"
+to = "n9965183164"
+length_m = 44.0
+speed_limit_kmh = 80.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w727195977_1_r"
+from = "n1574165673"
+to = "n1618345911"
+length_m = 70.0
+speed_limit_kmh = 80.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w727195977_1_r_return"
+from = "n1618345911"
+to = "n1574165673"
+length_m = 70.0
+speed_limit_kmh = 80.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w727195977_0_r"
+from = "n1618345911"
+to = "n1574165666"
+length_m = 97.9
+speed_limit_kmh = 80.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w727195977_0_r_return"
+from = "n1574165666"
+to = "n1618345911"
+length_m = 97.9
+speed_limit_kmh = 80.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w143855858_2_r"
+from = "n1574165666"
+to = "n9965183144"
+length_m = 46.0
+speed_limit_kmh = 80.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w143855858_2_r_return"
+from = "n9965183144"
+to = "n1574165666"
+length_m = 46.0
+speed_limit_kmh = 80.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w143855858_1_r"
+from = "n9965183144"
+to = "n10717460630"
+length_m = 1536.8
+speed_limit_kmh = 80.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w143855858_1_r_return"
+from = "n10717460630"
+to = "n9965183144"
+length_m = 1536.8
+speed_limit_kmh = 80.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w143855858_0_r"
+from = "n10717460630"
+to = "n9965183157"
+length_m = 7.4
+speed_limit_kmh = 80.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w143855858_0_r_return"
+from = "n9965183157"
+to = "n10717460630"
+length_m = 7.4
+speed_limit_kmh = 80.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w1087629572_0_r"
+from = "n9965183157"
+to = "n96044152"
+length_m = 111.6
+speed_limit_kmh = 80.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w1087629572_0_r_return"
+from = "n96044152"
+to = "n9965183157"
+length_m = 111.6
+speed_limit_kmh = 80.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w113525901_0_r"
+from = "n96044152"
+to = "n1286992307"
+length_m = 12.8
+speed_limit_kmh = 80.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w113525901_0_r_return"
+from = "n1286992307"
+to = "n96044152"
+length_m = 12.8
+speed_limit_kmh = 80.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w107916840_2_r"
+from = "n1286992307"
+to = "n6266566201"
+length_m = 152.0
+speed_limit_kmh = 80.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w107916840_2_r_return"
+from = "n6266566201"
+to = "n1286992307"
+length_m = 152.0
+speed_limit_kmh = 80.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w107916840_1_r"
+from = "n6266566201"
+to = "n6266566199"
+length_m = 75.1
+speed_limit_kmh = 80.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w107916840_1_r_return"
+from = "n6266566199"
+to = "n6266566201"
+length_m = 75.1
+speed_limit_kmh = 80.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w107916840_0_r"
+from = "n6266566199"
+to = "n1574392497"
+length_m = 85.2
+speed_limit_kmh = 80.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w107916840_0_r_return"
+from = "n1574392497"
+to = "n6266566199"
+length_m = 85.2
+speed_limit_kmh = 80.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w143873126_0_r"
+from = "n1574392497"
+to = "n1574392480"
+length_m = 103.6
+speed_limit_kmh = 80.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w143873126_0_r_return"
+from = "n1574392480"
+to = "n1574392497"
+length_m = 103.6
+speed_limit_kmh = 80.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w672213956_0_r"
+from = "n1574392480"
+to = "n13059938876"
+length_m = 50.3
+speed_limit_kmh = 80.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w672213956_0_r_return"
+from = "n13059938876"
+to = "n1574392480"
+length_m = 50.3
+speed_limit_kmh = 80.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w1421194542_0"
+from = "n13059938876"
+to = "n13059938875"
+length_m = 48.5
+speed_limit_kmh = 90.0
+grade_percent = 0.0
+
+[[edges]]
+id = "w1421194542_0_return"
+from = "n13059938875"
+to = "n13059938876"
+length_m = 48.5
+speed_limit_kmh = 90.0
+grade_percent = 0.0
+
+[[edges]]
+id = "w580004250_0"
+from = "n13059938875"
+to = "n2150506873"
+length_m = 173.9
+speed_limit_kmh = 90.0
+grade_percent = 0.0
+
+[[edges]]
+id = "w580004250_0_return"
+from = "n2150506873"
+to = "n13059938875"
+length_m = 173.9
+speed_limit_kmh = 90.0
+grade_percent = 0.0
+
+[[edges]]
+id = "w205081244_0_r"
+from = "n2150506873"
+to = "n2150506866"
+length_m = 18.6
+speed_limit_kmh = 90.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w205081244_0_r_return"
+from = "n2150506866"
+to = "n2150506873"
+length_m = 18.6
+speed_limit_kmh = 90.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w205210834_0"
+from = "n2150506866"
+to = "n2150491759"
+length_m = 189.3
+speed_limit_kmh = 90.0
+grade_percent = 0.0
+
+[[edges]]
+id = "w205210834_0_return"
+from = "n2150491759"
+to = "n2150506866"
+length_m = 189.3
+speed_limit_kmh = 90.0
+grade_percent = 0.0
+
+[[edges]]
+id = "w205079682_0_r"
+from = "n2150491759"
+to = "n2150491604"
+length_m = 21.1
+speed_limit_kmh = 90.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w205079682_0_r_return"
+from = "n2150491604"
+to = "n2150491759"
+length_m = 21.1
+speed_limit_kmh = 90.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w205210340_0"
+from = "n2150491604"
+to = "n2150559137"
+length_m = 337.9
+speed_limit_kmh = 90.0
+grade_percent = 0.0
+
+[[edges]]
+id = "w205210340_0_return"
+from = "n2150559137"
+to = "n2150491604"
+length_m = 337.9
+speed_limit_kmh = 90.0
+grade_percent = 0.0
+
+[[edges]]
+id = "w580004249_0_r"
+from = "n2150559137"
+to = "n2150559119"
+length_m = 20.0
+speed_limit_kmh = 90.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w580004249_0_r_return"
+from = "n2150559119"
+to = "n2150559137"
+length_m = 20.0
+speed_limit_kmh = 90.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w1421194541_0_r"
+from = "n2150559119"
+to = "n6266495983"
+length_m = 19.5
+speed_limit_kmh = 90.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w1421194541_0_r_return"
+from = "n6266495983"
+to = "n2150559119"
+length_m = 19.5
+speed_limit_kmh = 90.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w205085798_0_r"
+from = "n6266495983"
+to = "n2152967403"
+length_m = 154.9
+speed_limit_kmh = 90.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w205085798_0_r_return"
+from = "n2152967403"
+to = "n6266495983"
+length_m = 154.9
+speed_limit_kmh = 90.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w205321215_0"
+from = "n2152967403"
+to = "n6294858105"
+length_m = 43.4
+speed_limit_kmh = 70.0
+grade_percent = 0.0
+
+[[edges]]
+id = "w205321215_0_return"
+from = "n6294858105"
+to = "n2152967403"
+length_m = 43.4
+speed_limit_kmh = 70.0
+grade_percent = 0.0
+
+[[edges]]
+id = "w672213955_0"
+from = "n6294858105"
+to = "n2150559125"
+length_m = 48.0
+speed_limit_kmh = 90.0
+grade_percent = 0.0
+
+[[edges]]
+id = "w672213955_0_return"
+from = "n2150559125"
+to = "n6294858105"
+length_m = 48.0
+speed_limit_kmh = 90.0
+grade_percent = 0.0
+
+[[edges]]
+id = "w672213954_0_r"
+from = "n2150559125"
+to = "n2152967053"
+length_m = 26.5
+speed_limit_kmh = 70.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w672213954_0_r_return"
+from = "n2152967053"
+to = "n2150559125"
+length_m = 26.5
+speed_limit_kmh = 70.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w672213952_0_r"
+from = "n2152967053"
+to = "n2152967030"
+length_m = 29.9
+speed_limit_kmh = 70.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w672213952_0_r_return"
+from = "n2152967030"
+to = "n2152967053"
+length_m = 29.9
+speed_limit_kmh = 70.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w205321133_0_r"
+from = "n2152967030"
+to = "n2152967028"
+length_m = 91.0
+speed_limit_kmh = 70.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w205321133_0_r_return"
+from = "n2152967028"
+to = "n2152967030"
+length_m = 91.0
+speed_limit_kmh = 70.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w619351475_0_r"
+from = "n2152967028"
+to = "n2152967044"
+length_m = 105.2
+speed_limit_kmh = 70.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w619351475_0_r_return"
+from = "n2152967044"
+to = "n2152967028"
+length_m = 105.2
+speed_limit_kmh = 70.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w205321136_0_r"
+from = "n2152967044"
+to = "n447006639"
+length_m = 199.5
+speed_limit_kmh = 70.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w205321136_0_r_return"
+from = "n447006639"
+to = "n2152967044"
+length_m = 199.5
+speed_limit_kmh = 70.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w107916851_0_r"
+from = "n447006639"
+to = "n1239327220"
+length_m = 103.7
+speed_limit_kmh = 70.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w107916851_0_r_return"
+from = "n1239327220"
+to = "n447006639"
+length_m = 103.7
+speed_limit_kmh = 70.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w23651849_4_r"
+from = "n1239327220"
+to = "n3385068103"
+length_m = 97.9
+speed_limit_kmh = 60.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w23651849_4_r_return"
+from = "n3385068103"
+to = "n1239327220"
+length_m = 97.9
+speed_limit_kmh = 60.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w23651849_3_r"
+from = "n3385068103"
+to = "n1574392003"
+length_m = 47.7
+speed_limit_kmh = 60.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w23651849_3_r_return"
+from = "n1574392003"
+to = "n3385068103"
+length_m = 47.7
+speed_limit_kmh = 60.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w23651849_2_r"
+from = "n1574392003"
+to = "n3385068104"
+length_m = 59.4
+speed_limit_kmh = 60.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w23651849_2_r_return"
+from = "n3385068104"
+to = "n1574392003"
+length_m = 59.4
+speed_limit_kmh = 60.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w331430488_0"
+from = "n3385068104"
+to = "n2809271085"
+length_m = 52.6
+speed_limit_kmh = 60.0
+grade_percent = 0.0
+
+[[edges]]
+id = "w331430488_0_return"
+from = "n2809271085"
+to = "n3385068104"
+length_m = 52.6
+speed_limit_kmh = 60.0
+grade_percent = 0.0
+
+[[edges]]
+id = "w331430488_1"
+from = "n2809271085"
+to = "n3385068100"
+length_m = 54.4
+speed_limit_kmh = 60.0
+grade_percent = 0.0
+
+[[edges]]
+id = "w331430488_1_return"
+from = "n3385068100"
+to = "n2809271085"
+length_m = 54.4
+speed_limit_kmh = 60.0
+grade_percent = 0.0
+
+[[edges]]
+id = "w107916824_0_r"
+from = "n3385068100"
+to = "n245195731"
+length_m = 63.9
+speed_limit_kmh = 30.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w107916824_0_r_return"
+from = "n245195731"
+to = "n3385068100"
+length_m = 63.9
+speed_limit_kmh = 30.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w107916810_0_r"
+from = "n245195731"
+to = "n30419097"
+length_m = 66.9
+speed_limit_kmh = 30.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w107916810_0_r_return"
+from = "n30419097"
+to = "n245195731"
+length_m = 66.9
+speed_limit_kmh = 30.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w107916862_0_r"
+from = "n30419097"
+to = "n30419096"
+length_m = 288.1
+speed_limit_kmh = 30.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w107916862_0_r_return"
+from = "n30419096"
+to = "n30419097"
+length_m = 288.1
+speed_limit_kmh = 30.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w107916843_0_r"
+from = "n30419096"
+to = "n1239327199"
+length_m = 67.5
+speed_limit_kmh = 30.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w107916843_0_r_return"
+from = "n1239327199"
+to = "n30419096"
+length_m = 67.5
+speed_limit_kmh = 30.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w671157953_0_r"
+from = "n1239327199"
+to = "n11815599440"
+length_m = 267.1
+speed_limit_kmh = 60.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w671157953_0_r_return"
+from = "n11815599440"
+to = "n1239327199"
+length_m = 267.1
+speed_limit_kmh = 60.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w571151509_0_r"
+from = "n11815599440"
+to = "n6460878107"
+length_m = 1168.6
+speed_limit_kmh = 60.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w571151509_0_r_return"
+from = "n6460878107"
+to = "n11815599440"
+length_m = 1168.6
+speed_limit_kmh = 60.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w688813358_1_r"
+from = "n6460878107"
+to = "n6802197551"
+length_m = 84.3
+speed_limit_kmh = 60.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w688813358_1_r_return"
+from = "n6802197551"
+to = "n6460878107"
+length_m = 84.3
+speed_limit_kmh = 60.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w688813358_0_r"
+from = "n6802197551"
+to = "n13131524887"
+length_m = 448.3
+speed_limit_kmh = 60.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w688813358_0_r_return"
+from = "n13131524887"
+to = "n6802197551"
+length_m = 448.3
+speed_limit_kmh = 60.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w1428349547_0_r"
+from = "n13131524887"
+to = "n1781552058"
+length_m = 18.9
+speed_limit_kmh = 60.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w1428349547_0_r_return"
+from = "n1781552058"
+to = "n13131524887"
+length_m = 18.9
+speed_limit_kmh = 60.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w688813359_0_r"
+from = "n1781552058"
+to = "n11189626950"
+length_m = 675.4
+speed_limit_kmh = 60.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w688813359_0_r_return"
+from = "n11189626950"
+to = "n1781552058"
+length_m = 675.4
+speed_limit_kmh = 60.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w1207650154_1_r"
+from = "n11189626950"
+to = "n6463425690"
+length_m = 106.2
+speed_limit_kmh = 60.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w1207650154_1_r_return"
+from = "n6463425690"
+to = "n11189626950"
+length_m = 106.2
+speed_limit_kmh = 60.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w1207650154_0_r"
+from = "n6463425690"
+to = "n11189626951"
+length_m = 114.1
+speed_limit_kmh = 60.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w1207650154_0_r_return"
+from = "n11189626951"
+to = "n6463425690"
+length_m = 114.1
+speed_limit_kmh = 60.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w1207650157_1_r"
+from = "n11189626951"
+to = "n6139775007"
+length_m = 54.8
+speed_limit_kmh = 60.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w1207650157_1_r_return"
+from = "n6139775007"
+to = "n11189626951"
+length_m = 54.8
+speed_limit_kmh = 60.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w1207650157_0_r"
+from = "n6139775007"
+to = "n6257149028"
+length_m = 653.8
+speed_limit_kmh = 60.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w1207650157_0_r_return"
+from = "n6257149028"
+to = "n6139775007"
+length_m = 653.8
+speed_limit_kmh = 60.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w671157958_0_r"
+from = "n6257149028"
+to = "n2953325733"
+length_m = 211.7
+speed_limit_kmh = 60.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w671157958_0_r_return"
+from = "n2953325733"
+to = "n6257149028"
+length_m = 211.7
+speed_limit_kmh = 60.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w696057580_0_r"
+from = "n2953325733"
+to = "n1779195706"
+length_m = 303.5
+speed_limit_kmh = 40.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w696057580_0_r_return"
+from = "n1779195706"
+to = "n2953325733"
+length_m = 303.5
+speed_limit_kmh = 40.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w696057581_0_r"
+from = "n1779195706"
+to = "n6536152541"
+length_m = 13.4
+speed_limit_kmh = 40.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w696057581_0_r_return"
+from = "n6536152541"
+to = "n1779195706"
+length_m = 13.4
+speed_limit_kmh = 40.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w566002641_17_r"
+from = "n6536152541"
+to = "n12065588659"
+length_m = 123.1
+speed_limit_kmh = 40.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w566002641_17_r_return"
+from = "n12065588659"
+to = "n6536152541"
+length_m = 123.1
+speed_limit_kmh = 40.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w566002641_16_r"
+from = "n12065588659"
+to = "n290550420"
+length_m = 257.0
+speed_limit_kmh = 40.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w566002641_16_r_return"
+from = "n290550420"
+to = "n12065588659"
+length_m = 257.0
+speed_limit_kmh = 40.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w566002641_15_r"
+from = "n290550420"
+to = "n30419079"
+length_m = 150.2
+speed_limit_kmh = 40.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w566002641_15_r_return"
+from = "n30419079"
+to = "n290550420"
+length_m = 150.2
+speed_limit_kmh = 40.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w566002641_14_r"
+from = "n30419079"
+to = "n4565860179"
+length_m = 998.5
+speed_limit_kmh = 40.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w566002641_14_r_return"
+from = "n4565860179"
+to = "n30419079"
+length_m = 998.5
+speed_limit_kmh = 40.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w566002641_13_r"
+from = "n4565860179"
+to = "n30419076"
+length_m = 260.6
+speed_limit_kmh = 40.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w566002641_13_r_return"
+from = "n30419076"
+to = "n4565860179"
+length_m = 260.6
+speed_limit_kmh = 40.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w566002641_12_r"
+from = "n30419076"
+to = "n30419070"
+length_m = 1389.2
+speed_limit_kmh = 40.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w566002641_12_r_return"
+from = "n30419070"
+to = "n30419076"
+length_m = 1389.2
+speed_limit_kmh = 40.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w566002641_11_r"
+from = "n30419070"
+to = "n11043181959"
+length_m = 101.5
+speed_limit_kmh = 40.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w566002641_11_r_return"
+from = "n11043181959"
+to = "n30419070"
+length_m = 101.5
+speed_limit_kmh = 40.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w566002641_10_r"
+from = "n11043181959"
+to = "n30419066"
+length_m = 1671.5
+speed_limit_kmh = 40.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w566002641_10_r_return"
+from = "n30419066"
+to = "n11043181959"
+length_m = 1671.5
+speed_limit_kmh = 40.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w566002641_9_r"
+from = "n30419066"
+to = "n30419065"
+length_m = 240.3
+speed_limit_kmh = 40.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w566002641_9_r_return"
+from = "n30419065"
+to = "n30419066"
+length_m = 240.3
+speed_limit_kmh = 40.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w566002641_8_r"
+from = "n30419065"
+to = "n10717423196"
+length_m = 327.4
+speed_limit_kmh = 40.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w566002641_8_r_return"
+from = "n10717423196"
+to = "n30419065"
+length_m = 327.4
+speed_limit_kmh = 40.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w1152227516_0_r"
+from = "n10717423196"
+to = "n10717423195"
+length_m = 42.4
+speed_limit_kmh = 60.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w1152227516_0_r_return"
+from = "n10717423195"
+to = "n10717423196"
+length_m = 42.4
+speed_limit_kmh = 60.0
+grade_percent = -0.0
+
+[[edges]]
+id = "w586446549_10"
+from = "n10717423195"
+to = "n2809271009"
+length_m = 1015.5
+speed_limit_kmh = 40.0
+grade_percent = 0.0
+
+[[edges]]
+id = "w586446549_10_return"
+from = "n2809271009"
+to = "n10717423195"
+length_m = 1015.5
+speed_limit_kmh = 40.0
+grade_percent = 0.0
+
+[[edges]]
+id = "w586446549_11"
+from = "n2809271009"
+to = "n2809270698"
+length_m = 1251.5
+speed_limit_kmh = 40.0
+grade_percent = 0.0
+
+[[edges]]
+id = "w586446549_11_return"
+from = "n2809270698"
+to = "n2809271009"
+length_m = 1251.5
+speed_limit_kmh = 40.0
+grade_percent = 0.0
+
+[[edges]]
+id = "w586446549_12"
+from = "n2809270698"
+to = "n3456384171"
+length_m = 162.8
+speed_limit_kmh = 40.0
+grade_percent = 0.0
+
+[[edges]]
+id = "w586446549_12_return"
+from = "n3456384171"
+to = "n2809270698"
+length_m = 162.8
+speed_limit_kmh = 40.0
+grade_percent = 0.0
+
+[[edges]]
+id = "w586446549_13"
+from = "n3456384171"
+to = "n2809270690"
+length_m = 1040.5
+speed_limit_kmh = 40.0
+grade_percent = 0.0
+
+[[edges]]
+id = "w586446549_13_return"
+from = "n2809270690"
+to = "n3456384171"
+length_m = 1040.5
+speed_limit_kmh = 40.0
+grade_percent = 0.0
+
+[[edges]]
+id = "w586446549_14"
+from = "n2809270690"
+to = "n9789441694"
+length_m = 1064.4
+speed_limit_kmh = 40.0
+grade_percent = 0.0
+
+[[edges]]
+id = "w586446549_14_return"
+from = "n9789441694"
+to = "n2809270690"
+length_m = 1064.4
+speed_limit_kmh = 40.0
+grade_percent = 0.0
+
+[[edges]]
+id = "w586446549_15"
+from = "n9789441694"
+to = "n3651119570"
+length_m = 180.2
+speed_limit_kmh = 40.0
+grade_percent = 0.0
+
+[[edges]]
+id = "w586446549_15_return"
+from = "n3651119570"
+to = "n9789441694"
+length_m = 180.2
+speed_limit_kmh = 40.0
+grade_percent = 0.0
+
+[[edges]]
+id = "w586446549_16"
+from = "n3651119570"
+to = "n9789441701"
+length_m = 166.1
+speed_limit_kmh = 40.0
+grade_percent = 0.0
+
+[[edges]]
+id = "w586446549_16_return"
+from = "n9789441701"
+to = "n3651119570"
+length_m = 166.1
+speed_limit_kmh = 40.0
+grade_percent = 0.0
+
+[[edges]]
+id = "w586446549_17"
+from = "n9789441701"
+to = "n2809270672"
+length_m = 1303.9
+speed_limit_kmh = 40.0
+grade_percent = 0.0
+
+[[edges]]
+id = "w586446549_17_return"
+from = "n2809270672"
+to = "n9789441701"
+length_m = 1303.9
+speed_limit_kmh = 40.0
+grade_percent = 0.0
+
+[[edges]]
+id = "w581764003_0"
+from = "n2809270672"
+to = "n5565690653"
+length_m = 11.3
+speed_limit_kmh = 60.0
+grade_percent = 0.0
+
+[[edges]]
+id = "w581764003_0_return"
+from = "n5565690653"
+to = "n2809270672"
+length_m = 11.3
+speed_limit_kmh = 60.0
+grade_percent = 0.0
+
+[[edges]]
+id = "w429399843_0"
+from = "n5565690653"
+to = "n2809270670"
+length_m = 270.1
+speed_limit_kmh = 60.0
+grade_percent = 0.0
+
+[[edges]]
+id = "w429399843_0_return"
+from = "n2809270670"
+to = "n5565690653"
+length_m = 270.1
+speed_limit_kmh = 60.0
+grade_percent = 0.0
+
+[[edges]]
+id = "w429399843_1"
+from = "n2809270670"
+to = "n8276861653"
+length_m = 1194.5
+speed_limit_kmh = 60.0
+grade_percent = 0.0
+
+[[edges]]
+id = "w429399843_1_return"
+from = "n8276861653"
+to = "n2809270670"
+length_m = 1194.5
+speed_limit_kmh = 60.0
+grade_percent = 0.0
+
+[[edges]]
+id = "w429399843_2"
+from = "n8276861653"
+to = "n4826249544"
+length_m = 26.9
+speed_limit_kmh = 60.0
+grade_percent = 0.0
+
+[[edges]]
+id = "w429399843_2_return"
+from = "n4826249544"
+to = "n8276861653"
+length_m = 26.9
+speed_limit_kmh = 60.0
+grade_percent = 0.0
+
+[[edges]]
+id = "w429399843_3"
+from = "n4826249544"
+to = "n2809270653"
+length_m = 60.4
+speed_limit_kmh = 60.0
+grade_percent = 0.0
+
+[[edges]]
+id = "w429399843_3_return"
+from = "n2809270653"
+to = "n4826249544"
+length_m = 60.4
+speed_limit_kmh = 60.0
+grade_percent = 0.0
+
+[[edges]]
+id = "w429399843_4"
+from = "n2809270653"
+to = "n2809270647"
+length_m = 166.6
+speed_limit_kmh = 60.0
+grade_percent = 0.0
+
+[[edges]]
+id = "w429399843_4_return"
+from = "n2809270647"
+to = "n2809270653"
+length_m = 166.6
+speed_limit_kmh = 60.0
+grade_percent = 0.0
+
+[[edges]]
+id = "w429399843_5"
+from = "n2809270647"
+to = "n10703253089"
+length_m = 122.8
+speed_limit_kmh = 60.0
+grade_percent = 0.0
+
+[[edges]]
+id = "w429399843_5_return"
+from = "n10703253089"
+to = "n2809270647"
+length_m = 122.8
+speed_limit_kmh = 60.0
+grade_percent = 0.0
+
+[[edges]]
+id = "w429399843_6"
+from = "n10703253089"
+to = "n10703253151"
+length_m = 37.3
+speed_limit_kmh = 60.0
+grade_percent = 0.0
+
+[[edges]]
+id = "w429399843_6_return"
+from = "n10703253151"
+to = "n10703253089"
+length_m = 37.3
+speed_limit_kmh = 60.0
+grade_percent = 0.0
+
+[[edges]]
+id = "w429399843_7"
+from = "n10703253151"
+to = "n3655999614"
+length_m = 55.5
+speed_limit_kmh = 60.0
+grade_percent = 0.0
+
+[[edges]]
+id = "w429399843_7_return"
+from = "n3655999614"
+to = "n10703253151"
+length_m = 55.5
+speed_limit_kmh = 60.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_0"
+from = "n3655999614"
+to = "n10704611669"
+length_m = 11.743
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_0_return"
+from = "n10704611669"
+to = "n3655999614"
+length_m = 11.743
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_1"
+from = "n10704611669"
+to = "n2809270643"
+length_m = 2.264
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_1_return"
+from = "n2809270643"
+to = "n10704611669"
+length_m = 2.264
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_2"
+from = "n2809270643"
+to = "n2809270642"
+length_m = 37.71
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_2_return"
+from = "n2809270642"
+to = "n2809270643"
+length_m = 37.71
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_3"
+from = "n2809270642"
+to = "n3458518404"
+length_m = 35.124
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_3_return"
+from = "n3458518404"
+to = "n2809270642"
+length_m = 35.124
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_4"
+from = "n3458518404"
+to = "n6317392252"
+length_m = 16.848
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_4_return"
+from = "n6317392252"
+to = "n3458518404"
+length_m = 16.848
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_5"
+from = "n6317392252"
+to = "n2809270641"
+length_m = 69.652
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_5_return"
+from = "n2809270641"
+to = "n6317392252"
+length_m = 69.652
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_6"
+from = "n2809270641"
+to = "n6317392248"
+length_m = 23.927
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_6_return"
+from = "n6317392248"
+to = "n2809270641"
+length_m = 23.927
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_7"
+from = "n6317392248"
+to = "n2809270640"
+length_m = 25.983
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_7_return"
+from = "n2809270640"
+to = "n6317392248"
+length_m = 25.983
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_8"
+from = "n2809270640"
+to = "n6317392250"
+length_m = 50.052
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_8_return"
+from = "n6317392250"
+to = "n2809270640"
+length_m = 50.052
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_9"
+from = "n6317392250"
+to = "n2809270639"
+length_m = 47.769
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_9_return"
+from = "n2809270639"
+to = "n6317392250"
+length_m = 47.769
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_10"
+from = "n2809270639"
+to = "n2809270638"
+length_m = 73.519
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_10_return"
+from = "n2809270638"
+to = "n2809270639"
+length_m = 73.519
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_11"
+from = "n2809270638"
+to = "n10704611667"
+length_m = 12.605
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_11_return"
+from = "n10704611667"
+to = "n2809270638"
+length_m = 12.605
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_12"
+from = "n10704611667"
+to = "n3121000935"
+length_m = 96.537
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_12_return"
+from = "n3121000935"
+to = "n10704611667"
+length_m = 96.537
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_13"
+from = "n3121000935"
+to = "n10704611610"
+length_m = 131.266
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_13_return"
+from = "n10704611610"
+to = "n3121000935"
+length_m = 131.266
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_14"
+from = "n10704611610"
+to = "n10704583472"
+length_m = 49.051
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_14_return"
+from = "n10704583472"
+to = "n10704611610"
+length_m = 49.051
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_15"
+from = "n10704583472"
+to = "n7758138566"
+length_m = 104.612
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_15_return"
+from = "n7758138566"
+to = "n10704583472"
+length_m = 104.612
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_16"
+from = "n7758138566"
+to = "n2809270636"
+length_m = 36.066
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_16_return"
+from = "n2809270636"
+to = "n7758138566"
+length_m = 36.066
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_17"
+from = "n2809270636"
+to = "n2809270635"
+length_m = 53.573
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_17_return"
+from = "n2809270635"
+to = "n2809270636"
+length_m = 53.573
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_18"
+from = "n2809270635"
+to = "n2809270633"
+length_m = 231.834
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_18_return"
+from = "n2809270633"
+to = "n2809270635"
+length_m = 231.834
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_19"
+from = "n2809270633"
+to = "n2809270632"
+length_m = 85.99
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_19_return"
+from = "n2809270632"
+to = "n2809270633"
+length_m = 85.99
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_20"
+from = "n2809270632"
+to = "n10704611664"
+length_m = 42.211
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_20_return"
+from = "n10704611664"
+to = "n2809270632"
+length_m = 42.211
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_21"
+from = "n10704611664"
+to = "n13059983804"
+length_m = 9.964
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_21_return"
+from = "n13059983804"
+to = "n10704611664"
+length_m = 9.964
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_22"
+from = "n13059983804"
+to = "n2809270631"
+length_m = 59.124
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_22_return"
+from = "n2809270631"
+to = "n13059983804"
+length_m = 59.124
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_23"
+from = "n2809270631"
+to = "n10717423184"
+length_m = 15.573
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_23_return"
+from = "n10717423184"
+to = "n2809270631"
+length_m = 15.573
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_24"
+from = "n10717423184"
+to = "n2809270630"
+length_m = 135.327
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_24_return"
+from = "n2809270630"
+to = "n10717423184"
+length_m = 135.327
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_25"
+from = "n2809270630"
+to = "n10704611662"
+length_m = 132.428
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_25_return"
+from = "n10704611662"
+to = "n2809270630"
+length_m = 132.428
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_26"
+from = "n10704611662"
+to = "n2809270629"
+length_m = 5.61
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_26_return"
+from = "n2809270629"
+to = "n10704611662"
+length_m = 5.61
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_27"
+from = "n2809270629"
+to = "n13059927300"
+length_m = 69.646
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492815_27_return"
+from = "n13059927300"
+to = "n2809270629"
+length_m = 69.646
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492807_0"
+from = "n13059927300"
+to = "n13912830056"
+length_m = 21.006
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492807_0_return"
+from = "n13912830056"
+to = "n13059927300"
+length_m = 21.006
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492809_0"
+from = "n13912830056"
+to = "n13059983809"
+length_m = 13.339
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492809_0_return"
+from = "n13059983809"
+to = "n13912830056"
+length_m = 13.339
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492811_0"
+from = "n13059983809"
+to = "n10717423167"
+length_m = 86.278
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492811_0_return"
+from = "n10717423167"
+to = "n13059983809"
+length_m = 86.278
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492812_0"
+from = "n10717423167"
+to = "n10704611660"
+length_m = 19.557
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492812_0_return"
+from = "n10704611660"
+to = "n10717423167"
+length_m = 19.557
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492804_0"
+from = "n10704611660"
+to = "n2809270626"
+length_m = 77.756
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492804_0_return"
+from = "n2809270626"
+to = "n10704611660"
+length_m = 77.756
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492804_1"
+from = "n2809270626"
+to = "n3338725240"
+length_m = 24.669
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492804_1_return"
+from = "n3338725240"
+to = "n2809270626"
+length_m = 24.669
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492804_2"
+from = "n3338725240"
+to = "n2809270625"
+length_m = 52.591
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492804_2_return"
+from = "n2809270625"
+to = "n3338725240"
+length_m = 52.591
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492804_3"
+from = "n2809270625"
+to = "n2809270624"
+length_m = 28.72
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492804_3_return"
+from = "n2809270624"
+to = "n2809270625"
+length_m = 28.72
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492804_4"
+from = "n2809270624"
+to = "n10704611658"
+length_m = 6.946
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492804_4_return"
+from = "n10704611658"
+to = "n2809270624"
+length_m = 6.946
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492804_5"
+from = "n10704611658"
+to = "n13912830054"
+length_m = 11.173
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492804_5_return"
+from = "n13912830054"
+to = "n10704611658"
+length_m = 11.173
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492804_6"
+from = "n13912830054"
+to = "n10704611653"
+length_m = 25.683
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492804_6_return"
+from = "n10704611653"
+to = "n13912830054"
+length_m = 25.683
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_0"
+from = "n10704611653"
+to = "n10704611657"
+length_m = 11.598
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_0_return"
+from = "n10704611657"
+to = "n10704611653"
+length_m = 11.598
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_1"
+from = "n10704611657"
+to = "n2809270623"
+length_m = 127.143
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_1_return"
+from = "n2809270623"
+to = "n10704611657"
+length_m = 127.143
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_2"
+from = "n2809270623"
+to = "n13912830063"
+length_m = 120.661
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_2_return"
+from = "n13912830063"
+to = "n2809270623"
+length_m = 120.661
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_3"
+from = "n13912830063"
+to = "n12259245119"
+length_m = 192.395
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_3_return"
+from = "n12259245119"
+to = "n13912830063"
+length_m = 192.395
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_4"
+from = "n12259245119"
+to = "n10704611649"
+length_m = 86.448
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_4_return"
+from = "n10704611649"
+to = "n12259245119"
+length_m = 86.448
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_5"
+from = "n10704611649"
+to = "n10704611650"
+length_m = 11.942
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_5_return"
+from = "n10704611650"
+to = "n10704611649"
+length_m = 11.942
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_6"
+from = "n10704611650"
+to = "n2809270620"
+length_m = 95.628
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_6_return"
+from = "n2809270620"
+to = "n10704611650"
+length_m = 95.628
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_7"
+from = "n2809270620"
+to = "n2809270619"
+length_m = 94.264
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_7_return"
+from = "n2809270619"
+to = "n2809270620"
+length_m = 94.264
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_8"
+from = "n2809270619"
+to = "n2809270618"
+length_m = 103.0
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_8_return"
+from = "n2809270618"
+to = "n2809270619"
+length_m = 103.0
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_9"
+from = "n2809270618"
+to = "n2809270617"
+length_m = 109.899
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_9_return"
+from = "n2809270617"
+to = "n2809270618"
+length_m = 109.899
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_10"
+from = "n2809270617"
+to = "n10710921559"
+length_m = 99.949
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_10_return"
+from = "n10710921559"
+to = "n2809270617"
+length_m = 99.949
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_11"
+from = "n10710921559"
+to = "n2809270616"
+length_m = 46.876
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_11_return"
+from = "n2809270616"
+to = "n10710921559"
+length_m = 46.876
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_12"
+from = "n2809270616"
+to = "n11088275531"
+length_m = 10.459
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_12_return"
+from = "n11088275531"
+to = "n2809270616"
+length_m = 10.459
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_13"
+from = "n11088275531"
+to = "n10704611647"
+length_m = 3.967
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_13_return"
+from = "n10704611647"
+to = "n11088275531"
+length_m = 3.967
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_14"
+from = "n10704611647"
+to = "n13416286772"
+length_m = 27.985
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_14_return"
+from = "n13416286772"
+to = "n10704611647"
+length_m = 27.985
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_15"
+from = "n13416286772"
+to = "n2809270615"
+length_m = 13.072
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_15_return"
+from = "n2809270615"
+to = "n13416286772"
+length_m = 13.072
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_16"
+from = "n2809270615"
+to = "n11088275527"
+length_m = 18.262
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_16_return"
+from = "n11088275527"
+to = "n2809270615"
+length_m = 18.262
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_17"
+from = "n11088275527"
+to = "n2809270614"
+length_m = 21.898
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_17_return"
+from = "n2809270614"
+to = "n11088275527"
+length_m = 21.898
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_18"
+from = "n2809270614"
+to = "n2809270613"
+length_m = 19.433
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_18_return"
+from = "n2809270613"
+to = "n2809270614"
+length_m = 19.433
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_19"
+from = "n2809270613"
+to = "n2809270612"
+length_m = 25.995
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_19_return"
+from = "n2809270612"
+to = "n2809270613"
+length_m = 25.995
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_20"
+from = "n2809270612"
+to = "n2809270611"
+length_m = 54.962
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_20_return"
+from = "n2809270611"
+to = "n2809270612"
+length_m = 54.962
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_21"
+from = "n2809270611"
+to = "n7337705265"
+length_m = 132.985
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_21_return"
+from = "n7337705265"
+to = "n2809270611"
+length_m = 132.985
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_22"
+from = "n7337705265"
+to = "n2809270610"
+length_m = 83.897
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_22_return"
+from = "n2809270610"
+to = "n7337705265"
+length_m = 83.897
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_23"
+from = "n2809270610"
+to = "n6522453538"
+length_m = 42.453
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_23_return"
+from = "n6522453538"
+to = "n2809270610"
+length_m = 42.453
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_24"
+from = "n6522453538"
+to = "n10704611644"
+length_m = 33.727
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_24_return"
+from = "n10704611644"
+to = "n6522453538"
+length_m = 33.727
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_25"
+from = "n10704611644"
+to = "n3934741015"
+length_m = 3.92
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1421197413_25_return"
+from = "n3934741015"
+to = "n10704611644"
+length_m = 3.92
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm694627347_0"
+from = "n3934741015"
+to = "n2809270609"
+length_m = 19.073
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm694627347_0_return"
+from = "n2809270609"
+to = "n3934741015"
+length_m = 19.073
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm694627346_0"
+from = "n2809270609"
+to = "n2809270608"
+length_m = 39.384
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm694627346_0_return"
+from = "n2809270608"
+to = "n2809270609"
+length_m = 39.384
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm694627346_1"
+from = "n2809270608"
+to = "n6522453540"
+length_m = 19.293
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm694627346_1_return"
+from = "n6522453540"
+to = "n2809270608"
+length_m = 19.293
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm694627346_2"
+from = "n6522453540"
+to = "n2809270607"
+length_m = 18.686
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm694627346_2_return"
+from = "n2809270607"
+to = "n6522453540"
+length_m = 18.686
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm694627346_3"
+from = "n2809270607"
+to = "n2809270606"
+length_m = 39.179
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm694627346_3_return"
+from = "n2809270606"
+to = "n2809270607"
+length_m = 39.179
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm694627346_4"
+from = "n2809270606"
+to = "n2809270605"
+length_m = 159.191
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm694627346_4_return"
+from = "n2809270605"
+to = "n2809270606"
+length_m = 159.191
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm694627346_5"
+from = "n2809270605"
+to = "n10704611640"
+length_m = 225.712
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm694627346_5_return"
+from = "n10704611640"
+to = "n2809270605"
+length_m = 225.712
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm694627346_6"
+from = "n10704611640"
+to = "n6522453542"
+length_m = 127.821
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm694627346_6_return"
+from = "n6522453542"
+to = "n10704611640"
+length_m = 127.821
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm694627354_0"
+from = "n6522453542"
+to = "n6522453545"
+length_m = 11.644
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm694627354_0_return"
+from = "n6522453545"
+to = "n6522453542"
+length_m = 11.644
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm694627353_0"
+from = "n6522453545"
+to = "n2809270602"
+length_m = 195.599
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm694627353_0_return"
+from = "n2809270602"
+to = "n6522453545"
+length_m = 195.599
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm694627353_1"
+from = "n2809270602"
+to = "n10704611642"
+length_m = 85.573
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm694627353_1_return"
+from = "n10704611642"
+to = "n2809270602"
+length_m = 85.573
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm694627353_2"
+from = "n10704611642"
+to = "n5082855820"
+length_m = 11.649
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm694627353_2_return"
+from = "n5082855820"
+to = "n10704611642"
+length_m = 11.649
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm521694008_0"
+from = "n5082855820"
+to = "n2809270600"
+length_m = 125.402
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm521694008_0_return"
+from = "n2809270600"
+to = "n5082855820"
+length_m = 125.402
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm521694008_1"
+from = "n2809270600"
+to = "n13912830053"
+length_m = 34.332
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm521694008_1_return"
+from = "n13912830053"
+to = "n2809270600"
+length_m = 34.332
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492803_0"
+from = "n13912830053"
+to = "n5082855817"
+length_m = 72.314
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492803_0_return"
+from = "n5082855817"
+to = "n13912830053"
+length_m = 72.314
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492803_1"
+from = "n5082855817"
+to = "n10704611636"
+length_m = 61.449
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1526492803_1_return"
+from = "n10704611636"
+to = "n5082855817"
+length_m = 61.449
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1192556973_0"
+from = "n10704611636"
+to = "n31065589"
+length_m = 166.686
+speed_limit_kmh = 80.0
+grade_percent = 0.0
+
+[[edges]]
+id = "osm1192556973_0_return"
+from = "n31065589"
+to = "n10704611636"
+length_m = 166.686
+speed_limit_kmh = 80.0
+grade_percent = 0.0

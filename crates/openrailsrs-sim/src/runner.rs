@@ -256,7 +256,11 @@ pub fn run_scenario_headless_with_driver(
             &consist,
             &scenario.train.power_load,
         ),
-        rail_adhesion: if scenario.simulation.weather_track.is_some() {
+        rail_adhesion: if scenario.simulation.weather_track.is_some()
+            || steam_params
+                .as_ref()
+                .is_some_and(|p| p.operation.native_or161.is_some())
+        {
             Some(crate::adhesion::RailAdhesionConfig::load(
                 &consist_path,
                 consist_root(&consist_path),
@@ -406,7 +410,8 @@ pub fn run_scenario_headless_with_driver(
     state.boiler_state = consist
         .aggregate_steam_params()
         .map(|p| crate::steam::BoilerState::from_params(&p));
-    crate::steam_equipment::configure(&mut state, &consist).map_err(SimError::Msg)?;
+    crate::steam_equipment::configure(&mut state, &consist, &train_physics)
+        .map_err(SimError::Msg)?;
     // Initialise diesel RPM at each engine's idle speed.
     if !train_physics.diesel_engines.is_empty() {
         state.diesel_rpm = train_physics

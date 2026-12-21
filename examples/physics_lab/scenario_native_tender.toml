@@ -1,0 +1,27 @@
+[scenario]
+name="Vapor OR1.6.1: ténder, purga y arenero"
+description="Selección explícita por ENG, carbón/simple/inyectores/vacío. Laboratorio propio de asociación de ténder y auxiliares; no es una locomotora original certificada. Apariencia y recursos propios."
+[route]
+path="route"
+start="a"
+destination="b"
+start_offset_m=100.0
+assume_signals_clear=true
+[train]
+consist="consists/native_tender.con"
+[simulation]
+duration=120.0
+time_step=0.05
+seed=20261015
+multi_body=true
+legacy_power_cap=false
+[simulation.native_physics]
+ambient_c=20.0
+adhesion_factor=1.0
+simple_control_physics=true
+[gameplay]
+objective="arrive"
+difficulty="normal"
+[output]
+csv="run.csv"
+metadata="run.json"

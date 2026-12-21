@@ -38,6 +38,11 @@ pub(super) fn build_controls(p: &mut ChildSpawnerCommands<'_>, s: &LiveDriveSess
                 );
             } else {
                 label(p, "Fogonero manual · ciclo OR 1.6.1", 14., MUTED);
+                button(
+                    p,
+                    format!("Purga de caldera: {}", yes(boiler.boiler.controls.blowdown)),
+                    UiCommand::SteamVehicle(vehicle, S::Blowdown),
+                );
             }
             button(
                 p,

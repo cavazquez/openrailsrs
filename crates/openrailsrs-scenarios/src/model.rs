@@ -334,7 +334,7 @@ pub struct TrainEntryDef {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub bogie_dynamics: Vec<crate::bogie_dynamics::BogieDynamicsDef>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub activity_uids: Vec<u32>,
+    pub activity_uids: Vec<u64>,
     /// Ordered original PAT subpaths, retaining reversal and wait points.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub legs: Vec<RouteLeg>,

@@ -1,91 +1,154 @@
 [scenario]
-name        = "Línea Mitre — Retiro → Tigre (recorrido completo)"
-description = "El trayecto eléctrico completo. 28 km, 16 estaciones, incluyendo el tramo Victoria→Talar→Delta→Tigre."
+name = "Línea Mitre — Retiro → Tigre · Toshiba original"
+description = "17 estaciones por Belgrano C, Victoria, San Fernando y Carupá. Corredor OSM de 27,93 km y horarios de práctica. Requiere el Toshiba de Diego Rivera y su cabina SERIES2000 de MSTS; pendiente mientras falten esos recursos."
 
 [route]
-path        = "."
-start       = "n1618345519"   # Retiro
-destination = "n31065589"     # Tigre
+path = "retiro_tigre"
+start = "n1618345519"
+destination = "n31065589"
+assume_signals_clear = true
+
+[route.electric_supply]
+kind = "third_rail"
+voltage_v = 800.0
 
 [[route.stops]]
-node     = "n2151813707"   # Belgrano R
-arrive_s = 480.0
-depart_s = 490.0
+node = "n1618345519" # Retiro
+arrive_s = 0.0
+depart_s = 30.0
+dwell_s = 30.0
 
 [[route.stops]]
-node     = "n290550420"    # Núñez
-arrive_s = 660.0
-depart_s = 670.0
+node = "n6802197551" # Lisandro de la Torre
+arrive_s = 560.0
+depart_s = 590.0
+dwell_s = 30.0
 
 [[route.stops]]
-node     = "n30419070"     # Vicente López
-arrive_s = 900.0
-depart_s = 910.0
+node = "n6463425690" # Belgrano C
+arrive_s = 775.0
+depart_s = 805.0
+dwell_s = 30.0
 
 [[route.stops]]
-node     = "n30419065"     # Olivos
-arrive_s = 1020.0
-depart_s = 1030.0
+node = "n290550420" # Núñez
+arrive_s = 1035.0
+depart_s = 1065.0
+dwell_s = 30.0
 
 [[route.stops]]
-node     = "n30419059"     # La Lucila
-arrive_s = 1140.0
-depart_s = 1150.0
+node = "n30419076" # Rivadavia
+arrive_s = 1290.0
+depart_s = 1320.0
+dwell_s = 30.0
 
 [[route.stops]]
-node     = "n30419055"     # Martínez
-arrive_s = 1320.0
-depart_s = 1330.0
+node = "n30419070" # Vicente López
+arrive_s = 1545.0
+depart_s = 1575.0
+dwell_s = 30.0
 
 [[route.stops]]
-node     = "n1596221135"   # Acassuso
-arrive_s = 1440.0
-depart_s = 1450.0
+node = "n30419065" # Olivos
+arrive_s = 1860.0
+depart_s = 1890.0
+dwell_s = 30.0
 
 [[route.stops]]
-node     = "n30418815"     # San Isidro C
-arrive_s = 1560.0
-depart_s = 1570.0
+node = "n2809271009" # La Lucila
+arrive_s = 2115.0
+depart_s = 2145.0
+dwell_s = 30.0
 
 [[route.stops]]
-node     = "n1427534099"   # Victoria
-arrive_s = 1740.0
-depart_s = 1750.0
+node = "n2809270698" # Martínez
+arrive_s = 2355.0
+depart_s = 2385.0
+dwell_s = 30.0
 
 [[route.stops]]
-node     = "n2809270635"   # Virreyes
-arrive_s = 1920.0
-depart_s = 1930.0
+node = "n2809270690" # Acassuso
+arrive_s = 2590.0
+depart_s = 2620.0
+dwell_s = 30.0
 
 [[route.stops]]
-node     = "n_talar"       # Talar (sintético)
-arrive_s = 2100.0
-depart_s = 2110.0
+node = "n3651119570" # San Isidro
+arrive_s = 2830.0
+depart_s = 2860.0
+dwell_s = 30.0
 
 [[route.stops]]
-node     = "n_delta"       # Delta (sintético)
-arrive_s = 2220.0
-depart_s = 2230.0
+node = "n2809270670" # Beccar
+arrive_s = 3120.0
+depart_s = 3150.0
+dwell_s = 30.0
+
+[[route.stops]]
+node = "n2809270647" # Victoria
+arrive_s = 3350.0
+depart_s = 3380.0
+dwell_s = 30.0
+
+[[route.stops]]
+node = "n2809270635" # Virreyes
+arrive_s = 3550.0
+depart_s = 3580.0
+dwell_s = 30.0
+
+[[route.stops]]
+node = "n3338725240" # San Fernando
+arrive_s = 3745.0
+depart_s = 3775.0
+dwell_s = 30.0
+
+[[route.stops]]
+node = "n2809270617" # Carupá
+arrive_s = 3945.0
+depart_s = 3975.0
+dwell_s = 30.0
+
+[[route.stops]]
+node = "n31065589" # Tigre
+offset_m = -40.0
+arrive_s = 4200.0
+depart_s = 4230.0
+dwell_s = 30.0
 
 [train]
-consist = "consists/caf_6000.con"
+consist = "Toshiba/TRAINS/CONSISTS/Formacion 14 (Tigre).con"
 
-[train.davis]
-a_n          = 2120.0
-b_n_per_mps  = 29.0
-c_n_per_mps2 = 1.24
+[[train.electric_pickups]]
+vehicle = 0
+kind = "third_rail"
+
+[[train.electric_pickups]]
+vehicle = 1
+kind = "third_rail"
+
+[[train.electric_pickups]]
+vehicle = 2
+kind = "third_rail"
+
+[[train.electric_pickups]]
+vehicle = 3
+kind = "third_rail"
+
+[[train.electric_pickups]]
+vehicle = 4
+kind = "third_rail"
 
 [gameplay]
-overspeed_penalty        = 50
-missed_stop_penalty      = 100
-early_departure_penalty  = 30
-penalty_per_second_late  = 1.5
+objective = "arrive"
+difficulty = "normal"
 
 [simulation]
-duration  = 3600.0
+duration = 4500.0
 time_step = 0.1
-seed      = 42
+seed = 42
+multi_body = true
+legacy_power_cap = false
 
 [output]
-csv      = "run_retiro_tigre.csv"
-metadata = "run_retiro_tigre.toml"
+csv = "run_retiro_tigre.csv"
+metadata = "run_retiro_tigre.json"

@@ -538,6 +538,8 @@ pub struct WorldFile {
     pub items: Vec<WorldItem>,
     /// Objects skipped because they lacked `Position` and/or orientation (#140).
     pub skipped_invalid_pose: usize,
+    /// EOF recovery discarded an incomplete trailing object or root terminator.
+    pub recovered_truncated_file: bool,
 }
 
 impl WorldFile {
@@ -548,6 +550,7 @@ impl WorldFile {
             tile_z,
             items,
             skipped_invalid_pose,
+            recovered_truncated_file: false,
         }
     }
 
@@ -559,17 +562,116 @@ impl WorldFile {
             message: format!("failed to read {}: {e}", path.display()),
         })?;
         crate::read_trace::record_bytes(path, &bytes);
-        Self::from_bytes(&bytes, Some(path))
+        let world = Self::from_bytes(&bytes, Some(path))?;
+        if world.recovered_truncated_file {
+            eprintln!(
+                "MSTS WORLD warning: {} is truncated; only complete objects were loaded",
+                path.display()
+            );
+        }
+        Ok(world)
     }
 
     /// Parse world tile bytes; optional `path_hint` supplies tile XZ from the filename.
     pub fn from_bytes(bytes: &[u8], path_hint: Option<&Path>) -> Result<Self, FormatError> {
         let text = crate::msts_file_text::decode_msts_file_bytes(bytes)?;
-        let ast = load_world_ast(&text)?;
+        let (ast, recovered_truncated_file) = match load_world_ast(&text) {
+            Ok(ast) => (ast, false),
+            Err(FormatError::UnexpectedEof) => match complete_world_prefix(&text) {
+                Some(prefix) => (load_world_ast(&prefix)?, true),
+                None => return Err(FormatError::UnexpectedEof),
+            },
+            Err(error) => return Err(error),
+        };
         let (tile_x, tile_z) = path_hint
             .and_then(parse_tile_xz_from_filename)
             .unwrap_or((0, 0));
-        Ok(Self::from_ast(&ast, tile_x, tile_z))
+        let mut world = Self::from_ast(&ast, tile_x, tile_z);
+        world.recovered_truncated_file = recovered_truncated_file;
+        Ok(world)
+    }
+}
+
+/// OR's Tr_Worldfile catches errors per object. Some old tiles end inside the
+/// final SignalUnit; retain preceding complete objects without inventing that
+/// signal's missing TrItemId or changing the author's file. Lexical errors and
+/// extra closing parentheses remain errors.
+fn complete_world_prefix(source: &str) -> Option<String> {
+    use crate::lexer::{Lexer, Token};
+
+    let body = source.trim_start_matches('\u{feff}').trim_start();
+    let body = if body.starts_with("SIMISA") {
+        body.split_once('\n')?.1.trim_start()
+    } else {
+        body
+    };
+    let mut lexer = Lexer::new_stf(body);
+    if !matches!(lexer.next_token().ok()??, Token::Symbol(name) if name.eq_ignore_ascii_case("Tr_Worldfile"))
+        || lexer.next_token().ok()?? != Token::LParen
+    {
+        return None;
+    }
+    let mut depth = 1_u32;
+    let mut complete_end = lexer.position();
+    while let Some(token) = lexer.next_token().ok()? {
+        match token {
+            Token::LParen => depth = depth.checked_add(1)?,
+            Token::RParen => {
+                depth = depth.checked_sub(1)?;
+                if depth == 0 {
+                    return None;
+                }
+                if depth == 1 {
+                    complete_end = lexer.position();
+                }
+            }
+            _ => {}
+        }
+    }
+    Some(format!("{}\n)", &body[..complete_end]))
+}
+
+#[cfg(test)]
+mod incomplete_world_recovery_tests {
+    use super::*;
+
+    #[test]
+    fn truncated_final_signal_keeps_complete_objects_without_inventing_a_head() {
+        let source = r#"SIMISA@@@@@@@@@@JINX0w0t______
+Tr_Worldfile (
+ Static ( UiD ( 9 ) FileName ( "station (west).s" )
+   Position ( 1 2 3 ) QDirection ( 0 0 0 1 ) )
+ Signal ( UiD ( 10 ) FileName ( signal.s )
+   Position ( 4 5 6 ) QDirection ( 0 0 0 1 )
+   SignalUnits ( 1 SignalUnit ( 0 TrItemId ( 0 71 ) ) ) )
+ Signal ( UiD ( 11 ) FileName ( signal.s )
+   Position ( 7 8 9 ) QDirection ( 0 0 0 1 )
+   SignalUnits ( 1 SignalUnit ( 0"#;
+        let world = WorldFile::from_bytes(source.as_bytes(), None).unwrap();
+        assert!(world.recovered_truncated_file);
+        assert_eq!(world.items.len(), 2);
+        assert_eq!(world.items[0].uid(), Some(9));
+        assert_eq!(world.items[1].tr_item_ids(), vec![71]);
+    }
+
+    #[test]
+    fn entirely_incomplete_signal_produces_no_world_object() {
+        let source =
+            "Tr_Worldfile ( Signal ( UiD ( 1 ) Position ( 1 2 3 ) SignalUnits ( 1 SignalUnit ( 0";
+        let world = WorldFile::from_bytes(source.as_bytes(), None).unwrap();
+        assert!(world.recovered_truncated_file);
+        assert!(world.items.is_empty());
+    }
+
+    #[test]
+    fn recovery_rejects_lexical_errors_and_other_formats() {
+        for source in [
+            "Tr_Worldfile ( Static ( FileName ( \"unfinished",
+            "TrackDB ( TrackNode ( 1",
+            "(Tr_Worldfile (Static (UiD 1)",
+        ] {
+            assert!(WorldFile::from_bytes(source.as_bytes(), None).is_err());
+        }
     }
 }
 

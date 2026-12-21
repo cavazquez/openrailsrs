@@ -6,7 +6,7 @@ use std::collections::{BTreeMap, HashSet};
 
 #[derive(Clone, Debug, Default)]
 pub struct ActivityGroup {
-    pub uids: Vec<u32>,
+    pub uids: Vec<u64>,
     pub front: Option<(String, f64)>,
     pub rear: Option<(String, f64)>,
     pub is_static: bool,
@@ -127,13 +127,22 @@ fn condition(
         ActivityCondition::AllStops => all_stops,
         ActivityCondition::ReachSpeed { speed_mps } => speed.abs() >= *speed_mps,
         ActivityCondition::PickUpWagons { uids } => {
-            speed.abs() <= 1. && uids.iter().all(|id| player.uids.contains(id))
+            speed.abs() <= 1. && uids.iter().all(|id| player.uids.contains(&u64::from(*id)))
         }
         ActivityCondition::AssembleTrain { uids, siding } => {
             siding.is_none_or(|id| in_siding(player, id, definition))
                 && groups.iter().any(|g| {
                     g.uids.len() == uids.len()
-                        && (g.uids == *uids || g.uids.iter().rev().eq(uids.iter()))
+                        && (g
+                            .uids
+                            .iter()
+                            .copied()
+                            .eq(uids.iter().copied().map(u64::from))
+                            || g.uids
+                                .iter()
+                                .rev()
+                                .copied()
+                                .eq(uids.iter().copied().map(u64::from)))
                 })
         }
         // OR1.6.1 matchesConsistNoOrder accepts one listed UID in a non-static
@@ -142,7 +151,7 @@ fn condition(
             siding.is_none_or(|id| in_siding(player, id, definition))
                 && groups
                     .iter()
-                    .any(|g| !g.is_static && uids.iter().any(|id| g.uids.contains(id)))
+                    .any(|g| !g.is_static && uids.iter().any(|id| g.uids.contains(&u64::from(*id))))
         }
         ActivityCondition::Unsupported { .. } => false,
     }

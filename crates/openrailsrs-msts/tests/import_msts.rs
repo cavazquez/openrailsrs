@@ -896,7 +896,7 @@ fn chiltern_birmingham_import_checks_pat_placement_and_route_edition() {
             .expect("retain every original static actor");
         let expected = object.entries.iter().filter(|entry| {
             !matches!(entry, openrailsrs_formats::ConsistEntry::Wagon { path, .. } if path == "trains//.wag")
-        }).map(|entry| (object.id << 16) | entry.uid().unwrap()).collect::<Vec<_>>();
+        }).map(|entry| openrailsrs_core::activity::native_vehicle_uid(object.id, entry.uid().unwrap()).unwrap()).collect::<Vec<_>>();
         assert_eq!(
             actor.activity_uids, expected,
             "retain every nonempty original car and its order"

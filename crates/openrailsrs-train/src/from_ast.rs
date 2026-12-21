@@ -481,10 +481,18 @@ impl From<EngineFile> for Locomotive {
 
 impl From<WagonFile> for Wagon {
     fn from(value: WagonFile) -> Self {
+        // OR 1.6.1 MSTSWagon.Parse("wagon(mass") floors runtime mass at
+        // 0.1 kg, notably for invisible Gap wagons. WagonFile keeps the
+        // authored quantity; malformed/nonpositive masses remain invalid.
+        let mass_kg = if value.mass_kg.is_finite() && value.mass_kg > 0. {
+            value.mass_kg.max(0.1)
+        } else {
+            value.mass_kg
+        };
         Self {
             passenger_power: Default::default(),
             name: value.name,
-            mass_kg: value.mass_kg,
+            mass_kg,
             max_brake_force_n: value.max_brake_force_n,
             length_m: value.length_m,
             davis: crate::davis_est::resolve_davis_coefficients(
@@ -493,7 +501,7 @@ impl From<WagonFile> for Wagon {
                     b_n_per_mps: value.davis_b_n_per_mps,
                     c_n_per_mps2: value.davis_c_n_per_mps2,
                 },
-                value.mass_kg,
+                mass_kg,
                 false,
                 &value.friction,
             ),

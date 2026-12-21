@@ -78,6 +78,20 @@ pub(super) fn clamp(v: f32, min: f32, max: f32) -> f32 {
     let v = if v > max { max } else { v };
     if v < min { min } else { v }
 }
+fn manual_notch(request: f32, notches: &[(f32, bool)]) -> f32 {
+    let request = clamp(request, 0., 1.);
+    if notches.is_empty() {
+        return request;
+    }
+    let index = notches
+        .partition_point(|(value, _)| *value <= request)
+        .saturating_sub(1);
+    if notches[index].1 {
+        request
+    } else {
+        notches[index].0
+    }
+}
 pub(super) fn curve(authored: &[(f32, f32)], fallback: Table, x: f32) -> f32 {
     if authored.is_empty() {
         fallback.at(x)
@@ -562,6 +576,8 @@ pub struct NativeSteamInput {
 /// next tick. It is never sourced from an oracle trajectory.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct NativeSteamFeedback {
+    #[serde(default)]
+    pub sander: bool,
     pub outside_c: f32,
     pub height_m: f32,
     pub signed_speed_mps: f32,
@@ -596,6 +612,7 @@ impl NativeSteamState {
         let fire = h.IdealFireMassKG;
         let max_force = p.initial_maximum_force_n;
         let feedback = NativeSteamFeedback {
+            sander: false,
             outside_c: 20.,
             height_m: 0.,
             signed_speed_mps: 0.,
@@ -738,6 +755,8 @@ impl NativeSteamState {
         let mut input = input;
         input.regulator = clamp(input.regulator, 0., 1.);
         input.cutoff = clamp(input.cutoff.abs(), 0., self.hardware.source.cutoff_maximum);
+        input.damper = manual_notch(input.damper, &self.hardware.source.damper_notches);
+        input.firing = manual_notch(input.firing, &self.hardware.source.firing_notches);
         // The supported manual mode does not run the ±100% AI reverser path.
         // Base.UpdateTrackSander computes its field from the OLD pressure and
         // includes dt; native UpdateAuxiliaries later multiplies by dt again.

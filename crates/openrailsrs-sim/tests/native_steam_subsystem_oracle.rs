@@ -119,6 +119,10 @@ struct Command {
     injector2: bool,
     speed_mps: f32,
     pipe_absolute_psi: f32,
+    #[serde(default)]
+    blowdown: bool,
+    #[serde(default)]
+    sander: bool,
 }
 #[derive(Deserialize)]
 struct Environment {
@@ -452,6 +456,121 @@ fn compare_case(f: &Fixture, case: &Case) {
 fn original_hot_subsystem1601_rows_evolve_from_authored_hardware() {
     let f = fixture();
     compare_case(&f, &f.cases[0]);
+}
+
+#[test]
+fn original_b1_tender_blowdown_and_notched_fire_controls_respect_prior_limits() {
+    let bytes = include_bytes!(
+        "../../../docs/fixtures/compatibility/steam-b1-extensions161/reference.json"
+    );
+    let proof: Value = serde_json::from_slice(include_bytes!(
+        "../../../docs/fixtures/compatibility/steam-b1-extensions161/provenance.json"
+    ))
+    .unwrap();
+    let f: Value = serde_json::from_slice(bytes).unwrap();
+    assert_eq!(
+        digest(bytes),
+        "19145f5f5dfe2b90d5031fb439ce28d53065d40649d3fbcbf06c01d81081b8d6"
+    );
+    assert_eq!(digest(bytes), proof["reference_sha256"]);
+    assert_eq!(f["reference_commit"], COMMIT);
+    assert_eq!(proof["original_resources_bundled"], false);
+    assert_eq!(proof["observed_model_state_used_as_input"], false);
+    let protocol: Value = serde_json::from_slice(include_bytes!(
+        "../../../oracles/steam-extensions161-protocol.json"
+    ))
+    .unwrap();
+    assert_eq!(f["limits"], protocol["native_limits"]);
+    let old: Value = serde_json::from_slice(PROTOCOL).unwrap();
+    for (name, limit) in old["native_limits"].as_object().unwrap() {
+        assert_eq!(f["limits"][name], *limit, "Prior limit changed: {name}");
+    }
+    let p: NativeSteamParams = serde_json::from_value(f["profile"].clone()).unwrap();
+    assert!(p.tender_required && !p.damper_notches.is_empty() && !p.firing_notches.is_empty());
+    let environment: Environment = serde_json::from_value(f["environment"].clone()).unwrap();
+    let outside = outside_temperature(&environment);
+    let commands: Vec<Command> =
+        serde_json::from_value(f["programme"]["commands"].clone()).unwrap();
+    assert_eq!(f["programme"]["tender_attached"], true);
+    let mut state = NativeSteamState::new(&p, p.hot_start).unwrap();
+    let rows = f["expected"].as_array().unwrap();
+    assert_eq!(rows.len(), 1601);
+    let mut command = 0;
+    let mut positive_blowdown = false;
+    for (tick, row) in rows.iter().enumerate() {
+        let values = row.as_array().unwrap();
+        assert_eq!(values.len(), 19);
+        assert_eq!(values[0], tick);
+        if tick > 0 {
+            while command + 1 < commands.len() && commands[command + 1].tick < tick {
+                command += 1;
+            }
+            let c = &commands[command];
+            let brake_release = matches!(
+                state.brake_kind(c.brake, false),
+                NativeSteamBrakeKind::Release | NativeSteamBrakeKind::FullQuickRelease
+            );
+            state.advance(
+                NativeSteamInput {
+                    regulator: c.throttle,
+                    cutoff: c.cutoff,
+                    damper: c.damper,
+                    firing: c.firing,
+                    blower: p.initial_blower,
+                    speed_mps: c.speed_mps.abs(),
+                    signed_speed_mps: c.speed_mps,
+                    injectors_on: [c.injector1, c.injector2],
+                    injectors: [
+                        if c.injector1 { 1. } else { 0. },
+                        if c.injector2 { 1. } else { 0. },
+                    ],
+                    outside_c: outside,
+                    brake_release,
+                    brake_pipe_absolute_psi: c.pipe_absolute_psi,
+                    has_tender_coupled: true,
+                    blowdown_open: c.blowdown,
+                    sander: c.sander,
+                    generator_steam_effects: p.generator_fitted,
+                    ..Default::default()
+                },
+                0.05,
+            );
+        }
+        assert!(state.valid_for(&p), "Invalid B1 at tick {tick}");
+        let raw: [f64; 17] = std::array::from_fn(|i| values[i].as_f64().unwrap());
+        for (i, (expected, actual)) in expected_sample(&raw)
+            .into_iter()
+            .zip(sample(&state))
+            .enumerate()
+        {
+            let limit = number(&f["limits"], &format!("{}_abs", CHANNELS[i]));
+            assert!(
+                (expected - actual).abs() <= limit,
+                "B1 {} at tick {tick}: {actual} versus {expected}",
+                CHANNELS[i]
+            );
+        }
+        for (i, actual) in [state.BlowdownSteamUsageLBpS, state.SandingSteamUsageLBpS]
+            .into_iter()
+            .enumerate()
+        {
+            let expected = values[17 + i].as_f64().unwrap();
+            let field = if i == 0 {
+                "blowdown_kg_s_abs"
+            } else {
+                "sanding_kg_s_abs"
+            };
+            assert!(
+                (expected - actual as f64).abs() * KG_PER_LB <= number(&f["limits"], field),
+                "B1 {field} at tick {tick}"
+            );
+        }
+        positive_blowdown |= state.BlowdownSteamUsageLBpS > 0.;
+        for i in 0..2 {
+            assert_eq!(state.InjectorFraction[i] as f64, raw[15 + i]);
+        }
+    }
+    assert!(positive_blowdown);
 }
 #[test]
 fn original_cold_subsystem1601_rows_evolve_from_authored_hardware() {

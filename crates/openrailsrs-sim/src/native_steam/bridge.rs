@@ -96,6 +96,7 @@ pub fn initialize_boiler(b: &mut BoilerState, p: &NativeSteamParams) -> Result<(
         injector2: false,
         cylinder_cocks: false,
         compound_bypass: false,
+        blowdown: false,
     };
     mirror(b);
     Ok(())
@@ -174,8 +175,8 @@ pub fn advance_boiler(
         injectors_on: [b.controls.injector1, b.controls.injector2],
         injectors: [1., 1.],
         cocks_open: b.controls.cylinder_cocks,
-        blowdown_open: false,
-        sander: false,
+        blowdown_open: b.controls.blowdown,
+        sander: f.sander,
         reverse: f.signed_speed_mps < 0.,
         outside_c: f.outside_c,
         small_ejector: f.small_ejector_setting,

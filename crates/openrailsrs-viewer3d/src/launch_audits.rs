@@ -124,6 +124,15 @@ impl LaunchAudits {
         self.cache.get(roots)?.get(path)
     }
 
+    /// Reuse the completed launch check rather than an older missing-file report.
+    /// The caller cancels the previous batch before publishing this snapshot.
+    pub fn remember(&mut self, roots: Vec<PathBuf>, audit: ConsistAudit) {
+        self.cache
+            .entry(roots)
+            .or_default()
+            .insert(audit.path.clone(), audit);
+    }
+
     pub fn request(&mut self, roots: Vec<PathBuf>, paths: &[PathBuf], refresh: bool) {
         self.poll();
         let revision = self.revisions.entry(roots.clone()).or_default();

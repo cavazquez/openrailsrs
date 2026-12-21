@@ -473,6 +473,7 @@ pub struct CaptureScene<'w, 's> {
             Option<&'static InheritedVisibility>,
         ),
     >,
+    menu: Option<Res<'w, crate::player_launch::PlayerLaunchMenu>>,
     camera: Query<
         'w,
         's,
@@ -729,6 +730,10 @@ impl CaptureScene<'_, '_> {
         report["ui_text"] = serde_json::Value::Array(self.ui_text.iter().filter(|(text, _, _, _)| !text.0.trim().is_empty()).map(|(text, node, style, visibility)| {
             serde_json::json!({"text": text.0, "size": node.size().to_array(), "visible": style.display != Display::None && visibility.is_none_or(|visibility| visibility.get())})
         }).collect());
+        report["menu_catalogue"] = self
+            .menu
+            .as_ref()
+            .map_or(serde_json::Value::Null, |menu| menu.catalogue_report());
         if let (Some(out), Some(extra)) = (report.as_object_mut(), extras.as_object()) {
             out.extend(extra.clone());
         }
