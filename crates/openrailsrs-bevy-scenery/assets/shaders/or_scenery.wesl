@@ -250,7 +250,7 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     }
 
     lit_rgb *= min(params.night_color_modifier, mix(railway_lighting::railway_daylight(), 1.0, params.image_texture_is_night));
-    lit_rgb += color.rgb * (railway_lighting::railway_spot_lighting(in.world_position, n, in.position.xy)
+    lit_rgb += color.rgb * (railway_lighting::railway_local_lighting(in.world_position, n, in.position.xy)
         + railway_lighting::railway_lunar_lighting(n));
     var out_color = vec4(lit_rgb, color.a);
 @if(DISTANCE_FOG) {

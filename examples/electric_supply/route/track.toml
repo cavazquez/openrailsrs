@@ -3,19 +3,19 @@ id = "electric_supply_test"
 
 [[nodes]]
 id = "a"
-kind = { station = { name = "Inicio eléctrico" } }
+kind = { station = { name = "Puerto Chico" } }
 x_m = 0.0
 y_m = 0.0
 
 [[nodes]]
 id = "mid"
-kind = { station = { name = "Después del sector neutro" } }
+kind = { station = { name = "Los Sauces" } }
 x_m = 500.0
 y_m = 0.0
 
 [[nodes]]
 id = "b"
-kind = { station = { name = "Terminal" } }
+kind = { station = { name = "Terminal del Río" } }
 x_m = 1000.0
 y_m = 0.0
 

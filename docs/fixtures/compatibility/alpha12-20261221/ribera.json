@@ -1,0 +1,138 @@
+{
+  "salida": {
+    "renderer": {
+      "backend": "Vulkan",
+      "device_type": "DiscreteGpu",
+      "hardware": true,
+      "name": "AMD Radeon RX 7600 (RADV NAVI33)"
+    },
+    "service_complete": false,
+    "odometer_m": 0.0,
+    "station_results": [],
+    "station_lighting": {
+      "active": 0,
+      "candidates": 2,
+      "light_budget": 24,
+      "shadow_maps": false,
+      "volumetric_budget": 4
+    },
+    "electric_contacts": {
+      "aligned_collectors": 1,
+      "animated_collectors": 2,
+      "arc_events": 0,
+      "contact_source": "physical route voltage, original animation bounds and TRK wire height",
+      "supply_independent_of_scenery_lod": true,
+      "wire_out_of_model_range": 0
+    },
+    "shader_pipelines": {
+      "failed": 0,
+      "pending": 0
+    },
+    "gpu_tiles": 1,
+    "peak_rss_mib": 938.2,
+    "textured_parts": 11
+  },
+  "llegada": {
+    "renderer": {
+      "backend": "Vulkan",
+      "device_type": "DiscreteGpu",
+      "hardware": true,
+      "name": "AMD Radeon RX 7600 (RADV NAVI33)"
+    },
+    "service_complete": true,
+    "odometer_m": 995.9465964234491,
+    "station_results": [
+      {
+        "actual_arrive_s": 0.05,
+        "actual_depart_s": 6.999999999999983,
+        "arrival_speed_mps": 0.0,
+        "delay_s": 0.05,
+        "dwell_s": 4.99999999999999,
+        "early_departure_s": 0.0,
+        "name": "Puerto Chico",
+        "node": "a",
+        "position_error_m": 0.0,
+        "scheduled_arrive_s": 0.0
+      },
+      {
+        "actual_arrive_s": 80.24999999999758,
+        "actual_depart_s": 95.99999999999669,
+        "arrival_speed_mps": 0.08606790690711397,
+        "delay_s": 0.0,
+        "dwell_s": 13.800000000000061,
+        "early_departure_s": 0.0,
+        "name": "Los Sauces",
+        "node": "mid",
+        "position_error_m": 4.03861488794297,
+        "scheduled_arrive_s": 90.0
+      },
+      {
+        "actual_arrive_s": 169.40000000000427,
+        "actual_depart_s": 181.0000000000069,
+        "arrival_speed_mps": 0.08464205612548015,
+        "delay_s": 0.0,
+        "dwell_s": 9.650000000000002,
+        "early_departure_s": 0.0,
+        "name": "Terminal del Río",
+        "node": "b",
+        "position_error_m": 4.055926677680873,
+        "scheduled_arrive_s": 180.0
+      }
+    ],
+    "station_lighting": {
+      "active": 0,
+      "candidates": 2,
+      "light_budget": 24,
+      "shadow_maps": false,
+      "volumetric_budget": 4
+    },
+    "electric_contacts": {
+      "aligned_collectors": 1,
+      "animated_collectors": 2,
+      "arc_events": 0,
+      "contact_source": "physical route voltage, original animation bounds and TRK wire height",
+      "supply_independent_of_scenery_lod": true,
+      "wire_out_of_model_range": 0
+    },
+    "shader_pipelines": {
+      "failed": 0,
+      "pending": 0
+    },
+    "gpu_tiles": 2,
+    "peak_rss_mib": 903.0,
+    "textured_parts": 11
+  },
+  "noche": {
+    "renderer": {
+      "backend": "Vulkan",
+      "device_type": "DiscreteGpu",
+      "hardware": true,
+      "name": "AMD Radeon RX 7600 (RADV NAVI33)"
+    },
+    "service_complete": false,
+    "odometer_m": 0.0,
+    "station_results": [],
+    "station_lighting": {
+      "active": 2,
+      "candidates": 2,
+      "light_budget": 24,
+      "shadow_maps": false,
+      "volumetric_budget": 4
+    },
+    "electric_contacts": {
+      "aligned_collectors": 1,
+      "animated_collectors": 2,
+      "arc_events": 0,
+      "contact_source": "physical route voltage, original animation bounds and TRK wire height",
+      "supply_independent_of_scenery_lod": true,
+      "wire_out_of_model_range": 0
+    },
+    "shader_pipelines": {
+      "failed": 0,
+      "pending": 0
+    },
+    "gpu_tiles": 1,
+    "peak_rss_mib": 933.7,
+    "textured_parts": 11
+  }
+}

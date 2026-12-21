@@ -385,7 +385,12 @@ pub(crate) fn update_water_patches(
                 .lamps
                 .iter()
                 .filter(|(_, l, v)| l.intensity > 0. && **v != Visibility::Hidden)
-                .map(|(g, l, _)| (g.translation() - eye, l.intensity / 1800.))
+                .map(|(g, l, _)| {
+                    (
+                        g.translation() - eye,
+                        l.intensity / crate::station_lighting::LAMP_LUMENS,
+                    )
+                })
                 .min_by(|a, b| a.0.length_squared().total_cmp(&b.0.length_squared()))
                 .map_or(Vec4::ZERO, |(d, intensity)| d.extend(intensity))
         } else {

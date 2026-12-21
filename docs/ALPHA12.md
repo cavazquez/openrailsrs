@@ -12,6 +12,22 @@ En el inicio se ve cuántos servicios se revisaron y cuántos se pueden jugar. *
 - **F3** muestra adaptador, FPS, memoria, cargas pendientes y recomendaciones. El percentil 95 indica el tiempo que abarca el 95 % de los cuadros de conducción. Si aparece «s/d», el controlador no comunicó ese dato.
 - **F10** abre los ajustes. En gráficos podés elegir la calidad del agua. La opción baja mantiene la corriente, la media añade ondas y reflejos, y la alta calcula oleaje y espuma. Ante presión de memoria, la calidad efectiva baja sin cambiar tu preferencia.
 
+## Paseo de la Ribera
+
+En una instalación sin descargas, **Práctica rápida** ofrece un recorrido ficticio de un kilómetro en un coche eléctrico propio. En Puerto Chico esperá la salida, orientá el inversor hacia adelante, soltá el freno y acelerá de a poco. Entre los 150 y los 230 metros la catenaria se queda sin tensión. Podés pasar por inercia. Frená en Los Sauces, esperá la hora de salida y seguí hasta la Terminal del Río. La velocidad máxima es de 80 km/h.
+
+| Puerto Chico | Estación de noche | Llegada |
+| --- | --- | --- |
+| ![Salida junto al río](fixtures/compatibility/alpha12-20261221/ribera-dia.png) | ![Dos farolas iluminan el andén](fixtures/compatibility/alpha12-20261221/ribera-noche.png) | ![Resumen de las tres paradas](fixtures/compatibility/alpha12-20261221/ribera-llegada.png) |
+
+El [ensayo con los recursos del paquete](fixtures/compatibility/alpha12-20261221/ribera.json) completó las tres paradas con conducción automática. La desviación máxima al detenerse fue de 4,06 m. El visor cargó las once piezas con textura, preparó las dos baldosas del tramo final y encendió las dos farolas de Puerto Chico a las 21. El trazado y los horarios sirven para practicar. Los edificios, el tren, el río y las vías son modelos sencillos generados en el proyecto. La ubicación aproximada del Río de la Plata da la hora y el ciclo solar del ejemplo.
+
+Para reproducirlo con un paquete Linux o un Snap extraído, pasá la carpeta que contiene `bin` y `share/openrailsrs`. La prueba usa una pantalla privada de Weston y pide una GPU física.
+
+```bash
+python3 scripts/check_riverside.py /ruta/al/juego --out-dir tmp/primer-viaje
+```
+
 ## Qué se integró
 
 El código de [alpha.11](https://github.com/cavazquez/openrailsrs/releases/tag/v0.1.0-alpha.11) se recuperó del archivo de fuentes cuyo SHA-256 coincide con el [recibo de la revisión 10](fixtures/compatibility/snap-alpha11-playable-20261023/release.json). Se conservan los cambios posteriores de la rama principal, entre ellos Bevy 0.20 y rodio 0.23. Las pruebas de Chiltern trabajan en directorios privados y conservan las referencias de Open Rails.
@@ -53,11 +69,13 @@ python3 scripts/check_water_render.py --software --out-dir tmp/agua-cpu
 python3 scripts/check_water_render.py --stream --out-dir tmp/agua-recorrido
 ```
 
+El control visual de 640 × 360 conserva el umbral de 16 por canal y el límite del 2 %. En la comparación con la versión anterior, 7.514 de los 8.043 píxeles distintos pertenecían al agua, 521 al contador de FPS y ocho a la vía. Al repetir con la referencia revisada se obtuvo un 0,070 % de diferencia. Tras ajustar la iluminación puntual de las estaciones, otra pasada registró un 0,092 %.
+
 La [prueba de ida y vuelta](fixtures/compatibility/alpha12-20261221/recorrido.json) coloca la unión del canal en el límite entre dos baldosas MSTS y crea un segundo canal lejano. La cámara recorrió 7.998 m de ida y volvió al tren. El visor mantuvo el reloj en pausa a las 12:00, desplazó el origen, cargó tres paños adicionales y liberó la baldosa lejana de CPU y GPU. Al volver, 27 de 921.600 píxeles superaron el umbral de 16 por canal (0,003 %), con las dos baldosas iniciales visibles.
 
 ## Memoria, guardados y cambios de ruta
 
-Las [dos pasadas cortas en AMD](fixtures/compatibility/alpha12-20261221/adaptadores.json) usaron el mismo ejecutable. La RX 7600 completó 234 segundos, cuatro cambios y tres restauraciones desde disco. La integrada del Ryzen 5 9600X completó 156 segundos, tres cambios y dos restauraciones. La memoria dedicada del proceso y la compartida se registran por separado cuando el sistema las informa.
+Las [dos pasadas cortas en AMD](fixtures/compatibility/alpha12-20261221/adaptadores.json) usaron el mismo ejecutable. La RX 7600 completó 234 segundos, cuatro cambios y tres restauraciones desde disco. La integrada del Ryzen 5 9600X completó 156 segundos, tres cambios y dos restauraciones. Los picos de memoria residente del proceso fueron de 902 y 879 MiB, respectivamente. Se toma el máximo de todas las muestras y del cierre, incluso si un cambio de ruta reinicia los contadores. La memoria dedicada del proceso y la compartida se registran por separado cuando el sistema las informa.
 
 Para repetir una sesión de dos horas en Linux con Weston, generá la lista de rutas en la raíz del repositorio. Indicá parte del nombre del adaptador real en `--expect-gpu`. El parámetro verifica cuál se usó. El controlador del sistema determina cuál se selecciona.
 
@@ -80,4 +98,4 @@ python3 scripts/check_gpu_matrix.py tmp/amd
 
 Repetí con Intel y NVIDIA y sus propios directorios. La comprobación `python3 scripts/check_gpu_matrix.py tmp/amd tmp/intel tmp/nvidia --require-all` exige las tres marcas, un ejecutable común y restauraciones válidas. La prueba corta se activa con `--smoke` y se distingue de una sesión completa de al menos 7200 segundos.
 
-Quedan por verificar el resultado de resistencia, las GPU físicas Intel y NVIDIA, las rutas extensas de otros autores y la instalación confinada del Snap de esta versión.
+Las pruebas cortas no certifican sesiones prolongadas. Para verificar la resistencia consultá el informe de la sesión completa. Quedan por comprobar las GPU físicas Intel y NVIDIA, las rutas extensas de otros autores y la instalación confinada del Snap de esta versión.

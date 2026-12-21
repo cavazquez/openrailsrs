@@ -86,6 +86,16 @@ class ActualSavedGameEndurance(unittest.TestCase):
 
 
 class HardwareMatrixTests(unittest.TestCase):
+    def test_peaks_survive_route_reloads_and_missing_vram_is_unknown(self):
+        from check_gpu_matrix import memory_peak
+        rows = [{"performance": {"peak_rss_mib": 900, "rss_mib": 750}},
+                {"performance": {"peak_rss_mib": 600, "rss_mib": 540}}]
+        self.assertEqual(memory_peak(rows, "performance", "rss_mib", "peak_rss_mib"), 900)
+        self.assertIsNone(memory_peak(rows, "graphics_memory", "peak_process_vram_mib"))
+        for invalid in (float("nan"), -1, True, "9"):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                memory_peak([{"performance": {"rss_mib": invalid}}], "performance", "rss_mib")
+
     def test_adapter_is_the_renderer_actually_used(self):
         from check_gpu_matrix import vendor
         renderer = {"hardware": True, "name": "Intel Arc A770", "device_type": "DiscreteGpu"}

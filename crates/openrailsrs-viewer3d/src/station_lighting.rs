@@ -1,5 +1,13 @@
 //! Near-field lamps placed on original compatible scenery installations.
-use bevy::{camera::primitives::Aabb, prelude::*};
+use crate::world_instancing::{WorldInstanceBuffer, WorldInstanceData, WorldInstancedGroup};
+use bevy::{
+    camera::primitives::{Aabb, MeshAabb},
+    prelude::*,
+};
+// Nominal output in lumens. Fade only the emitted light, not the route's
+// hardware or the player's chosen water quality.
+pub(crate) const LAMP_LUMENS: f32 = 4800.0;
+
 #[derive(Resource, Default)]
 pub struct StationLighting {
     lights: Vec<Entity>,
@@ -42,6 +50,62 @@ pub fn compatible(name: &str) -> bool {
         .iter()
         .any(|k| name.contains(k))
 }
+fn instance_model(group: Mat4, placement: &WorldInstanceData) -> Mat4 {
+    group
+        * Mat4::from_cols_array_2d(&[
+            placement.col0,
+            placement.col1,
+            placement.col2,
+            placement.col3,
+        ])
+}
+
+fn collect_lamps(
+    points: &mut Vec<Vec3>,
+    eye: Vec3,
+    transform: Mat4,
+    bounds: &Aabb,
+    vertices: Option<&bevy::mesh::VertexAttributeValues>,
+) {
+    let top =
+        transform.transform_point3(Vec3::from(bounds.center) + Vec3::Y * bounds.half_extents.y);
+    if top.distance_squared(eye) > 180_f32.powi(2) {
+        return;
+    }
+    let mut positions = Vec::new();
+    if let Some(bevy::mesh::VertexAttributeValues::Float32x3(vertices)) = vertices {
+        for v in vertices {
+            let point = transform.transform_point3(Vec3::from_array(*v));
+            if point.y >= top.y - 0.3
+                && point.distance_squared(eye) <= 180_f32.powi(2)
+                && positions
+                    .iter()
+                    .all(|p: &Vec3| p.xz().distance_squared(point.xz()) >= 1.)
+            {
+                positions.push(point);
+                if positions.len() >= 64 {
+                    break;
+                }
+            }
+        }
+    }
+    if positions.is_empty() {
+        positions.push(top);
+    }
+    for top in positions {
+        if let Some(p) = points
+            .iter_mut()
+            .find(|p| p.xz().distance_squared(top.xz()) < 1.)
+        {
+            if top.y > p.y {
+                *p = top;
+            }
+        } else {
+            points.push(top);
+        }
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 pub fn update(
     mut commands: Commands,
@@ -54,6 +118,13 @@ pub fn update(
         &crate::world::WorldSceneryLod,
         &GlobalTransform,
         &Aabb,
+        &Mesh3d,
+        &InheritedVisibility,
+    )>,
+    groups: Query<(
+        &WorldInstancedGroup,
+        &GlobalTransform,
+        &WorldInstanceBuffer,
         &Mesh3d,
         &InheritedVisibility,
     )>,
@@ -73,7 +144,7 @@ pub fn update(
     };
     let eye = camera.translation();
     state.lights.retain(|e| lamps.get(*e).is_ok());
-    let part_count = parts.iter().len();
+    let part_count = parts.iter().len() + groups.iter().len();
     if state.last_parts == part_count
         && state.last_clock.is_some_and(|t| (t - clock).abs() < 0.5)
         && state
@@ -96,44 +167,33 @@ pub fn update(
         if !visible.get() || !compatible(&part.shape_path.to_string_lossy()) {
             continue;
         }
-        let top = tf.transform_point(Vec3::from(bounds.center) + Vec3::Y * bounds.half_extents.y);
-        if top.distance_squared(eye) > 180_f32.powi(2) {
+        let vertices = meshes
+            .get(&mesh.0)
+            .and_then(|m| m.attribute(Mesh::ATTRIBUTE_POSITION));
+        collect_lamps(&mut points, eye, tf.to_matrix(), bounds, vertices);
+    }
+    for (group, tf, instances, mesh, visible) in &groups {
+        if !visible.get() || !compatible(&group.shape_path.to_string_lossy()) {
             continue;
         }
-        let mut positions = Vec::new();
-        if let Some(bevy::mesh::VertexAttributeValues::Float32x3(vertices)) = meshes
-            .get(&mesh.0)
-            .and_then(|m| m.attribute(Mesh::ATTRIBUTE_POSITION))
-        {
-            for v in vertices {
-                let point = tf.transform_point(Vec3::from_array(*v));
-                if point.y >= top.y - 0.3
-                    && point.distance_squared(eye) <= 180_f32.powi(2)
-                    && positions
-                        .iter()
-                        .all(|p: &Vec3| p.xz().distance_squared(point.xz()) >= 1.)
-                {
-                    positions.push(point);
-                    if positions.len() >= 64 {
-                        break;
-                    }
-                }
-            }
-        }
-        if positions.is_empty() {
-            positions.push(top);
-        }
-        for top in positions {
-            if let Some(p) = points
-                .iter_mut()
-                .find(|p| p.xz().distance_squared(top.xz()) < 1.)
-            {
-                if top.y > p.y {
-                    *p = top;
-                }
-            } else {
-                points.push(top);
-            }
+        let Some(mesh) = meshes.get(&mesh.0) else {
+            continue;
+        };
+        // The group's AABB covers the whole tile. Use the model bounds at
+        // each placement, keeping the group's floating-origin transform.
+        let Some(bounds) = mesh.get_aabb() else {
+            continue;
+        };
+        let vertices = mesh.attribute(Mesh::ATTRIBUTE_POSITION);
+        let model = tf.to_matrix();
+        for placement in instances.iter() {
+            collect_lamps(
+                &mut points,
+                eye,
+                instance_model(model, placement),
+                &bounds,
+                vertices,
+            );
         }
     }
     state.candidates = points.len();
@@ -153,7 +213,7 @@ pub fn update(
                 Name::new(format!("station-lamp-{i}")),
                 PointLight {
                     color: Color::srgb(1., 0.88, 0.68),
-                    intensity: 1800.,
+                    intensity: LAMP_LUMENS,
                     range: 18.,
                     radius: 0.12,
                     shadow_maps_enabled: false,
@@ -164,6 +224,9 @@ pub fn update(
             ))
             .id();
         state.lights.push(id);
+        // Commands spawn after this system. Allow placement on the next
+        // frame even if a screenshot or the player has paused the clock.
+        state.last_clock = None;
     }
     for (i, e) in state.lights.iter().enumerate() {
         if night && i < 4 && i < points.len() {
@@ -174,7 +237,7 @@ pub fn update(
         if let Ok((mut tf, mut lamp, mut visible)) = lamps.get_mut(*e) {
             if let Some(point) = points.get(i) {
                 tf.translation = *point - Vec3::Y * 0.1;
-                lamp.intensity = 1800. * brightness;
+                lamp.intensity = LAMP_LUMENS * brightness;
                 *visible = if night {
                     Visibility::Visible
                 } else {
@@ -190,6 +253,25 @@ pub fn update(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn repeated_lamps_keep_their_own_positions_across_origin_shifts() {
+        let bounds = Aabb::from_min_max(Vec3::ZERO, Vec3::Y * 5.);
+        let eye = Vec3::ZERO;
+        let group = Mat4::from_translation(Vec3::X * -500.);
+        let mut points = Vec::new();
+        for x in [511., 553., 553., 710.] {
+            let placement = WorldInstanceData::from_transform(Transform::from_xyz(x, 1., -3.));
+            collect_lamps(
+                &mut points,
+                eye,
+                instance_model(group, &placement),
+                &bounds,
+                None,
+            );
+        }
+        assert_eq!(points, [Vec3::new(11., 6., -3.), Vec3::new(53., 6., -3.)]);
+    }
+
     #[test]
     fn source_matching_does_not_turn_signals_windows_or_trees_into_station_lamps() {
         assert!(compatible("Chiltern/platformLight.s"));

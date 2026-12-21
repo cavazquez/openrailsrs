@@ -61,7 +61,7 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     let t = saturate(ambient * shadow_mod);
     rgb = rgb * (mix(SHADOW_BRIGHTNESS, FULL_BRIGHTNESS, t) * railway_lighting::railway_daylight()
         + railway_lighting::railway_lunar_lighting(n)
-        + railway_lighting::railway_spot_lighting(in.world_position, n, in.position.xy));
+        + railway_lighting::railway_local_lighting(in.world_position, n, in.position.xy));
     if (wet > 0.0) {
         let eye = normalize(view_bindings::view.world_position.xyz - in.world_position.xyz);
         let h = normalize(eye + light_dir);

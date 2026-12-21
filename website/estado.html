@@ -29,7 +29,7 @@
   </header>
   <main id="contenido"><header class="page-intro wrap"><p class="eyebrow">Revisión al 21 de diciembre de 2026</p><h1>Qué funciona<br>y qué falta.</h1><p class="lead">La alpha publicada incorpora física, maniobras, multijugador e importación por URL. Cada comprobación tiene su alcance: preparar una actividad, completar un viaje y compararlo con Open Rails son pruebas distintas.</p></header>
 <section class="section wrap" id="version">
-  <aside class="note"><strong>Versión publicada: 0.1.0-alpha.11 · revisión 10</strong>Disponible en Snap, canal <code>latest/edge</code>. La descarga se comparó byte por byte con el paquete probado. La revisión de esta web es del 21 de diciembre de 2026; las pruebas enlazadas conservan sus fechas originales. <a href="https://github.com/cavazquez/openrailsrs/blob/main/docs/fixtures/compatibility/snap-alpha11-playable-20261023/release.json">Recibo de esta entrega</a>.</aside>
+  <aside class="note"><strong>Versión publicada: 0.1.0-alpha.11 · revisión 10</strong>Disponible en Snap, canal <code>latest/edge</code>. La descarga se comparó byte por byte con el paquete probado. Las pruebas enlazadas conservan sus fechas originales. <a href="https://github.com/cavazquez/openrailsrs/blob/main/docs/fixtures/compatibility/snap-alpha11-playable-20261023/release.json">Recibo de esta entrega</a>.</aside>
 </section>
 <section class="section wrap" id="disponible">
   <div class="section-heading"><div><h2>Lo que ya podés probar</h2></div><a class="text-link" href="experiencia.html">Partidas, maniobras y controles <span aria-hidden="true">→</span></a></div>
@@ -49,6 +49,11 @@
     <article><span class="state available">Puertas conjuntas aprobadas</span><h3>Pruebas y entradas externas</h3><p>El último check completo registrado del 16 de octubre aprobó 2.373 pruebas Rust, contratos Python, oráculos y servicio de tres paradas. Se completaron siete campañas de fuzzing de 30 minutos, con 411.670.546 ejecuciones y ningún hallazgo registrado en esa campaña. La alpha.10 añade sus comprobaciones de paquete y Snap.</p><a href="https://github.com/cavazquez/openrailsrs/blob/main/docs/FUZZING.md">Campañas, fechas y límites →</a></article>
   </div>
 </section>
+<section class="section wrap" id="en-desarrollo">
+  <div class="section-heading"><div><p class="eyebrow">Alpha.12 en desarrollo</p><h2>Un primer viaje junto al río</h2></div><a class="text-link" href="https://github.com/cavazquez/openrailsrs/blob/main/docs/ALPHA12.md">Ver capturas, pruebas y requisitos →</a></div>
+  <p>Si compilás la rama principal, podés hacer la práctica eléctrica de Paseo de la Ribera con el material incluido. El recorrido tiene tres paradas y un tramo sin tensión. El menú comprueba cada tren antes de ofrecer el servicio. <kbd>F6</kbd> te guía en la salida y <kbd>F3</kbd> muestra rendimiento, memoria y adaptador gráfico.</p>
+  <p>En <kbd>F10</kbd> podés elegir entre tres niveles de agua. El nivel alto agrega oleaje y espuma según el viento. Se probaron los reflejos de día y de noche y la continuidad del agua al alejarse y volver. <a href="https://github.com/cavazquez/openrailsrs/issues/442">Seguimiento del agua</a>.</p>
+</section>
 <section class="section wrap" id="prioridades">
   <div class="section-heading"><div><p class="eyebrow">Pendientes al 21 de diciembre de 2026</p><h2>El trabajo que queda</h2></div><p>Separamos funciones aún incompletas, comprobaciones por ampliar y contenido que necesita sus archivos originales.</p></div>
   <h3 id="por-implementar">Implementación y compatibilidad</h3>
@@ -62,7 +67,7 @@
   <ol class="priorities">
     <li><strong>Ampliar las comparaciones con OR.</strong><span>Faltan la comparación física completa de los 62,68 km de v4 y sus capturas equivalentes, más perfiles de vapor, protecciones eléctricas y variantes de señalización. Las comparaciones de LIRR y los perfiles ya aprobados conservan su alcance. <a href="paridad-or.html">Resultados actuales</a>.</span></li>
     <li><strong>Memoria y carga prolongada.</strong><span>Las mejoras de visibilidad y mipmaps están implementadas; siguen pendientes la presión y liberación de VRAM (<a href="https://github.com/cavazquez/openrailsrs/issues/391">#391</a>), pruebas largas de fugas/acumulación (<a href="https://github.com/cavazquez/openrailsrs/issues/403">#403</a>) y reducir los picos de carga en más rutas y equipos.</span></li>
-    <li><strong>GPU y distribución.</strong><span>Falta una matriz sistemática AMD/NVIDIA/Intel (<a href="https://github.com/cavazquez/openrailsrs/issues/402">#402</a>) y certificar viaje y audio originales con GPU física dentro del Snap (<a href="https://github.com/cavazquez/openrailsrs/issues/241">#241</a>). El portátil probado ya requiere glibc 2.39; queda ampliar la compatibilidad y la distribución general para Linux más antiguo (<a href="https://github.com/cavazquez/openrailsrs/issues/242">#242</a>).</span></li>
+    <li><strong>GPU y distribución.</strong><span>Se probaron una GPU integrada y otra dedicada de AMD. Falta repetir en Intel y NVIDIA (<a href="https://github.com/cavazquez/openrailsrs/issues/402">#402</a>) y certificar viaje y audio originales con GPU física dentro del Snap (<a href="https://github.com/cavazquez/openrailsrs/issues/241">#241</a>). El portátil probado requiere glibc 2.39. Queda ampliar la compatibilidad y la distribución general para Linux más antiguo (<a href="https://github.com/cavazquez/openrailsrs/issues/242">#242</a>).</span></li>
     <li><strong>Multijugador fuera del ensayo local.</strong><span>Quedan sesiones WAN y prolongadas, ocho visores simultáneos y audio compartido. El desplazamiento con rueda del panel conserva su comprobación manual pendiente. <a href="https://github.com/cavazquez/openrailsrs/blob/main/docs/MULTIPLAYER_VIEWER.md">Alcance del ensayo TCP y de las capturas</a>.</span></li>
   </ol>
   <h3 id="recursos-pendientes">Archivos originales y contenido</h3>

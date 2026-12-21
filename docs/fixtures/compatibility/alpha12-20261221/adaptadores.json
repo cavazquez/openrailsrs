@@ -18,7 +18,7 @@
       "endurance": false,
       "restores": 3,
       "route_changes": 4,
-      "peak_rss_mib": 838.0,
+      "peak_rss_mib": 901.8359375,
       "peak_vram_mib": 963.97265625,
       "gameplay_p95_ms": 70,
       "viewer_sha256": "e2f60ca5a6e6b39acc5823d03b00421645691793759f3ac9c9a131ebebc64cc7"
@@ -41,7 +41,7 @@
       "endurance": false,
       "restores": 2,
       "route_changes": 3,
-      "peak_rss_mib": 802.59765625,
+      "peak_rss_mib": 879.05859375,
       "peak_vram_mib": 385.34375,
       "gameplay_p95_ms": 43,
       "viewer_sha256": "e2f60ca5a6e6b39acc5823d03b00421645691793759f3ac9c9a131ebebc64cc7"

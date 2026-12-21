@@ -60,7 +60,7 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     lit_rgb = lit_rgb * overlay;
     lit_rgb = lit_rgb * min(params.night_color_modifier, railway_lighting::railway_daylight());
     if (params.lit >= 0.5) {
-        lit_rgb += surface * overlay * (railway_lighting::railway_spot_lighting(in.world_position, normalize(in.world_normal), in.position.xy)
+        lit_rgb += surface * overlay * (railway_lighting::railway_local_lighting(in.world_position, normalize(in.world_normal), in.position.xy)
             + railway_lighting::railway_lunar_lighting(normalize(in.world_normal)));
     }
     // Rain darkens the ground and adds a restrained sun reflection at grazing angles.

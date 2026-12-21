@@ -270,6 +270,30 @@ class PackagingTests(unittest.TestCase):
                          'examples/yard_training/scenario.toml'):
             self.assertIn(relative, resources)
 
+    def test_riverside_train_and_world_are_reproducible_and_shipped(self):
+        import generate_riverside
+        import re
+
+        base = Path("examples/electric_supply")
+        root = Path(__file__).resolve().parents[1]
+        resources = set(json.loads((root / "packaging/resources.json").read_text()))
+        self.assertIn((base / "route/route-location.json").as_posix(), resources)
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory)
+            generate_riverside.generate(out)
+            for file in out.rglob("*"):
+                if file.is_file():
+                    path = base / file.relative_to(out)
+                    self.assertIn(path.as_posix(), resources)
+                    self.assertEqual(hashlib.sha256(file.read_bytes()).digest(),
+                                     hashlib.sha256((root / path).read_bytes()).digest(), path)
+        world = (root / base / "route/WORLD/w-000000-000000.w").read_text()
+        centers = re.findall(r'FileName "via.s" \) \( Position ([-.0-9]+)', world)
+        self.assertEqual(list(map(float, centers)), [x + 12.5 for x in range(-25, 1001, 25)])
+        self.assertEqual(world.count('"anden.s"'), 3)
+        self.assertGreater(world.count('"platform_lamp.s"'), 1)
+        self.assertIn('HWater', world)
+
     def test_snap_build_tree_includes_new_rust_sources_and_explicit_resources_only(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

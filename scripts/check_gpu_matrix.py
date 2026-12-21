@@ -1,6 +1,7 @@
 """Summarize real GPU runs without copying hostnames or installation paths."""
 import argparse
 import json
+import math
 from pathlib import Path
 import re
 
@@ -20,6 +21,21 @@ def vendor(renderer):
         if re.search(rf"\b({tokens})\b", name):
             return company
     raise ValueError(f"GPU sin clasificar {renderer['name']}")
+
+
+def memory_peak(samples, section, *keys):
+    """Viewer counters can restart on a route change. Keep the whole run's maximum."""
+    values = []
+    for sample in samples:
+        data = sample.get(section) or {}
+        for key in keys:
+            value = data.get(key)
+            if value is None:
+                continue
+            if (type(value) not in (float, int) or not math.isfinite(value) or value < 0):
+                raise ValueError(f"Medición de memoria inválida en {section}.{key}")
+            values.append(value)
+    return max(values, default=None)
 
 
 def summarize(directory):
@@ -43,12 +59,14 @@ def summarize(directory):
     if actual != trace or not actual["route_changes"] or not actual["disk_restores"]:
         raise ValueError("No se pudieron confirmar los cambios de ruta y los guardados")
     stats = checkpoint["performance"]
-    graphics = checkpoint.get("graphics_memory") or {}
+    samples = [*rows, checkpoint]
     return dict(vendor=company, renderer=adapter, window=config["window"],
                 water_quality=config["water_quality"], framepace=config["framepace"],
                 seconds=round(actual["actual_wall_s"], 2), endurance=actual["endurance"],
                 restores=actual["disk_restores"], route_changes=actual["route_changes"],
-                peak_rss_mib=stats["peak_rss_mib"], peak_vram_mib=graphics.get("peak_process_vram_mib"),
+                peak_rss_mib=memory_peak(samples, "performance", "rss_mib", "peak_rss_mib"),
+                peak_vram_mib=memory_peak(samples, "graphics_memory", "process_vram_mib",
+                                         "peak_process_vram_mib"),
                 gameplay_p95_ms=stats["gameplay_frame_p95_ms"],
                 viewer_sha256=report["versions"]["viewer_sha256"])
 

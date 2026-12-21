@@ -9,7 +9,7 @@ import bevy_pbr::render::{
 };
 import bevy_render::maths::PI;
 import bevy_core_pipeline::tonemapping::tone_mapping;
-import package::shaders::railway_lighting::{railway_spot_lighting, railway_primary_directional_light, railway_daylight};
+import package::shaders::railway_lighting::{railway_local_lighting, railway_primary_directional_light, railway_daylight};
 import package::shaders::snow_surface::{snow_surface, snow_depth};
 
 struct Vertex {
@@ -172,7 +172,7 @@ fn fragment(in: VertexOutput, @builtin(front_facing) front_facing: bool) -> @loc
         lit = color.rgb * exposure * max(ambient, vec3<f32>(0.35));
     }
 
-    lit += color.rgb * railway_spot_lighting(vec4(in.world_position, 1.0), n, in.clip_position.xy);
+    lit += color.rgb * railway_local_lighting(vec4(in.world_position, 1.0), n, in.clip_position.xy);
     if wet>0.0 && view_bindings::lights.n_directional_lights>0u {
         let light=view_bindings::lights.directional_lights[railway_primary_directional_light()];
         let eye=normalize(view_bindings::view.world_position.xyz-in.world_position);
