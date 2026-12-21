@@ -594,9 +594,11 @@ mod tests {
         register_diagnostic_types(&mut app);
         let registry = app.world().resource::<AppTypeRegistry>().read();
         let context = egui::Context::default();
-        let output = context.run_ui(default(), |ui| {
+        let mut output = context.run_ui(default(), |ui| {
             ui_for_value_readonly(&0.00115_f32, ui, &registry);
         });
+        // This headless test inspects text shapes without a texture renderer.
+        output.textures_delta.clear();
         assert!(output.shapes.iter().any(|shape| matches!(
             &shape.shape, egui::Shape::Text(text) if text.galley.text() == "0.00115"
         )));
