@@ -7,7 +7,7 @@ rust-version.workspace = true
 description = "Native MSTS SMS/WAV playback and optional synthesized audio"
 
 [dependencies]
-rodio = "0.22.2"
+rodio = "0.23.0"
 openrailsrs-formats = { path = "../openrailsrs-formats" }
 openrailsrs-train = { path = "../openrailsrs-train" }
 serde.workspace = true
