@@ -387,42 +387,40 @@ mod tests {
 
     #[test]
     fn relative_consist_in_another_scenario_keeps_its_trainset_assets() {
-        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples");
+        let tmp = tempfile::tempdir().unwrap();
+        let local = tmp.path().join("local");
+        let shared = tmp.path().join("shared");
+        let stock = shared.join("trains/Coach");
+        std::fs::create_dir(&local).unwrap();
+        std::fs::create_dir_all(shared.join("consists")).unwrap();
+        std::fs::write(shared.join("consists/service.con"), b"(Train)").unwrap();
+        std::fs::create_dir_all(stock.join("SHAPES")).unwrap();
+        let model = stock.join("SHAPES/coach.s");
+        std::fs::write(model, b"fixture").unwrap();
         let mut scene = TrainConsistScene::default();
-        scene.set_scenario_dir(root.join("chiltern_local"));
-        scene.primary_consist_rel = Some("../chiltern/consists/birmingham_pullman.con".into());
-        let dirs = scene.shape_search_dirs(&root.join("chiltern_local"));
+        scene.set_scenario_dir(local.clone());
+        assert_eq!(scene.shape_search_dirs(&local), vec![local.clone()]);
+        scene.primary_consist_rel = Some("../shared/consists/service.con".into());
+        let dirs = scene.shape_search_dirs(&local);
         assert!(
-            dirs.iter().any(|dir| dir.join("SHAPES").is_dir()),
-            "physics and rendering must resolve the same relative consist root"
+            dirs.iter().any(|dir| dir.join("SHAPES/coach.s").is_file()),
+            "the relative consist must provide the vehicle root"
         );
     }
 
     #[test]
     fn trainset_shape_dirs_return_vehicle_roots_not_shapes_subdir() {
-        // collect_trainset_shape_dirs must return the vehicle ROOT directory (e.g.
-        // trains/RF_Blue_Pullman/) so that resolve_shape_path can correctly append
-        // "SHAPES/" to build the full path.  If it returned the SHAPES/ subdir,
-        // resolve_shape_path would produce "SHAPES/SHAPES/file.s" and find nothing.
-        let scenario_dir =
-            PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/chiltern");
-        let dirs = collect_trainset_shape_dirs(&scenario_dir);
-        // At least one dir should be found for the Blue Pullman.
-        assert!(!dirs.is_empty(), "expected at least one trainset dir");
-        for dir in &dirs {
-            // Each returned dir must NOT end in "SHAPES" — it must be a vehicle root.
-            let last = dir.file_name().unwrap_or_default().to_string_lossy();
-            assert_ne!(
-                last.to_uppercase(),
-                "SHAPES",
-                "returned SHAPES subdir instead of vehicle root: {dir:?}"
-            );
-            // The SHAPES subdir must exist under the returned vehicle root.
-            assert!(
-                dir.join("SHAPES").is_dir(),
-                "vehicle root has no SHAPES/ subdir: {dir:?}"
-            );
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        std::fs::create_dir_all(root.join("trains/PhysicsOnly")).unwrap();
+        assert!(collect_trainset_shape_dirs(root).is_empty());
+        let first = root.join("TRAINSET/Motor");
+        let second = root.join("trains/Coach");
+        for train in [&first, &second] {
+            std::fs::create_dir_all(train.join("SHAPES")).unwrap();
         }
+        // Callers append SHAPES or TEXTURES to the returned vehicle roots.
+        assert_eq!(collect_trainset_shape_dirs(root), vec![first, second]);
     }
 
     #[test]
