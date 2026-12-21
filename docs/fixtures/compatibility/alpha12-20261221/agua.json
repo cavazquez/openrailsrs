@@ -1,0 +1,182 @@
+{
+  "canal-low-day": {
+    "renderer": {
+      "backend": "Vulkan",
+      "device_type": "DiscreteGpu",
+      "hardware": true,
+      "name": "AMD Radeon RX 7600 (RADV NAVI33)"
+    },
+    "peak_rss_mib": 893.8,
+    "vram_mib": 699.953125,
+    "startup_ms": 7594.9,
+    "measured_frames": 103,
+    "gpu_ms": {
+      "p50": 0.4674,
+      "p95": 0.48124,
+      "p99": 0.4816
+    },
+    "gpu_time_scope": "longest instrumented render span; nested passes are not summed",
+    "frame_ms": {
+      "p50": 50.053445,
+      "p95": 74.99972000000001,
+      "p99": 84.059293
+    },
+    "station_lighting": {
+      "active": 0,
+      "candidates": 1,
+      "light_budget": 24,
+      "shadow_maps": false,
+      "volumetric_budget": 4
+    },
+    "wind_mps": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "capture_elapsed_s": 17.2
+  },
+  "canal-medium-day": {
+    "renderer": {
+      "backend": "Vulkan",
+      "device_type": "DiscreteGpu",
+      "hardware": true,
+      "name": "AMD Radeon RX 7600 (RADV NAVI33)"
+    },
+    "peak_rss_mib": 898.7,
+    "vram_mib": 715.0625,
+    "startup_ms": 6791.2,
+    "measured_frames": 103,
+    "gpu_ms": {
+      "p50": 0.27128,
+      "p95": 0.47788,
+      "p99": 0.48188
+    },
+    "gpu_time_scope": "longest instrumented render span; nested passes are not summed",
+    "frame_ms": {
+      "p50": 46.598186,
+      "p95": 65.6627,
+      "p99": 70.94845199999999
+    },
+    "station_lighting": {
+      "active": 0,
+      "candidates": 1,
+      "light_budget": 24,
+      "shadow_maps": false,
+      "volumetric_budget": 4
+    },
+    "wind_mps": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "capture_elapsed_s": 16.2
+  },
+  "canal-high-day": {
+    "renderer": {
+      "backend": "Vulkan",
+      "device_type": "DiscreteGpu",
+      "hardware": true,
+      "name": "AMD Radeon RX 7600 (RADV NAVI33)"
+    },
+    "peak_rss_mib": 887.4,
+    "vram_mib": 727.8828125,
+    "startup_ms": 7418.8,
+    "measured_frames": 103,
+    "gpu_ms": {
+      "p50": 0.26752,
+      "p95": 0.27368,
+      "p99": 0.27704
+    },
+    "gpu_time_scope": "longest instrumented render span; nested passes are not summed",
+    "frame_ms": {
+      "p50": 52.0036,
+      "p95": 78.942155,
+      "p99": 86.63459900000001
+    },
+    "station_lighting": {
+      "active": 0,
+      "candidates": 1,
+      "light_budget": 24,
+      "shadow_maps": false,
+      "volumetric_budget": 4
+    },
+    "wind_mps": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "capture_elapsed_s": 18.0
+  },
+  "canal-high-wind": {
+    "renderer": {
+      "backend": "Vulkan",
+      "device_type": "DiscreteGpu",
+      "hardware": true,
+      "name": "AMD Radeon RX 7600 (RADV NAVI33)"
+    },
+    "peak_rss_mib": 878.3,
+    "vram_mib": 715.234375,
+    "startup_ms": 8369.3,
+    "measured_frames": 103,
+    "gpu_ms": {
+      "p50": 0.4736,
+      "p95": 0.64524,
+      "p99": 1.04324
+    },
+    "gpu_time_scope": "longest instrumented render span; nested passes are not summed",
+    "frame_ms": {
+      "p50": 62.376545,
+      "p95": 87.819701,
+      "p99": 99.790014
+    },
+    "station_lighting": {
+      "active": 0,
+      "candidates": 1,
+      "light_budget": 24,
+      "shadow_maps": false,
+      "volumetric_budget": 4
+    },
+    "wind_mps": [
+      12.498501777648926,
+      0.0,
+      4.166167259216309
+    ],
+    "capture_elapsed_s": 20.3
+  },
+  "canal-high-night": {
+    "renderer": {
+      "backend": "Vulkan",
+      "device_type": "DiscreteGpu",
+      "hardware": true,
+      "name": "AMD Radeon RX 7600 (RADV NAVI33)"
+    },
+    "peak_rss_mib": 867.0,
+    "vram_mib": 612.2265625,
+    "startup_ms": 6970.1,
+    "measured_frames": 103,
+    "gpu_ms": {
+      "p50": 0.25496,
+      "p95": 0.26304,
+      "p99": 0.4396
+    },
+    "gpu_time_scope": "longest instrumented render span; nested passes are not summed",
+    "frame_ms": {
+      "p50": 36.512325999999995,
+      "p95": 46.725122,
+      "p99": 48.978619
+    },
+    "station_lighting": {
+      "active": 1,
+      "candidates": 1,
+      "light_budget": 24,
+      "shadow_maps": false,
+      "volumetric_budget": 4
+    },
+    "wind_mps": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "capture_elapsed_s": 14.0
+  }
+}

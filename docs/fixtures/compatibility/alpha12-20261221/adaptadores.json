@@ -1,0 +1,54 @@
+{
+  "runs": [
+    {
+      "vendor": "AMD",
+      "renderer": {
+        "backend": "Vulkan",
+        "device_type": "DiscreteGpu",
+        "hardware": true,
+        "name": "AMD Radeon RX 7600 (RADV NAVI33)"
+      },
+      "window": [
+        1280,
+        720
+      ],
+      "water_quality": "high",
+      "framepace": "30",
+      "seconds": 234.03,
+      "endurance": false,
+      "restores": 3,
+      "route_changes": 4,
+      "peak_rss_mib": 838.0,
+      "peak_vram_mib": 963.97265625,
+      "gameplay_p95_ms": 70,
+      "viewer_sha256": "e2f60ca5a6e6b39acc5823d03b00421645691793759f3ac9c9a131ebebc64cc7"
+    },
+    {
+      "vendor": "AMD",
+      "renderer": {
+        "backend": "Vulkan",
+        "device_type": "IntegratedGpu",
+        "hardware": true,
+        "name": "AMD Ryzen 5 9600X 6-Core Processor (RADV RAPHAEL_MENDOCINO)"
+      },
+      "window": [
+        1280,
+        720
+      ],
+      "water_quality": "medium",
+      "framepace": "30",
+      "seconds": 156.04,
+      "endurance": false,
+      "restores": 2,
+      "route_changes": 3,
+      "peak_rss_mib": 802.59765625,
+      "peak_vram_mib": 385.34375,
+      "gameplay_p95_ms": 43,
+      "viewer_sha256": "e2f60ca5a6e6b39acc5823d03b00421645691793759f3ac9c9a131ebebc64cc7"
+    }
+  ],
+  "missing": [
+    "Intel",
+    "NVIDIA"
+  ]
+}

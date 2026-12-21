@@ -1,0 +1,74 @@
+[
+  {
+    "page": "home",
+    "width": 1024,
+    "height": 600,
+    "scale": 1.0,
+    "elapsed_s": 8.89776881099533,
+    "peak_rss_mib": 695.7890625,
+    "exit_code": 0
+  },
+  {
+    "page": "route",
+    "width": 1024,
+    "height": 600,
+    "scale": 1.0,
+    "elapsed_s": 8.650623036002798,
+    "peak_rss_mib": 708.7421875,
+    "exit_code": 0
+  },
+  {
+    "page": "train",
+    "width": 1024,
+    "height": 600,
+    "scale": 1.0,
+    "elapsed_s": 8.85913828000048,
+    "peak_rss_mib": 736.97265625,
+    "exit_code": 0
+  },
+  {
+    "page": "weather",
+    "width": 1024,
+    "height": 600,
+    "scale": 1.0,
+    "elapsed_s": 8.648041990003549,
+    "peak_rss_mib": 697.83984375,
+    "exit_code": 0
+  },
+  {
+    "page": "continue",
+    "width": 1024,
+    "height": 600,
+    "scale": 1.0,
+    "elapsed_s": 8.859871473003295,
+    "peak_rss_mib": 685.765625,
+    "exit_code": 0
+  },
+  {
+    "page": "library",
+    "width": 1024,
+    "height": 600,
+    "scale": 1.0,
+    "elapsed_s": 9.266645499003062,
+    "peak_rss_mib": 688.72265625,
+    "exit_code": 0
+  },
+  {
+    "page": "settings",
+    "width": 1024,
+    "height": 600,
+    "scale": 1.0,
+    "elapsed_s": 9.66662098300003,
+    "peak_rss_mib": 664.1796875,
+    "exit_code": 0
+  },
+  {
+    "page": "controls",
+    "width": 1024,
+    "height": 600,
+    "scale": 1.0,
+    "elapsed_s": 9.352490272001887,
+    "peak_rss_mib": 715.88671875,
+    "exit_code": 0
+  }
+]

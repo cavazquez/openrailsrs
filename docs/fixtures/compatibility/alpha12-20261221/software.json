@@ -1,0 +1,38 @@
+{
+  "canal-medium-day": {
+    "renderer": {
+      "backend": "Vulkan",
+      "device_type": "Cpu",
+      "hardware": false,
+      "name": "llvmpipe (LLVM 22.1.2, 256 bits)"
+    },
+    "peak_rss_mib": 1239.4,
+    "vram_mib": null,
+    "frame_p50_ms": 222,
+    "frame_p95_ms": 607,
+    "wind_mps": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "capture_elapsed_s": 19.9
+  },
+  "canal-high-night": {
+    "renderer": {
+      "backend": "Vulkan",
+      "device_type": "Cpu",
+      "hardware": false,
+      "name": "llvmpipe (LLVM 22.1.2, 256 bits)"
+    },
+    "peak_rss_mib": 1195.9,
+    "vram_mib": null,
+    "frame_p50_ms": 167,
+    "frame_p95_ms": 666,
+    "wind_mps": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "capture_elapsed_s": 19.4
+  }
+}

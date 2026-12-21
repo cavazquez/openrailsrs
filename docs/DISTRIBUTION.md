@@ -50,6 +50,20 @@ permite indicar otra carpeta absoluta que contenga `assets/` y `examples/`.
 Los datos del jugador conservan la ubicación XDG habitual, independientemente
 del directorio de ejecución. `OPENRAILSRS_PLAYER_DIR` permite aislar una prueba.
 
+## Snap y fuentes del mismo commit
+
+El flujo manual [Build Snap and matching sources](../.github/workflows/snap.yml) parte de un commit limpio y entrega un Snap, el archivo de fuentes y un recibo con sus huellas SHA-256. No realiza una publicación en la tienda. El paquete se comprueba extrayendo su inventario de recursos y comparándolo con el usado por la [prueba de inicio](ALPHA12.md).
+
+Para reproducirlo con Snapcraft y LXD, usá un directorio de salida nuevo en cada intento.
+
+```bash
+python3 scripts/release_snap.py tmp/entrega
+(cd tmp/entrega/source && snapcraft pack --use-lxd)
+python3 scripts/release_snap.py tmp/entrega --verify tmp/entrega/source/*.snap
+```
+
+El manifiesto dentro del archivo de fuentes registra los archivos del commit. El empaquetado verifica sus huellas antes de generar `BUILD.json`. La verificación final rechaza diferencias de commit, archivos alterados y recursos faltantes. Conservá juntos el Snap, `openrailsrs-source.tar.gz` y `receipt.json`.
+
 ## Snap de desarrollo
 
 `snap/snapcraft.yaml` usa core24, amd64 y confinamiento estricto. Usa Python y
@@ -63,7 +77,7 @@ Para un checkout con descargas/builds locales, prepará primero una copia limpia
 python3 scripts/package_snap.py --source-dir tmp/dist/snap-source
 cd tmp/dist/snap-source
 snapcraft pack --use-lxd
-sudo snap install --dangerous openrailsrs_0.1.0-alpha.5_amd64.snap
+sudo snap install --dangerous openrailsrs_0.1.0-alpha.12_amd64.snap
 openrailsrs.cli content --list
 openrailsrs
 ```

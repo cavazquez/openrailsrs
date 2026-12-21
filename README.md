@@ -47,6 +47,8 @@ GitHub Actions: mismo `check.sh` + cobertura Codecov + visual smoke (xvfb/lavapi
 
 ## Inicio rápido
 
+[Guía de la versión en desarrollo](docs/ALPHA12.md) con práctica rápida, ayuda de cabina, diagnóstico gráfico y mediciones de agua y memoria.
+
 La alpha Linux amd64 está en [Snap Store](https://snapcraft.io/openrailsrs), canal
 **edge**. Instalá el juego y abrí **Biblioteca** para descargar las rutas originales:
 
