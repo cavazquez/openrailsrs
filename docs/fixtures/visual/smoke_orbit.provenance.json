@@ -1,12 +1,12 @@
 {
-  "updated_on": "2026-10-04",
-  "bevy_version": "0.19.1",
+  "updated_on": "2026-12-21",
+  "bevy_version": "0.20.1",
   "render_adapter": "Vulkan lavapipe (Xvfb)",
-  "previous_sha256": "274c3f29bc0025cb7ef351df0d17fb7356e60070a4b2e28e4c6f05ddd403c7ce",
-  "sha256": "8bb5297266bf1a0938bcd585f5a9dcba694ce1f2af45cd745c94e45fe859f056",
-  "previous_fixture_commit": "9cae818",
-  "reviewed_source_base": "9cae818",
-  "reason": "Reviewed candidate and previous smoke side by side. The continuous RailwaySkyMaterial replaces the flat sky tint with a vertical gradient and high clouds; scenery geometry, framing and diagnostic fixture colors are unchanged. Preserve native Open Rails references and the 16-level/2-percent tolerance.",
+  "previous_sha256": "8bb5297266bf1a0938bcd585f5a9dcba694ce1f2af45cd745c94e45fe859f056",
+  "sha256": "96b689b50b1bcd6d89c46c268ee7fbdd88004ec90df216a5499a928c165fee52",
+  "previous_fixture_commit": "a5d4d1d",
+  "reviewed_source_base": "fc3431a",
+  "reason": "Reviewed the sky, camera framing, track and scene on Vulkan lavapipe. The new water shader replaces the double plane on the right. The restored FPS counter is visible in the HUD. Eight additional changed pixels follow the track.",
   "tolerance": 16,
   "max_hot_pct": 2.0,
   "scope": "Internal static Bevy viewer smoke. Native Open Rails references are frozen separately.",
@@ -19,7 +19,12 @@
       360
     ]
   },
-  "previous_diff": "visual-diff summary\n  actual:     tmp/visual-five/candidate.png\n  golden:     docs/fixtures/visual/smoke_orbit.png\n  size:       640x360\n  tol:        16/255 per channel\n  hot pixels: 28362/230400 (12.310%)\n  rmse:       13.086\n  max hot %:  2\n  diff png:   tmp/visual-five/sky-change.png",
+  "previous_diff_hot_pct": 3.491,
+  "previous_diff_hot_pixels": {
+    "water": 7514,
+    "fps": 521,
+    "track": 8
+  },
   "history": [
     {
       "updated_on": "2026-10-04",
@@ -43,6 +48,29 @@
         ]
       },
       "previous_diff_hot_pct": 85.541
+    },
+    {
+      "updated_on": "2026-10-04",
+      "bevy_version": "0.19.1",
+      "render_adapter": "Vulkan lavapipe (Xvfb)",
+      "previous_sha256": "274c3f29bc0025cb7ef351df0d17fb7356e60070a4b2e28e4c6f05ddd403c7ce",
+      "sha256": "8bb5297266bf1a0938bcd585f5a9dcba694ce1f2af45cd745c94e45fe859f056",
+      "previous_fixture_commit": "9cae818",
+      "reviewed_source_base": "9cae818",
+      "reason": "Reviewed candidate and previous smoke side by side. The continuous RailwaySkyMaterial replaces the flat sky tint with a vertical gradient and high clouds; scenery geometry, framing and diagnostic fixture colors are unchanged. Preserve native Open Rails references and the 16-level/2-percent tolerance.",
+      "tolerance": 16,
+      "max_hot_pct": 2.0,
+      "scope": "Internal static Bevy viewer smoke. Native Open Rails references are frozen separately.",
+      "camera": {
+        "yaw_rad": 0.85,
+        "pitch_rad": 0.35,
+        "distance_m": 180,
+        "window": [
+          640,
+          360
+        ]
+      },
+      "previous_diff": "visual-diff summary\n  actual:     tmp/visual-five/candidate.png\n  golden:     docs/fixtures/visual/smoke_orbit.png\n  size:       640x360\n  tol:        16/255 per channel\n  hot pixels: 28362/230400 (12.310%)\n  rmse:       13.086\n  max hot %:  2\n  diff png:   tmp/visual-five/sky-change.png"
     }
   ]
 }

@@ -50,7 +50,10 @@ Resultados en RX 7600 a 1280 × 720, con 103 cuadros medidos por caso después d
 cargo test --locked --workspace --all-features --no-run
 python3 scripts/check_water_render.py --out-dir tmp/agua
 python3 scripts/check_water_render.py --software --out-dir tmp/agua-cpu
+python3 scripts/check_water_render.py --stream --out-dir tmp/agua-recorrido
 ```
+
+La [prueba de ida y vuelta](fixtures/compatibility/alpha12-20261221/recorrido.json) coloca la unión del canal en el límite entre dos baldosas MSTS y crea un segundo canal lejano. La cámara recorrió 7.998 m de ida y volvió al tren. El visor mantuvo el reloj en pausa a las 12:00, desplazó el origen, cargó tres paños adicionales y liberó la baldosa lejana de CPU y GPU. Al volver, 27 de 921.600 píxeles superaron el umbral de 16 por canal (0,003 %), con las dos baldosas iniciales visibles.
 
 ## Memoria, guardados y cambios de ruta
 
@@ -77,4 +80,4 @@ python3 scripts/check_gpu_matrix.py tmp/amd
 
 Repetí con Intel y NVIDIA y sus propios directorios. La comprobación `python3 scripts/check_gpu_matrix.py tmp/amd tmp/intel tmp/nvidia --require-all` exige las tres marcas, un ejecutable común y restauraciones válidas. La prueba corta se activa con `--smoke` y se distingue de una sesión completa de al menos 7200 segundos.
 
-Quedan por verificar el resultado de resistencia, las GPU físicas Intel y NVIDIA, el comportamiento al cruzar un límite de baldosa MSTS en rutas extensas y la instalación confinada del Snap de esta versión. La escena sintética prueba la unión de paños dentro de una baldosa. La comprobación de coordenadas entre baldosas es unitaria.
+Quedan por verificar el resultado de resistencia, las GPU físicas Intel y NVIDIA, las rutas extensas de otros autores y la instalación confinada del Snap de esta versión.

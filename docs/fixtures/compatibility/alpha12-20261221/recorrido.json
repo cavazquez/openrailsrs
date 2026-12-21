@@ -1,0 +1,108 @@
+{
+  "canal-high-before": {
+    "renderer": {
+      "backend": "Vulkan",
+      "device_type": "DiscreteGpu",
+      "hardware": true,
+      "name": "AMD Radeon RX 7600 (RADV NAVI33)"
+    },
+    "peak_rss_mib": 927.3,
+    "vram_mib": 688.80859375,
+    "startup_ms": 5942.9,
+    "measured_frames": 103,
+    "gpu_ms": {
+      "p50": 0.44852,
+      "p95": 0.46352,
+      "p99": 0.46504
+    },
+    "gpu_time_scope": "longest instrumented render span; nested passes are not summed",
+    "frame_ms": {
+      "p50": 37.354218,
+      "p95": 42.033332,
+      "p99": 43.196587
+    },
+    "station_lighting": {
+      "active": 0,
+      "candidates": 1,
+      "light_budget": 24,
+      "shadow_maps": false,
+      "volumetric_budget": 4
+    },
+    "wind_mps": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "capture_elapsed_s": 12.9,
+    "tiles": 2,
+    "patches_loaded": 3,
+    "journey": {
+      "complete": false,
+      "distance_m": 0.0,
+      "enabled": false,
+      "leg_duration_s": 20,
+      "minimum_ready_hold_s": 3,
+      "physics": "paused; only camera moves; fixed wall-time trajectory",
+      "stage": 0
+    },
+    "origin": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "clock": 43200.0
+  },
+  "canal-high-after": {
+    "renderer": {
+      "backend": "Vulkan",
+      "device_type": "DiscreteGpu",
+      "hardware": true,
+      "name": "AMD Radeon RX 7600 (RADV NAVI33)"
+    },
+    "peak_rss_mib": 869.1,
+    "vram_mib": 752.66796875,
+    "startup_ms": 5791.3,
+    "measured_frames": 1583,
+    "gpu_ms": {
+      "p50": 0.34596,
+      "p95": 0.451,
+      "p99": 0.56364
+    },
+    "gpu_time_scope": "longest instrumented render span; nested passes are not summed",
+    "frame_ms": {
+      "p50": 32.80409,
+      "p95": 38.375323,
+      "p99": 42.352374
+    },
+    "station_lighting": {
+      "active": 0,
+      "candidates": 1,
+      "light_budget": 24,
+      "shadow_maps": false,
+      "volumetric_budget": 4
+    },
+    "wind_mps": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "capture_elapsed_s": 60.9,
+    "tiles": 2,
+    "patches_loaded": 6,
+    "journey": {
+      "complete": true,
+      "distance_m": 7998.00048828125,
+      "enabled": true,
+      "leg_duration_s": 20,
+      "minimum_ready_hold_s": 3,
+      "physics": "paused; only camera moves; fixed wall-time trajectory",
+      "stage": 4
+    },
+    "origin": [
+      -19.488372802734375,
+      0.0,
+      -7.944096565246582
+    ],
+    "clock": 43200.0
+  }
+}

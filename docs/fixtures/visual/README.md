@@ -18,3 +18,9 @@ encuadre afecta el 85,541 % de los píxeles (tolerancia 16).
 Se conserva la tolerancia 16 y el máximo 2 %, con hashes y motivo en
 `smoke_orbit.provenance.json`. Esta referencia sólo cubre el smoke interno;
 las capturas originales de Open Rails no se han actualizado.
+
+El 21 de diciembre de 2026 se revisó la escena interna con Bevy 0.20.1 y
+Vulkan lavapipe. Los 8.043 píxeles que superaron la tolerancia frente a la
+referencia anterior (3,491 %) se distribuyen entre el agua de la derecha
+(7.514), el contador de FPS recuperado (521) y la vía (8). Se verificó la diferencia por regiones y se conservaron la
+cámara, la tolerancia 16, el máximo del 2 % y las referencias externas.

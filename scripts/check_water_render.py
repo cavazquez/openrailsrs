@@ -4,10 +4,48 @@ import json
 from pathlib import Path
 import re
 import shutil
+import subprocess
 import tempfile
 
 import check_player_expansion as expansion
 from check_viewer_streaming import run_checkpoint
+
+
+def split_tiles(lab, world, scenario):
+    """Place the shared edge at X=1024 m in the MSTS world, next to the train."""
+    # Translating the laboratory 944 m puts the original x=80 m on the edge.
+    # East positions must then be expressed relative to the next tile centre.
+    records = [[], []]
+    for line in world.read_text().splitlines():
+        match = re.search(r"\( Position ([\d.-]+) ([\d.-]+) ([\d.-]+) \)", line)
+        if not match:
+            continue
+        x, y, z = map(float, match.groups())
+        x += 944
+        tile = int(x >= 1024)
+        local_x = x - tile * 2048
+        records[tile].append(line[:match.start()] +
+                             f"( Position {local_x:.2f} {y:.2f} {z - 9.44:.2f} )" + line[match.end():])
+    for path, items in zip([world, world.with_name("w+000001-000000.w")], records, strict=True):
+        path.write_text("SIMISA@@@@@@@@@@JINX0w0t______\n( Tr_Worldfile\n" +
+                        "\n".join(items) + "\n)\n")
+    # The engine keeps both home tiles for the stationary train, even with a
+    # distant free camera. A second canal 8 km away must load, then retire.
+    distant = world.with_name("w+000004-000000.w")
+    water = "\n".join(line for items in records for line in items if "HWater" in line)
+    water = re.sub(r"Position ([\d.-]+)", lambda m: "Position " +
+                   str(float(m[1]) % 2048 - 192.), water)
+    distant.write_text("SIMISA@@@@@@@@@@JINX0w0t______\n( Tr_Worldfile\n" +
+                       water + "\n)\n")
+    terrain = lab / "route/TERRAIN"
+    for old in terrain.glob("+000000+000000*"):
+        for east in ("+000001+000000", "+000004+000000"):
+            tile = old.with_name(old.name.replace("+000000+000000", east))
+            if old.suffix == ".y":
+                tile.write_text(old.read_text().replace("+000000+000000", east))
+            else:
+                shutil.copy2(old, tile)
+    scenario.write_text(scenario.read_text().replace("start_offset_m = 80.0", "start_offset_m = 1024.0"))
 
 
 def main():
@@ -15,7 +53,11 @@ def main():
     parser.add_argument("--viewer", type=Path, default=Path("target/debug/openrailsrs-viewer3d"))
     parser.add_argument("--out-dir", type=Path, required=True)
     parser.add_argument("--software", action="store_true")
+    parser.add_argument("--stream", action="store_true",
+                        help="Check a tile boundary, then travel out and back with the camera")
     args = parser.parse_args()
+    if args.stream and args.software:
+        parser.error("Use hardware for the long streaming journey")
     args.repo = Path(__file__).resolve().parents[1]
     args.viewer = args.viewer.resolve()
     args.out_dir = args.out_dir.resolve()
@@ -44,9 +86,13 @@ def main():
         text = text.replace("84.0 0.0 5.0", "94.0 1.4 -6.0")
         world.write_text(text.replace(tiles, tiles + "\n" + extras))
         scenario = lab / "scenario.toml"
+        if args.stream:
+            split_tiles(lab, world, scenario)
         original = scenario.read_text()
         results = {}
         cases = [("low", "day"), ("medium", "day"), ("high", "day"), ("high", "wind"), ("high", "night")]
+        if args.stream:
+            cases = [("high", "before"), ("high", "after")]
         for quality, sky in cases:
             if args.software and sky != "night" and quality != "medium":
                 continue
@@ -56,6 +102,8 @@ def main():
                 '[[simulation.weather_track.phases]]\nstart_s = 0.0\ntransition_s = 0.0\n'
                 f'kind = "clear"\nintensity = 0.0\nwind_mps = {wind}\n')
             run = expansion.options(args, scenario, lab / "route")
+            if sky == "after":
+                run.camera_journey = "aba"
             run.weather_profile = "edited"
             if args.software:
                 run.software = True
@@ -63,7 +111,9 @@ def main():
                 run.weather_execution = run.train_effect_execution = "cpu"
             run.dev_inspector = run.dev_tools = 0
             run.ready_frames = 32 if args.software else 165
-            run.camera_yaw = 1.6
+            # Keep the return camera west of X=1024 so tile 4 falls outside
+            # the three-tile retention window at the end of the journey.
+            run.camera_yaw = -1.6 if args.stream else 1.6
             run.camera_pitch = .45
             run.camera_distance = 48
             run.capture_solar_direction = (.6, .35 if sky != "night" else -.3, .7)
@@ -75,6 +125,13 @@ def main():
             patches = sum(map(int, re.findall(r"(\d+) water patch\(es\)", log)))
             if patches < 3:
                 raise RuntimeError("Faltan paños de agua en el render")
+            if args.stream and data["gpu_tiles"] < 2:
+                raise RuntimeError("Falta una de las dos baldosas visibles")
+            if sky == "after" and (not data["camera_journey"]["complete"]
+                                   or data["camera_journey"]["distance_m"] < 4096
+                                   or patches < 6 or data["gpu_tiles"] != 2
+                                   or not re.search(r"unloaded \d+ CPU / [1-9]\d* GPU world", log)):
+                raise RuntimeError("Falta cargar y liberar el canal lejano o completar el recorrido")
             measured = data["weather_state"]["atmosphere"]["wind_mps"]
             if (max(map(abs, measured)) > 5.) != (sky == "wind"):
                 raise RuntimeError(f"Viento inesperado en {name} {measured}")
@@ -93,6 +150,18 @@ def main():
                                  else dict(p50=perf["frame_p50_ms"], p95=perf["frame_p95_ms"]),
                                  station_lighting=data.get("station_lighting"),
                                  wind_mps=measured, capture_elapsed_s=data["elapsed_s"])
+            if args.stream:
+                results[name].update(tiles=data["gpu_tiles"], patches_loaded=patches,
+                                     journey=data["camera_journey"],
+                                     origin=data["floating_origin_shift"],
+                                     clock=data["clock_time_s"])
+        if args.stream:
+            if results["canal-high-before"]["clock"] != results["canal-high-after"]["clock"]:
+                raise RuntimeError("El reloj avanzó durante la prueba en pausa")
+            subprocess.run([args.viewer.with_name("openrailsrs-visual-diff"),
+                            args.out_dir / "canal-high-after.png",
+                            args.out_dir / "canal-high-before.png", "--tol", "16",
+                            "--max-hot-pct", "2", "--diff", args.out_dir / "diff.png"], check=True)
         (args.out_dir / "water.json").write_text(json.dumps(results, indent=2) + "\n")
 
 
