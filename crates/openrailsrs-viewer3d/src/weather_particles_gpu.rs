@@ -164,7 +164,7 @@ impl Modifier for WeatherMotion {
             context.extra_code.push_str(
                 r#"
 fn weather_hash(seed_value: u32, channel: u32) -> f32 {
-    var x = seed_value * 0x9E3779B9u ^ channel * 0x85EBCA6Bu;
+    var x = (seed_value * 0x9E3779B9u) ^ (channel * 0x85EBCA6Bu);
     x = x ^ (x >> 16u); x = x * 0x7FEB352Du; x = x ^ (x >> 16u);
     return f32(x) / 4294967295.0;
 }

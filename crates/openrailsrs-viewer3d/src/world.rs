@@ -3400,6 +3400,7 @@ pub fn world_stream_scenery_system(
     mut images: ResMut<Assets<Image>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
     mut forest_materials: ResMut<Assets<openrailsrs_bevy_scenery::OrForestMaterial>>,
+    mut water_materials: ResMut<Assets<crate::water::WaterMaterial>>,
     mut cycle: ResMut<openrailsrs_bevy_scenery::ScenerySpawnCycle>,
 ) {
     let _profile = crate::performance::profile_system("world.world_stream_scenery_system");
@@ -3508,7 +3509,7 @@ pub fn world_stream_scenery_system(
             &mut commands,
             &mut meshes,
             &mut images,
-            &mut materials,
+            &mut water_materials,
             new_items,
             &track,
             terrain.as_deref(),

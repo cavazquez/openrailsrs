@@ -15,10 +15,85 @@ use crate::viewer_log;
 /// Bundled HUD resources so `update_hud` stays under Bevy's system-param limit.
 #[derive(SystemParam)]
 pub(crate) struct HudAtmosphere<'w> {
+    visibility: Option<Res<'w, crate::driving_hud::DrivingHudVisibility>>,
+    pipeline: Option<Res<'w, crate::performance::ScenePipelineStatus>>,
+    journey: Option<Res<'w, crate::performance::JourneyPerformance>>,
+    memory: Option<Res<'w, crate::gpu_memory::GraphicsMemory>>,
+    budget: Option<Res<'w, crate::render_budget::RenderBudget>>,
+    quality: Option<Res<'w, crate::adaptive_graphics::AdaptiveGraphics>>,
     precipitation: Res<'w, PrecipitationState>,
     fog: Res<'w, FogState>,
     load_diag: Option<Res<'w, openrailsrs_bevy_scenery::MstsLoadDiagnostics>>,
     settings: Option<Res<'w, crate::player_settings::PlayerSettings>>,
+}
+
+fn guidance(
+    pressure: bool,
+    failed: usize,
+    uploads: usize,
+    software: bool,
+    slow: bool,
+) -> &'static str {
+    if failed > 0 {
+        "Error gráfico · Revisá el informe en Biblioteca"
+    } else if pressure {
+        "Memoria gráfica alta · Reducí la distancia de visión"
+    } else if uploads > 0 {
+        "Cargando paisaje"
+    } else if software {
+        "Renderizado por software · Revisá el adaptador en Ajustes"
+    } else if slow {
+        "Cuadros lentos · Probá la calidad adaptativa en Ajustes"
+    } else {
+        "Sin alertas de rendimiento"
+    }
+}
+
+impl HudAtmosphere<'_> {
+    fn diagnosis(&self) -> String {
+        let Some(pipeline) = self.pipeline.as_ref() else {
+            return String::new();
+        };
+        let Some(device) = pipeline.device() else {
+            return "\nIniciando el adaptador gráfico…".into();
+        };
+        let (pending, failed) = pipeline.counts();
+        let uploads = pipeline.pending_uploads();
+        let pressure = self.budget.as_ref().is_some_and(|b| b.memory_pressure);
+        let performance = self.journey.as_ref().map(|j| j.report());
+        let p95 = performance
+            .as_ref()
+            .filter(|r| r.gameplay_frames >= 30)
+            .map(|r| r.gameplay_frame_p95_ms);
+        let level = self.quality.as_ref().map_or(0, |q| q.level);
+        let ram = performance.and_then(|p| p.rss_mib);
+        let vram = self.memory.as_ref().and_then(|m| m.0.process_vram_mib);
+        let mib = |v: Option<f64>| v.map_or_else(|| "s/d".into(), |n| format!("{n:.0} MiB"));
+        let quality = self.settings.as_ref().map_or_else(
+            || "—".into(),
+            |s| {
+                s.water_quality
+                    .effective(pressure, !device.hardware, level)
+                    .label()
+                    .to_owned()
+            },
+        );
+        let message = guidance(
+            pressure,
+            failed,
+            uploads,
+            !device.hardware,
+            p95.is_some_and(|ms| ms > 40),
+        );
+        let label = p95.map_or_else(|| "midiendo".into(), |ms| format!("{ms} ms"));
+        format!(
+            "\n{} · {} · RAM {} · VRAM del juego {} · P95 {label}\nAgua {quality} · Cargas {uploads} · Shaders pendientes {pending} · Errores {failed} · {message}",
+            device.name,
+            device.backend,
+            mib(ram),
+            mib(vram)
+        )
+    }
 }
 
 /// Window / route title shown in the HUD (set from `main` at launch).
@@ -53,6 +128,8 @@ pub struct HudCache {
     pub row1: String,
     pub row2: String,
     pub fps_suffix: String,
+    last_sample: Option<std::time::Instant>,
+    diagnosis: String,
 }
 
 /// Write the FPS suffix into `buf`, returning a reference to the written content.
@@ -626,7 +703,17 @@ pub(crate) fn update_hud(
         }
         content.trains.push_str(&diag.summary_line());
     }
-    write_fps_suffix(&mut cache.row1, &fps);
+    write_fps_suffix(&mut cache.fps_suffix, &fps);
+    if atmosphere.visibility.as_ref().is_none_or(|v| v.debug) {
+        if cache
+            .last_sample
+            .is_none_or(|last| last.elapsed().as_millis() >= 500)
+        {
+            cache.diagnosis = atmosphere.diagnosis();
+            cache.last_sample = Some(std::time::Instant::now());
+        }
+        content.row2.push_str(&cache.diagnosis);
+    }
     let active = replay.is_active() || live.is_some();
 
     for (mut vis, mut text, mut node, row1, row2, bar, trains, controls, fill) in &mut hud {
@@ -825,6 +912,13 @@ mod tests {
         assert!(content.progress > 0.4 && content.progress < 0.6);
     }
 
+    #[test]
+    fn performance_advice_prioritizes_a_failed_shader_over_tuning() {
+        assert!(guidance(true, 1, 2, true, true).contains("Error gráfico"));
+        assert!(guidance(true, 0, 2, true, true).contains("Memoria"));
+        assert!(guidance(false, 0, 0, true, true).contains("software"));
+        assert!(guidance(false, 0, 0, false, true).contains("adaptativa"));
+    }
     #[test]
     fn fps_suffix_shows_smoothed_rate_and_warns_below_30() {
         let mut fps = HudFps {

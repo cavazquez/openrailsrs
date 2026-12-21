@@ -105,6 +105,7 @@ macro_rules! asset_types {
         $action::<crate::weather_particles::ParticleMaterial>($world, $cleanup, $extra);
         $action::<crate::surface_weather::SnowMaterial>($world, $cleanup, $extra);
         $action::<crate::sky::RailwaySkyMaterial>($world, $cleanup, $extra);
+        $action::<crate::water::WaterMaterial>($world, $cleanup, $extra);
         $action::<crate::moon::MoonMaterial>($world, $cleanup, $extra);
         $action::<bevy_hanabi::EffectAsset>($world, $cleanup, $extra);
     }};

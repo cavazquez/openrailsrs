@@ -45,18 +45,65 @@ pub(super) fn card(
     .with_children(f);
 }
 
-pub(super) fn build_home(p: &mut ChildSpawnerCommands<'_>) {
-    label(p, "Elegí tu próximo viaje", 24.0, TEXT);
-    label(
-        p,
-        "Conducí desde la cabina o seguí el tren desde afuera.",
-        13.0,
-        MUTED,
-    );
+pub(super) fn build_home(
+    p: &mut ChildSpawnerCommands<'_>,
+    menu: &PlayerLaunchMenu,
+    railway: Option<&previews::RailwayInfo>,
+) {
+    let (ready, checked, total) = menu.catalogue_progress();
+    let summary = if menu.catalogue_pending() {
+        format!("Revisando {checked} de {total} servicios · {ready} disponibles")
+    } else if ready == 0 {
+        menu.catalogue_status()
+    } else {
+        format!("{ready} servicios disponibles · Solo se muestran viajes con tren validado")
+    };
+    label(p, "Elegí tu próximo viaje", 22., TEXT);
+    label(p, summary, 13., if ready > 0 { GOOD } else { MUTED });
+    if menu.quick_trip()
+        && train_selection::launch_status(menu, railway).can_run()
+        && let Some(trip) = menu.current()
+    {
+        let mode = if trip.content.laboratory {
+            "Práctica rápida"
+        } else {
+            "Jugar ahora"
+        };
+        let entity = button(
+            p,
+            format!(
+                "▶  {mode}   ·   {}   ·   {}",
+                short(&trip.name, 34),
+                short(&menu.consist_label(), 22)
+            ),
+            UiCommand::QuickStart,
+        );
+        p.commands()
+            .entity(entity)
+            .insert(BackgroundColor(QUICK_START_COLOR));
+    } else {
+        // Keep navigation buttons fixed as the background scan progresses.
+        let message = if menu.catalogue_pending() {
+            "Buscando un viaje con tren y paisaje completos…"
+        } else if ready == 0 {
+            "Abrí Biblioteca para instalar una ruta y un tren compatibles."
+        } else {
+            "Elegí el recorrido y el tren en Nueva partida."
+        };
+        p.spawn(Node {
+            min_height: Val::Px(32.),
+            flex_shrink: 0.,
+            align_items: AlignItems::Center,
+            ..default()
+        })
+        .with_children(|parent| {
+            label(parent, message, 13., MUTED);
+        });
+    }
     for (title, description, panel) in [
         (
             "Nueva partida",
-            "Elegí el país, la ruta, el tren y las condiciones del viaje.",
+            "Personalizá el recorrido, la formación, la hora y el clima.",
             PlayerPanel::NewGame,
         ),
         (

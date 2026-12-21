@@ -327,6 +327,31 @@ impl PlayerLaunchMenu {
                 .any(|(i, service)| self.service_playable(i) && &route_label(service) == label)
         })
     }
+    pub(crate) fn catalogue_progress(&self) -> (usize, usize, usize) {
+        (
+            self.catalogue
+                .results
+                .values()
+                .filter(|result| result.is_ok())
+                .count(),
+            self.catalogue.results.len(),
+            self.services.len(),
+        )
+    }
+
+    /// Don't silently substitute stock or scenery when launching from home.
+    pub(crate) fn quick_trip(&self) -> bool {
+        self.service_playable(self.service)
+            && self.default_trip_quality(self.service) == (false, false)
+            && self.consists.get(self.consist).is_some_and(|train| {
+                self.catalogue
+                    .ready(self.service)
+                    .is_some_and(|audit| audit.path == *train)
+            })
+            && self.launch_validation_reason().is_none()
+            && !self.selected_audit_pending()
+    }
+
     pub fn catalogue_pending(&self) -> bool {
         self.catalogue.pending()
     }

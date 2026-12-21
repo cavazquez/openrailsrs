@@ -311,7 +311,11 @@ fn sample(world: &mut World) {
     }
     let mut state = world.resource_mut::<Soak>();
     state.rows += 1;
-    state.next_sample = next_deadline(age, 30.);
+    state.next_sample = if age < state.duration {
+        next_deadline(age, 30.).min(state.duration)
+    } else {
+        next_deadline(age, 30.)
+    };
     if age >= state.next_route && !state.routes.is_empty() && !state.finished() {
         let route = state.routes[state.route_index % state.routes.len()].clone();
         state.route_index += 1;

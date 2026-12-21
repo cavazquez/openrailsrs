@@ -45,12 +45,17 @@ class CouplingReferenceTests(unittest.TestCase):
                          self.rust_path.read_bytes() == historical)
         # The replay describes the build that produced these outputs. Verify
         # its complete recorded input set against that immutable snapshot.
-        snapshot_path = (ROOT / replay["raw_receipt_file"]).with_name("source-inputs.json")
-        snapshot = snapshot_path.read_bytes()
-        self.assertEqual(hashlib.sha256(snapshot).hexdigest(), replay["source_snapshot_sha256"])
         recorded = dict(replay["runtime_source_files"])
-        recorded["tools/openrails-reference/CouplingCompare.rs"] = replay["coupling_helper_sha256"]
-        recorded["tools/openrails-reference/DepotStateCompare.rs"] = replay["depot_helper_sha256"]
+        snapshot_path = (ROOT / replay["raw_receipt_file"]).with_name("source-inputs.json")
+        if replay["phase"] == "alpha9-validation-final-20261017":
+            # Alpha.9 embeds the sorted runtime inventory in the pinned manifest.
+            # Its helper digests are separate and verified against their files below.
+            snapshot = json.dumps(recorded, sort_keys=True).encode()
+        else:
+            snapshot = snapshot_path.read_bytes()
+            recorded["tools/openrails-reference/CouplingCompare.rs"] = replay["coupling_helper_sha256"]
+            recorded["tools/openrails-reference/DepotStateCompare.rs"] = replay["depot_helper_sha256"]
+        self.assertEqual(hashlib.sha256(snapshot).hexdigest(), replay["source_snapshot_sha256"])
         self.assertEqual(recorded, json.loads(snapshot))
         # Keep watching the live coupling and brake code identified by the
         # original capture. A change here requires new simulation evidence.

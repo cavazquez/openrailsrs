@@ -78,6 +78,7 @@ fn streaming_revisits_loaded_tiles_rebases_queued_meshes_and_releases_gpu_tiles(
         .init_resource::<Assets<Mesh>>()
         .init_resource::<Assets<Image>>()
         .init_resource::<Assets<StandardMaterial>>()
+        .init_resource::<Assets<crate::water::WaterMaterial>>()
         .init_resource::<Assets<openrailsrs_bevy_scenery::OrForestMaterial>>()
         .init_resource::<WorldShapeLodCache>()
         .init_resource::<crate::scenery_lod::Silhouettes>()
@@ -175,8 +176,8 @@ fn streaming_revisits_loaded_tiles_rebases_queued_meshes_and_releases_gpu_tiles(
     let far_entities = entities_on_tile(&mut app, 2);
     assert_eq!(
         far_entities.len(),
-        7,
-        "shape, forest, decal, rails, sleepers, water + reflection"
+        6,
+        "shape, forest, decal, rails, sleepers, one water pass including reflections"
     );
     let shape = far_entities
         .iter()

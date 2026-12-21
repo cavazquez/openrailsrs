@@ -38,6 +38,7 @@
   "crates/openrailsrs-bevy-scenery/assets/shaders/terrain.wesl",
   "crates/openrailsrs-bevy-scenery/assets/shaders/terrain_common.wesl",
   "crates/openrailsrs-bevy-scenery/assets/shaders/terrain_snow_vertex.wesl",
+  "crates/openrailsrs-bevy-scenery/assets/shaders/water.wesl",
   "crates/openrailsrs-bevy-scenery/assets/shaders/weather_particles.wesl",
   "crates/openrailsrs-bevy-scenery/assets/shaders/windshield.wesl",
   "crates/openrailsrs-viewer3d/assets/fonts/DejaVuSansMono.ttf",

@@ -23,6 +23,17 @@ pub struct RouteSunState {
     last_clock_s: Option<f64>,
 }
 
+pub(crate) fn sunlight(sun_y: f32, overcast: f32) -> (Color, f32) {
+    let clear = 1. - overcast.clamp(0., 1.);
+    let warm = (1. - (sun_y / 0.32).clamp(0., 1.)).powi(2) * clear;
+    let color = Color::srgb(1., 0.98 - 0.31 * warm, 0.95 - 0.53 * warm);
+    let elevation = (sun_y * 2.).clamp(0., 1.);
+    (
+        color,
+        (75_000. * elevation * (0.2 + clear * 0.8)).max(0.001),
+    )
+}
+
 fn ambient_scale(direction: Vec3) -> f32 {
     // The night camera exposes for headlamps. Two percent of the daytime
     // 15,000-lux fill would wash the whole town white at that exposure.
@@ -201,8 +212,12 @@ pub fn update_route_sun(
         // Bevy omits a zero-intensity directional light from the view uniform.
         // Legacy shaders still need its below-horizon direction to shade night.
         let overcast = weather.as_ref().map_or(0.0, |s| s.atmosphere.overcast);
-        light.illuminance = (75_000.0 * daylight * (1.0 - overcast * 0.8)).max(0.001);
+        (light.color, light.illuminance) = sunlight(direction.y, overcast);
         light.shadow_maps_enabled = settings.shadows && daylight > 0.005;
+        // Bias increases gradually at grazing angles where acne is most visible.
+        let grazing = 1. - (direction.y * 4.).clamp(0., 1.);
+        light.shadow_depth_bias = 0.02 + 0.012 * grazing;
+        light.shadow_normal_bias = 0.5 + 0.12 * grazing;
     }
 }
 

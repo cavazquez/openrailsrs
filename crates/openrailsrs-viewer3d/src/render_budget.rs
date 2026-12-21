@@ -63,6 +63,7 @@ pub fn update(
 pub fn shadows(
     budget: Res<RenderBudget>,
     settings: Res<crate::player_settings::PlayerSettings>,
+    sun: Option<Res<crate::route_lighting::RouteSunState>>,
     mut lights: Query<
         (&mut CascadeShadowConfig, &mut DirectionalLight),
         With<crate::route_lighting::RouteSunLight>,
@@ -86,10 +87,12 @@ pub fn shadows(
             }
             .build()
         };
-        light.shadow_maps_enabled = settings.shadows;
-        // Conservative biases suppress foliage acne without detaching wheel shadows.
-        light.shadow_depth_bias = 0.02;
-        light.shadow_normal_bias = 0.5;
+        let altitude = sun.as_ref().map_or(1., |s| s.direction.y);
+        light.shadow_maps_enabled = settings.shadows && altitude > 0.0025;
+        if sun.is_none() {
+            light.shadow_depth_bias = 0.02;
+            light.shadow_normal_bias = 0.5;
+        }
     }
 }
 #[cfg(test)]

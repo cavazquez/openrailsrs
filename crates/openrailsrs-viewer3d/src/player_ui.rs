@@ -422,6 +422,7 @@ enum UiCommand {
     Open(PlayerPanel),
     Close,
     Start,
+    QuickStart,
     Exit,
     ReturnMenu,
     Save(usize),
@@ -574,6 +575,7 @@ enum UiCommand {
     WeatherActivate(bool),
     Cab(openrailsrs_sim::cab_equipment::CabOperation),
     WaterAnimate,
+    WaterQuality,
     WaterFlow(String, u8, f32),
 }
 #[derive(Clone, Copy, Debug)]
@@ -1353,7 +1355,12 @@ fn handle_buttons(
                     Ok(())
                 })
             },
-            UiCommand::Start=>{
+            UiCommand::QuickStart|UiCommand::Start=>{
+                if matches!(command,UiCommand::QuickStart) && (ui.panel!=PlayerPanel::Menu || !menu.quick_trip()) {
+                    ui.notice="El viaje cambió. Elegí otra salida en Nueva partida.".into();
+                    ui.rebuild=true;
+                    continue;
+                }
                 if ui.panel == PlayerPanel::NewGame && !menu_country::route_available(&ui, &menu) {
                     ui.new_game_step = if ui.country_chosen {NewGameStep::Route} else {NewGameStep::Country};
                     ui.notice = "Elegí un país y una ruta instalada antes de iniciar.".into();
@@ -1377,6 +1384,7 @@ fn handle_buttons(
             UiCommand::PracticeApproach=>{settings.journey_setup.approach = !settings.journey_setup.approach;Ok(())},
             UiCommand::PracticeTraffic=>{settings.journey_setup.traffic = !settings.journey_setup.traffic;Ok(())},
             UiCommand::Coach=>{settings.braking_coach = !settings.braking_coach;Ok(())},
+            UiCommand::WaterQuality=>{settings.water_quality=settings.water_quality.next();Ok(())},
             UiCommand::WaterAnimate=>{settings.animated_water = !settings.animated_water;Ok(())},
             UiCommand::WaterFlow(key,field,delta)=>{let flow=settings.water_flows.entry(key.clone()).or_default();match field{0=>flow.heading_deg=(flow.heading_deg+delta).rem_euclid(360.),1=>flow.speed_mps=(flow.speed_mps+delta).clamp(0.,5.),_=>flow.waves = !flow.waves}Ok(())},
             UiCommand::Cab(operation)=>live.as_mut().ok_or("No hay partida activa".into()).and_then(|l|l.session.operate_cab(*operation)),
@@ -1710,6 +1718,7 @@ fn network_read_only_command(command: &UiCommand) -> bool {
             | UiCommand::DefaultKeys
     )
 }
+const QUICK_START_COLOR: Color = Color::srgb(0.035, 0.34, 0.31);
 fn capture_ui_pointer(
     buttons: Query<(&Hovered, Has<Pressed>), With<Button>>,
     mut pointer: ResMut<UiPointerCapture>,
@@ -1726,6 +1735,8 @@ fn capture_ui_pointer(
             ACCENT
         } else if hovered.0 {
             Color::srgb(0.18, 0.30, 0.40)
+        } else if matches!(command, UiCommand::QuickStart) {
+            QUICK_START_COLOR
         } else {
             FIELD
         };
@@ -1871,7 +1882,7 @@ fn build_panel(
                 Name::new("player-scroll"),
             ))
             .with_children(|p| match panel {
-                PlayerPanel::Menu => {launcher::build_home(p);if ui.new_game_advanced {button(p,"Multijugador · conductores y despachador",UiCommand::MultiplayerOpen);}},
+                PlayerPanel::Menu => {launcher::build_home(p,&menu,previews.as_ref().and_then(|v|v.railway.as_ref()));if ui.new_game_advanced {button(p,"Multijugador · conductores y despachador",UiCommand::MultiplayerOpen);}},
                 PlayerPanel::Campaigns => campaigns::build(p,&campaigns),
                 PlayerPanel::NewGame => launcher::build_new_game(p, &ui, &menu, &settings, previews.as_deref()),
                 PlayerPanel::Continue => launcher::build_continue(p,&ui,&history),
@@ -1966,6 +1977,8 @@ fn build_panel(
                 PlayerPanel::ServiceEditor => service_editor::build(p,&service),
                 PlayerPanel::FormationEditor => formation_editor::build(p,&formation,&menu,previews.as_deref()),
                 PlayerPanel::Water => {
+                    button(p,format!("Calidad del agua · {}",settings.water_quality.label()),UiCommand::WaterQuality);
+                    label(p,"La calidad baja automáticamente cuando falta memoria gráfica.",12.,MUTED);
                     button(p,format!("Animación del agua: {}",yes(settings.animated_water)),UiCommand::WaterAnimate);
                     let keys:std::collections::BTreeSet<_>=water.iter().map(|s|s.key.clone()).collect();
                     if keys.is_empty(){label(p,"Iniciá una partida cerca de un río o canal para elegir sus superficies.",14.,TEXT);}
@@ -2260,7 +2273,10 @@ fn poll_menu_audits(mut menu: ResMut<PlayerLaunchMenu>, mut ui: ResMut<PlayerUiS
             || validation.as_deref() != menu.launch_validation_reason())
             && matches!(
                 ui.panel,
-                PlayerPanel::NewGame | PlayerPanel::MissingResources | PlayerPanel::Content
+                PlayerPanel::Menu
+                    | PlayerPanel::NewGame
+                    | PlayerPanel::MissingResources
+                    | PlayerPanel::Content
             )
         {
             ui.rebuild = true;
@@ -5483,6 +5499,28 @@ mod tests {
         assert_eq!(ui.new_game_step, NewGameStep::Country);
         assert!(!ui.country_chosen);
     }
+    #[test]
+    fn quick_start_requires_a_complete_selected_service_and_current_validation() {
+        let mut app = menu_app();
+        app.update();
+        let mut menu = app.world_mut().resource_mut::<PlayerLaunchMenu>();
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
+        while menu.launch_validation_reason().is_some() {
+            assert!(
+                std::time::Instant::now() < deadline,
+                "{:?}",
+                menu.launch_validation_reason()
+            );
+            menu.poll_consist_audits();
+            std::thread::sleep(std::time::Duration::from_millis(2));
+        }
+        assert!(menu.quick_trip());
+        menu.start_time_s += 1.;
+        assert!(!menu.quick_trip());
+        menu.service = usize::MAX;
+        assert!(!menu.quick_trip());
+    }
+
     #[test]
     fn home_actions_and_nested_details_return_without_losing_the_trip() {
         let mut app = menu_app();

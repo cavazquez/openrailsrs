@@ -34,10 +34,10 @@ impl Plugin for DrivingHudPlugin {
 }
 
 #[derive(Resource)]
-struct DrivingHudVisibility {
+pub(crate) struct DrivingHudVisibility {
     driving: bool,
     monitor: bool,
-    debug: bool,
+    pub(crate) debug: bool,
     help: bool,
 }
 

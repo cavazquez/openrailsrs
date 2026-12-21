@@ -9,6 +9,7 @@ pub struct StationLighting {
     last_origin: Vec3,
     last_eye: Option<Vec3>,
     last_night: bool,
+    last_brightness: f32,
     last_parts: usize,
 }
 #[derive(Component)]
@@ -62,7 +63,11 @@ pub fn update(
     meshes: Res<Assets<Mesh>>,
 ) {
     let clock = live.session.time_s();
-    let night = sun.as_ref().is_some_and(|s| s.direction.y < 0.05);
+    let darkness = sun
+        .as_ref()
+        .map_or(0., |s| ((0.075 - s.direction.y) / 0.12).clamp(0., 1.));
+    let brightness = darkness * darkness * (3. - 2. * darkness);
+    let night = brightness > 0.001;
     let Ok(camera) = camera.single() else {
         return;
     };
@@ -76,6 +81,7 @@ pub fn update(
             .is_some_and(|p| p.distance_squared(eye) < 64.)
         && state.last_origin == origin.shift
         && state.last_night == night
+        && (state.last_brightness - brightness).abs() < 0.01
     {
         return;
     }
@@ -84,6 +90,7 @@ pub fn update(
     state.last_eye = Some(eye);
     state.last_origin = origin.shift;
     state.last_night = night;
+    state.last_brightness = brightness;
     let mut points: Vec<Vec3> = Vec::new();
     for (part, tf, bounds, mesh, visible) in &parts {
         if !visible.get() || !compatible(&part.shape_path.to_string_lossy()) {
@@ -167,7 +174,7 @@ pub fn update(
         if let Ok((mut tf, mut lamp, mut visible)) = lamps.get_mut(*e) {
             if let Some(point) = points.get(i) {
                 tf.translation = *point - Vec3::Y * 0.1;
-                lamp.intensity = 1800.;
+                lamp.intensity = 1800. * brightness;
                 *visible = if night {
                     Visibility::Visible
                 } else {

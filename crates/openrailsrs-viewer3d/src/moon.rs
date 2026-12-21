@@ -102,6 +102,7 @@ pub struct MoonDisk;
 pub struct MoonLight;
 #[derive(Resource, Default)]
 pub struct MoonState {
+    pub direction: Vec3,
     pub illuminated: f32,
     pub altitude_deg: f32,
     pub date: String,
@@ -236,6 +237,7 @@ pub fn update(
         *pose = Transform::IDENTITY.looking_to(-lunar.direction, Vec3::Y);
         light.illuminance = lux;
     }
+    state.direction = lunar.direction;
     state.illuminated = lunar.illuminated;
     state.altitude_deg = lunar.direction.y.asin().to_degrees();
     state.date = utc.strftime("%Y-%m-%d %H:%M UTC").to_string();

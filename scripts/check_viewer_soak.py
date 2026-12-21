@@ -111,6 +111,8 @@ def main():
     p.add_argument('--routes-json',type=Path,help='List of additional {path, route_root} to load every three minutes')
     p.add_argument('--audio-null', action='store_true', help='Exercise the live audio worker on a private ALSA null output')
     p.add_argument('--route-interval-s',type=float,default=180,help='Route cycle period in wall seconds (30–600); defaults to three minutes')
+    p.add_argument('--water-quality', choices=('low','medium','high'), default='medium')
+    p.add_argument('--expect-gpu', help='Required substring of the hardware adapter name')
     p.add_argument('--framepace',choices=('off','30','60'),default='30',help='Bound presentation load on the private renderer')
     a=p.parse_args()
     if not a.smoke and a.seconds<7200: p.error('An endurance run requires at least two actual hours')
@@ -126,10 +128,13 @@ def main():
     if a.routes_json:run.soak_routes=json.loads(a.routes_json.read_text())
     run.soak_seconds=a.seconds;run.timeout_s=a.seconds+180;run.weather_profile=None;run.ready_frames=10;run.autodrive=.5;run.speed_mul=4
     run.after_ready=True;run.particle_budget=2048
-    expansion.settings(run,weather_profile='random_journey',weather_particle_budget=2048,quality_limits={'enabled':True,'target_fps':30,'min_level':0,'max_level':3})
+    expansion.settings(run,water_quality=a.water_quality,weather_profile='random_journey',weather_particle_budget=2048,quality_limits={'enabled':True,'target_fps':30,'min_level':0,'max_level':3})
     started_ns=time.time_ns()
     result=streaming.run_checkpoint(run,'endurance',0,pause=False)
     rows=[json.loads(line) for line in (a.out_dir/'endurance.soak.jsonl').read_text().splitlines()]
+    if a.expect_gpu and (not rows or any(a.expect_gpu.casefold() not in
+            (r.get('renderer') or {}).get('name', '').casefold() for r in rows)):
+        raise RuntimeError('La GPU real no coincide con la solicitada')
     trace_validation=validate_trace(rows,a.seconds,smoke=a.smoke,
         route_interval_s=a.route_interval_s,require_routes=bool(a.routes_json))
     # run_checkpoint returns only after the actual subprocess returned0; it
@@ -182,7 +187,7 @@ def main():
         'resource_ranges':resource_ranges,'memory_scope':'DRM dedicated VRAM and shared GTT are separate process accounts; neither is inferred from RSS. Legacy receipts without active_device_pci sum the capacity/usage of open DRM devices; newer receipts select the device with greatest process residency. Unavailable readings are omitted, not zero-filled',
         'heap_scope':'Optional Linux GNU mallinfo2 raw bytes describe libc arena capacity/use/free and mmap allocation space; they do not equal total PSS or all driver allocations. No allocator trimming is performed.',
         'material_scope':'material_owners uses actual RenderMaterialBindings and ErasedRenderAssets<PreparedMaterial> maps. Raw upstream bindless_material_allocations may overcount duplicate bindings within a material and is not interpreted as live ownership.',
-        'configuration':{'seconds':a.seconds,'scenario':str(a.scenario.resolve()),'scenario_sha256':hashlib.sha256(a.scenario.read_bytes()).hexdigest(),'route_root':str(a.route_root.resolve()),'routes':getattr(run,'soak_routes',[]),'weather_seed':42,'speed_multiplier':4,'autodrive':.5,'particle_budget':2048,'audio':'private ALSA null' if a.audio_null else 'disabled','window':[1280,720],'framepace':a.framepace},
+        'configuration':{'water_quality':a.water_quality,'seconds':a.seconds,'scenario':str(a.scenario.resolve()),'scenario_sha256':hashlib.sha256(a.scenario.read_bytes()).hexdigest(),'route_root':str(a.route_root.resolve()),'routes':getattr(run,'soak_routes',[]),'weather_seed':42,'speed_multiplier':4,'autodrive':.5,'particle_budget':2048,'audio':'private ALSA null' if a.audio_null else 'disabled','window':[1280,720],'framepace':a.framepace},
         'versions':{'viewer_sha256':hashlib.sha256(a.viewer.read_bytes()).hexdigest(),'cargo_lock_sha256':hashlib.sha256((a.repo/'Cargo.lock').read_bytes()).hexdigest(),'git_head':subprocess.check_output(['git','rev-parse','HEAD'],cwd=a.repo,text=True).strip(),'hardware':platform.uname()._asdict()}}
     (a.out_dir/'endurance-report.json').write_text(json.dumps(report,indent=2,default=str)+'\n')
     print(json.dumps({k:v for k,v in report.items() if k!='checkpoint'},indent=2))

@@ -524,6 +524,7 @@ impl Plugin for ViewerPlugin {
                 .run_if(live::live_mode_active)
                 .run_if(in_state(ViewerAppState::Playing)),
         );
+        app.add_plugins(bevy::pbr::MaterialPlugin::<water::WaterMaterial>::default());
         app.add_plugins(bevy::pbr::MaterialPlugin::<sky::RailwaySkyMaterial>::default());
         app.add_plugins(bevy::pbr::MaterialPlugin::<moon::MoonMaterial>::default())
             .init_resource::<moon::MoonState>()
