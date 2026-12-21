@@ -78,6 +78,9 @@ echo "==> tests"
 # Project regressions share one Bevy feature set.
 cargo test --locked --workspace --all-features --no-fail-fast -- --test-threads=1
 
+echo "==> playable services and default train in an empty packaged profile"
+python3 scripts/check_playable_bundle.py
+
 echo "==> bounded external-input mutations (owned seeds; no network/GPU)"
 mkdir -p tmp
 fuzz_check_output="$(mktemp -d tmp/fuzz-check.XXXXXX)"

@@ -138,6 +138,27 @@ Los scripts C# opcionales requieren un host .NET aparte; el TCS Rust está dispo
 
 
 
+def copy_resources(shared):
+    # Git's allowlist excludes ignored native routes, downloads and local data.
+    paths = json.loads((ROOT / "packaging/resources.json").read_text())
+    for relative in filter(None, paths):
+        if not runtime_resource(relative):
+            continue
+        source = ROOT / relative
+        if source.is_symlink() or not source.is_file():
+            raise ValueError(f"Missing or linked runtime resource: {relative}")
+        if not source.resolve().is_relative_to(ROOT.resolve()):
+            raise ValueError("Resource escapes the source tree")
+        if relative.startswith(RESOURCE_PREFIXES[1]):
+            target = shared / "assets" / source.relative_to(ROOT / RESOURCE_PREFIXES[1])
+        elif relative.startswith(RESOURCE_PREFIXES[2]):
+            target = shared / "viewer-assets" / source.relative_to(ROOT / RESOURCE_PREFIXES[2])
+        else:
+            target = shared / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, target)
+
+
 def assemble(binaries, destination):
     destination = destination.resolve()
     if destination.exists() and any(destination.iterdir()):
@@ -149,26 +170,7 @@ def assemble(binaries, destination):
         if not source.is_file():
             raise ValueError(f"Missing compiled binary: {source}")
         shutil.copy2(source, destination / "bin" / name)
-    # Git's allowlist excludes ignored native routes, downloads and local data.
-    paths = json.loads((ROOT / "packaging/resources.json").read_text())
-    for relative in filter(None, paths):
-        if not runtime_resource(relative):
-            continue
-        source = ROOT / relative
-        if source.is_symlink():
-            continue
-        if not source.resolve().is_relative_to(ROOT.resolve()):
-            raise ValueError("Resource escapes the source tree")
-        if not source.is_file():
-            continue
-        if relative.startswith(RESOURCE_PREFIXES[1]):
-            target = shared / "assets" / source.relative_to(ROOT / RESOURCE_PREFIXES[1])
-        elif relative.startswith(RESOURCE_PREFIXES[2]):
-            target = shared / "viewer-assets" / source.relative_to(ROOT / RESOURCE_PREFIXES[2])
-        else:
-            target = shared / relative
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(source, target)
+    copy_resources(shared)
     launcher = destination / "Jugar.sh"
     launcher.write_text(LAUNCHER)
     launcher.chmod(0o755)
@@ -186,7 +188,7 @@ def assemble(binaries, destination):
         source_dirty = None
     snapshot_sha256 = None
     provenance = ROOT / "packaging/source-build.json"
-    if commit is None and provenance.is_file():
+    if provenance.is_file() and not (ROOT / ".git").exists():
         if provenance.is_symlink() or not provenance.resolve().is_relative_to(ROOT):
             raise ValueError("Build source metadata escapes the source tree")
         if provenance.stat().st_size > 4 * 1024 * 1024:

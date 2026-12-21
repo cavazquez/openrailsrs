@@ -12,6 +12,8 @@ import unittest
 from unittest.mock import patch
 import package_linux
 import package_snap
+import release_snap
+import check_playable_bundle
 
 DISPLAY_LAUNCHER = Path(__file__).resolve().parents[1] / 'snap/local/display-launch.py'
 display_environment = runpy.run_path(str(DISPLAY_LAUNCHER))['display_environment']
@@ -19,6 +21,37 @@ audio_environment = runpy.run_path(str(DISPLAY_LAUNCHER))['audio_environment']
 
 
 class PackagingTests(unittest.TestCase):
+    def test_snap_must_match_clean_commit_and_entire_source_inventory(self):
+        files = {"Cargo.lock": "a"*64}
+        receipt = dict(source_commit="b"*40, source_dirty=False,
+                       source_snapshot_sha256=release_snap.snapshot(files),
+                       downloaded_content_included=False)
+        release_snap.check_identity(receipt, "b"*40, files)
+        for mismatch in [dict(source_commit="c"*40), dict(source_dirty=None),
+                         dict(source_dirty=True), dict(downloaded_content_included=True),
+                         dict(source_snapshot_sha256=release_snap.snapshot({}))]:
+            with self.subTest(change=mismatch), self.assertRaises(ValueError):
+                release_snap.check_identity(receipt | mismatch, "b"*40, files)
+
+    def test_packaged_catalogue_gate_requires_validated_train_and_selection(self):
+        report = dict(pending=False, services_total=2, services_checked=2,
+                      visible_routes=["Prueba"], initial_selection={"selected_service":"a"},
+                      playable_services=[{"source":"a", "train":"local"}])
+        self.assertEqual(check_playable_bundle.check(report), (1, 2))
+        for invalid in [dict(pending=True), dict(services_checked=1), dict(visible_routes=[]),
+                        dict(playable_services=[]), dict(playable_services=[{"source":"a","train":""}]),
+                        dict(initial_selection={"selected_service":"broken"})]:
+            with self.subTest(change=invalid), self.assertRaises(ValueError):
+                check_playable_bundle.check(report | invalid)
+
+    def test_packaging_stops_if_a_listed_train_is_missing(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "packaging").mkdir()
+            (root / "packaging/resources.json").write_text('["examples/route/train.con"]')
+            with patch.object(package_linux, "ROOT", root), self.assertRaisesRegex(ValueError, "train.con"):
+                package_linux.copy_resources(root / "bundle")
+
     def test_runtime_resources_exclude_generated_manifests_and_player_data(self):
         for relative in ('examples/player_lab/route/.openrailsrs/tilebundles/0_0.tilebundle',
                          'examples/player-data/settings.json',

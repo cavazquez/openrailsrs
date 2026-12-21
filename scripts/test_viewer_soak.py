@@ -85,4 +85,24 @@ class ActualSavedGameEndurance(unittest.TestCase):
                 with self.assertRaises(RuntimeError):validate_capture(altered,**args)
 
 
-if __name__ == '__main__':unittest.main()
+class HardwareMatrixTests(unittest.TestCase):
+    def test_adapter_is_the_renderer_actually_used(self):
+        from check_gpu_matrix import vendor
+        renderer = {"hardware": True, "name": "Intel Arc A770", "device_type": "DiscreteGpu"}
+        self.assertEqual(vendor(renderer), "Intel")
+        self.assertEqual(vendor(renderer | {"name": "NVIDIA GeForce RTX"}), "NVIDIA")
+        self.assertEqual(vendor(renderer | {"name": "AMD Radeon", "device_type": "IntegratedGpu"}), "AMD")
+        for overrides in [{"hardware": False}, {"device_type": "Cpu"}, {"name": "llvmpipe"}]:
+            with self.subTest(overrides=overrides), self.assertRaises(ValueError):
+                vendor(renderer | overrides)
+
+    def test_two_amd_adapters_do_not_certify_other_vendors_or_mixed_versions(self):
+        from check_gpu_matrix import matrix
+        run = {"viewer_sha256": "a"*64, "vendor": "AMD"}
+        self.assertEqual(matrix([run, run])["missing"], ["Intel", "NVIDIA"])
+        with self.assertRaises(ValueError):
+            matrix([run, run | {"viewer_sha256": "b"*64}])
+
+
+if __name__ == '__main__':
+    unittest.main()
